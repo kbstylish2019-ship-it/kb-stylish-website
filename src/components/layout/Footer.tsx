@@ -1,6 +1,21 @@
 import Link from "next/link";
 import { Phone, Mail, MapPin, Facebook, Youtube } from "lucide-react";
 
+const POLICY_LINKS: [string, string][] = [
+  ["/legal/privacy", "Privacy Policy"],
+  ["/legal/terms", "Terms of Service"],
+  ["/legal/refund", "Refund & Return"],
+  ["/legal/shipping", "Shipping & Delivery"],
+  ["/legal/service-booking", "Service Booking & Cancellation"],
+  ["/legal/b2b-terms", "B2B Terms"],
+  ["/legal/cookies", "Cookies"],
+  ["/legal/grievance", "Complaints & Grievance"],
+  ["/legal/product-safety", "Product Safety & Authenticity"],
+  ["/legal/promotions", "Promotions & Loyalty"],
+  ["/legal/seller-standards", "Seller Standards"],
+  ["/legal/account-deletion", "Account Deletion"],
+];
+
 export default function Footer() {
   return (
     <footer className="bg-[#1a1a2e] text-white">
@@ -153,6 +168,23 @@ export default function Footer() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Policies + company disclosure (KB Stylish Policies, effective 1 Nov 2026) */}
+      <div className="border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 py-6 text-xs text-gray-500 space-y-3">
+          <nav aria-label="Policies" className="flex flex-wrap gap-x-4 gap-y-2">
+            {POLICY_LINKS.map(([href, label]) => (
+              <Link key={href} href={href} className="text-gray-400 hover:text-white transition-colors">
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <p>
+            K. B. Stylish Pvt. Ltd. · Company Reg. No. 208220/075/076 · PAN/VAT 606644899 · Jadibuti, Narephant,
+            Kathmandu-32, Nepal
+          </p>
         </div>
       </div>
 
