@@ -1,4 +1,4 @@
-# info@kbstylish.com.np — mailbox options + WhatsApp draft (2026-10-31)
+﻿# info@kbstylish.com.np — mailbox options + WhatsApp draft (2026-10-31)
 
 Current state: kbstylish.com.np has **no MX record**, so info@ receives nothing today.
 DNS is on Vercel, so whichever option is chosen, we add the MX/TXT records there.
@@ -19,6 +19,6 @@ final price at checkout. Nothing has been bought.
 
 ## WhatsApp draft (romanized Nepali) — Shishir sends, not us
 
-> KB dai, info@kbstylish.com.np ko lagi Google Workspace (Gmail jastai) recommend garchhu: 1 jana user ko $7/mahina (annual plan ma, barsa ko ~$84), monthly lida $8.40. Aghi bhaneko $12 bhanda sasto parchha.
+> Dai, info@kbstylish.com.np ko lagi Google Workspace (Gmail jastai) recommend garchhu: 1 jana user ko $7/mahina (annual plan ma, barsa ko ~$84), monthly lida $8.40. Aghi bhaneko $12 bhanda sasto parchha.
 > Ekdam sasto chahiyo bhane Zoho Mail free/~$1 mahina ma pani hunchha tara Gmail jasto sajilo chhaina.
 > Tapai le OK garnu bhayo bhane card bata account kholna help garchhu, setup ra DNS hami milai dinchhau.
