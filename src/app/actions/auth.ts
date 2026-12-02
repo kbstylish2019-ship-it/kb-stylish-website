@@ -1,4 +1,5 @@
 'use server'
+import { devLog } from '@/lib/devLog';
 
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
@@ -185,7 +186,7 @@ export async function signIn(formData: FormData) {
     // This ensures guest cart items are reliably merged before user sees their dashboard
     if (data.user && validatedFields.guestToken) {
       try {
-        console.log('[Auth] Starting cart merge for user:', data.user.id);
+        devLog('[Auth] Starting cart merge for user:', data.user.id);
         
         // Wait for merge with 5-second timeout (increased from 1s for reliability)
         const mergeResult = await Promise.race([
@@ -203,7 +204,7 @@ export async function signIn(formData: FormData) {
               throw error;
             }
             
-            console.log('[Auth] Cart merge completed successfully');
+            devLog('[Auth] Cart merge completed successfully');
             return { success: true };
           })(),
           new Promise<{ success: boolean, timeout?: boolean }>((_, reject) => 
@@ -214,7 +215,7 @@ export async function signIn(formData: FormData) {
         // Only clear guest token after SUCCESSFUL merge
         if (mergeResult.success) {
           cookieStore.delete('guest_token')
-          console.log('[Auth] Guest token cleared after successful merge');
+          devLog('[Auth] Guest token cleared after successful merge');
         }
         
       } catch (error) {
@@ -240,7 +241,7 @@ export async function signIn(formData: FormData) {
     }
     // else: customer goes to home
     
-    console.log('[Auth] Redirecting user to:', redirectPath);
+    devLog('[Auth] Redirecting user to:', redirectPath);
     redirect(redirectPath)
 
   } catch (error) {

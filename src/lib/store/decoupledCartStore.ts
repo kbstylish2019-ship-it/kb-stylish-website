@@ -1,4 +1,5 @@
 'use client';
+import { devLog } from '@/lib/devLog';
 
 import { create } from 'zustand';
 import { devtools, subscribeWithSelector } from 'zustand/middleware';
@@ -161,7 +162,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       
       // ============ Product Actions ============
       addProductItem: async (variantId, quantity, productDetails) => {
-        console.log('[DecoupledStore] Adding product:', { variantId, quantity });
+        devLog('[DecoupledStore] Adding product:', { variantId, quantity });
         
         set({ isAddingProduct: true, error: null });
         
@@ -169,7 +170,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
           // RESTORATION: Single API call returns full cart with contract alignment
           const response = await cartAPI.addToCart(variantId, quantity);
           
-          console.log('[DecoupledStore] Received response from cartAPI:', response);
+          devLog('[DecoupledStore] Received response from cartAPI:', response);
           
           if (response.success && response.cart) {
             // Accept both cart_items and items for compatibility
@@ -208,7 +209,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       },
       
       removeProductItem: async (itemId) => {
-        console.log('[DecoupledStore] Removing product:', itemId);
+        devLog('[DecoupledStore] Removing product:', itemId);
         
         set(state => ({ 
           isRemovingItem: { ...state.isRemovingItem, [itemId]: true },
@@ -254,7 +255,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       },
       
       updateProductQuantity: async (itemId, quantity) => {
-        console.log('[DecoupledStore] Updating product quantity:', { itemId, quantity });
+        devLog('[DecoupledStore] Updating product quantity:', { itemId, quantity });
         
         if (quantity < 1) {
           return get().removeProductItem(itemId);
@@ -305,7 +306,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       
       // ============ Booking Actions ============
       addBookingItem: async (booking) => {
-        console.log('[DecoupledStore] Adding booking reservation:', booking);
+        devLog('[DecoupledStore] Adding booking reservation:', booking);
         
         set({ isAddingBooking: true, error: null });
         
@@ -346,7 +347,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       },
       
       removeBookingItem: async (reservationId) => {
-        console.log('[DecoupledStore] Removing booking:', reservationId);
+        devLog('[DecoupledStore] Removing booking:', reservationId);
         
         set(state => ({ 
           isRemovingItem: { ...state.isRemovingItem, [reservationId]: true },
@@ -373,7 +374,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
               throw new Error(errorData.error || `Server returned ${response.status}`);
             }
           } else {
-            console.log('[DecoupledStore] Successfully cancelled reservation in backend');
+            devLog('[DecoupledStore] Successfully cancelled reservation in backend');
           }
           
           // Remove booking locally
@@ -409,26 +410,26 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       
       // ============ Combo Actions ============
       addComboItem: async (comboId) => {
-        console.log('[DecoupledStore] Adding combo:', comboId);
-        console.log('[BEFORE] productCount:', get().productCount);
-        console.log('[BEFORE] totalItems:', get().totalItems);
+        devLog('[DecoupledStore] Adding combo:', comboId);
+        devLog('[BEFORE] productCount:', get().productCount);
+        devLog('[BEFORE] totalItems:', get().totalItems);
         
         set({ isAddingCombo: true, error: null });
         
         try {
           const response = await cartAPI.addComboToCart(comboId);
           
-          console.log('[API Response]:', response);
+          devLog('[API Response]:', response);
           
           if (response.success && response.cart) {
             const apiItems = response.cart.cart_items || response.cart.items || [];
-            console.log('[API Items Count]:', apiItems.length);
+            devLog('[API Items Count]:', apiItems.length);
             
             const newProductItems = transformApiItemsToProducts(apiItems);
-            console.log('[Transformed Items Count]:', newProductItems.length);
+            devLog('[Transformed Items Count]:', newProductItems.length);
             
             const newProductCount = newProductItems.reduce((sum, item) => sum + item.quantity, 0);
-            console.log('[NEW productCount]:', newProductCount);
+            devLog('[NEW productCount]:', newProductCount);
             
             set({
               cartId: response.cart.id,
@@ -440,8 +441,8 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
             
             get().updateGrandTotals();
             
-            console.log('[AFTER] productCount:', get().productCount);
-            console.log('[AFTER] totalItems:', get().totalItems);
+            devLog('[AFTER] productCount:', get().productCount);
+            devLog('[AFTER] totalItems:', get().totalItems);
             
             if (response.warnings && response.warnings.length > 0) {
               console.warn('[DecoupledStore] Combo warnings:', response.warnings);
@@ -463,7 +464,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       },
       
       removeComboItem: async (comboGroupId) => {
-        console.log('[DecoupledStore] Removing combo group:', comboGroupId);
+        devLog('[DecoupledStore] Removing combo group:', comboGroupId);
         
         set({ isRemovingCombo: comboGroupId, error: null });
         
@@ -498,7 +499,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       },
       
       updateComboQuantity: async (comboGroupId, quantity) => {
-        console.log('[DecoupledStore] Updating combo quantity:', { comboGroupId, quantity });
+        devLog('[DecoupledStore] Updating combo quantity:', { comboGroupId, quantity });
         
         if (quantity < 1) {
           return get().removeComboItem(comboGroupId);
@@ -546,7 +547,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       
       // ============ Cart Management ============
       initializeCart: async (initialData) => {
-        console.log('[DecoupledStore] Initializing cart with data:', initialData);
+        devLog('[DecoupledStore] Initializing cart with data:', initialData);
         set({ isLoading: true, error: null });
         
         try {
@@ -579,20 +580,20 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
               customer_notes: b.customer_notes,
               expires_at: b.expires_at
             }));
-            console.log('[DecoupledStore] Loaded bookings from server:', bookingItems.length);
+            devLog('[DecoupledStore] Loaded bookings from server:', bookingItems.length);
           } else {
             // Server has no bookings field (normal case) - load from localStorage
             // DO NOT clear localStorage - bookings are client-side only!
-            console.log('[DecoupledStore] Loading bookings from localStorage (server does not store bookings)...');
+            devLog('[DecoupledStore] Loading bookings from localStorage (server does not store bookings)...');
             const persistedBookings = useBookingPersistStore.getState().loadBookings();
             const now = new Date();
             bookingItems = persistedBookings.filter(b => new Date(b.expires_at) >= now);
-            console.log('[DecoupledStore] Loaded bookings from localStorage:', persistedBookings.length);
-            console.log('[DecoupledStore] After expiry filter:', bookingItems.length);
+            devLog('[DecoupledStore] Loaded bookings from localStorage:', persistedBookings.length);
+            devLog('[DecoupledStore] After expiry filter:', bookingItems.length);
             
             // Update localStorage if we filtered any expired bookings
             if (bookingItems.length !== persistedBookings.length) {
-              console.log('[DecoupledStore] Updating localStorage after filtering expired bookings...');
+              devLog('[DecoupledStore] Updating localStorage after filtering expired bookings...');
               useBookingPersistStore.getState().saveBookings(bookingItems);
             }
           }
@@ -605,12 +606,12 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
             const now = new Date();
             bookingItems = persistedBookings.filter(b => new Date(b.expires_at) >= now);
             
-            console.log('[DecoupledStore] Loaded persisted bookings from localStorage:', persistedBookings.length);
-            console.log('[DecoupledStore] After expiry filter:', bookingItems.length);
+            devLog('[DecoupledStore] Loaded persisted bookings from localStorage:', persistedBookings.length);
+            devLog('[DecoupledStore] After expiry filter:', bookingItems.length);
             
             // If we filtered any out, update localStorage
             if (bookingItems.length !== persistedBookings.length) {
-              console.log('[DecoupledStore] Updating localStorage with filtered bookings...');
+              devLog('[DecoupledStore] Updating localStorage with filtered bookings...');
               useBookingPersistStore.getState().saveBookings(bookingItems);
             }
           }
@@ -671,7 +672,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       },
       
       clearCart: async () => {
-        console.log('[DecoupledStore] Clearing cart');
+        devLog('[DecoupledStore] Clearing cart');
         
         try {
           // Clear products from server
@@ -709,7 +710,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       },
       
       syncWithServer: async () => {
-        console.log('[DecoupledStore] Syncing with server');
+        devLog('[DecoupledStore] Syncing with server');
         
         set({ isLoading: true, error: null });
         
@@ -737,7 +738,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
               expires_at: b.expires_at
             }));
             
-            console.log('[DecoupledStore] Synced bookings from server:', bookingItems.length);
+            devLog('[DecoupledStore] Synced bookings from server:', bookingItems.length);
             
             // Update persist store with server data
             useBookingPersistStore.getState().saveBookings(bookingItems);
@@ -769,7 +770,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       },
       
       mergeCartAfterLogin: async () => {
-        console.log('[DecoupledStore] Merging cart after login');
+        devLog('[DecoupledStore] Merging cart after login');
         
         set({ isLoading: true, error: null });
         
@@ -822,12 +823,12 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
       },
       
       cleanupExpiredBookings: () => {
-        console.log('[DecoupledStore] Checking for expired/orphaned bookings...');
+        devLog('[DecoupledStore] Checking for expired/orphaned bookings...');
         const now = new Date();
         const currentBookings = get().bookingItems;
         
         if (currentBookings.length === 0) {
-          console.log('[DecoupledStore] No bookings to clean up');
+          devLog('[DecoupledStore] No bookings to clean up');
           return;
         }
         
@@ -837,7 +838,7 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
         });
         
         if (expiredBookings.length > 0) {
-          console.log(`[DecoupledStore] Found ${expiredBookings.length} expired bookings, removing...`);
+          devLog(`[DecoupledStore] Found ${expiredBookings.length} expired bookings, removing...`);
           const validBookings = currentBookings.filter(booking => {
             const expiresAt = new Date(booking.expires_at);
             return expiresAt >= now;
@@ -856,9 +857,9 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
           
           get().updateGrandTotals();
           
-          console.log(`[DecoupledStore] Cleanup complete: ${validBookings.length} valid bookings remain`);
+          devLog(`[DecoupledStore] Cleanup complete: ${validBookings.length} valid bookings remain`);
         } else {
-          console.log('[DecoupledStore] All bookings are valid (not expired)');
+          devLog('[DecoupledStore] All bookings are valid (not expired)');
         }
       },
       
@@ -879,10 +880,10 @@ export const useDecoupledCartStore = create<DecoupledCartState>()(
 // ============ Helper Functions ============
 
 function transformApiItemsToProducts(apiItems: any[]): CartProductItem[] {
-  console.log('[transformApiItemsToProducts] Received API items:', apiItems);
+  devLog('[transformApiItemsToProducts] Received API items:', apiItems);
   
   return apiItems.map(item => {
-    console.log('[transformApiItemsToProducts] Processing item:', {
+    devLog('[transformApiItemsToProducts] Processing item:', {
       id: item.id,
       product_name: item.product_name,
       variant_id: item.variant_id,
@@ -927,7 +928,7 @@ function transformApiItemsToProducts(apiItems: any[]): CartProductItem[] {
     }
     
     // 🔍 DEBUG: Log price data to understand what's being returned
-    console.log('[transformApiItemsToProducts] Item price data:', {
+    devLog('[transformApiItemsToProducts] Item price data:', {
       product_name: item.product_name,
       price_snapshot: item.price_snapshot,
       current_price: item.current_price,
@@ -937,7 +938,7 @@ function transformApiItemsToProducts(apiItems: any[]): CartProductItem[] {
     
     const price = parseFloat(item.price_snapshot || item.current_price || item.price || '0');
     
-    console.log('[transformApiItemsToProducts] Final price used:', price);
+    devLog('[transformApiItemsToProducts] Final price used:', price);
     
     // Build variant_data with ALL attributes dynamically
     const variantData: Record<string, string | undefined> = {};

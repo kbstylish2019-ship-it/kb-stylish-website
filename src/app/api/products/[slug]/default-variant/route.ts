@@ -36,55 +36,37 @@ export async function GET(
       }
     );
 
-    // First, get the product by slug
-    const { data: product, error: productError } = await supabase
-      .from('products')
-      .select('id, name, price')
-      .eq('slug', slug)
-      .eq('status', 'active')
-      .single();
+    // 2026-11-30 (QA W-08): read through the SAME RPC the product page uses
+    // (apiClient.fetchProductBySlug -> get_product_with_variants, SECURITY DEFINER,
+    // granted to anon). The previous direct `.from('products').eq('status','active')`
+    // returned 404 "Product not found" for every real product on production, so the
+    // card's ADD button always fell through to a redirect. The RPC filters on
+    // is_active itself, so no `status` column is involved.
+    const { data, error } = await supabase
+      .rpc('get_product_with_variants', { product_slug: slug })
+      .single<{
+        product: any;
+        variants: any[] | null;
+        inventory: Record<string, any> | null;
+      }>();
 
-    if (productError || !product) {
-      return NextResponse.json(
-        { error: 'Product not found' },
-        { status: 404 }
-      );
+    if (error || !data || !data.product) {
+      // An RPC error is not the same as "no such product" - say which, so a
+      // broken lookup is never mistaken for a legitimately missing product.
+      if (error) {
+        console.error('default-variant RPC error:', error);
+        return NextResponse.json({ error: 'Failed to fetch variants' }, { status: 500 });
+      }
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    // Get variants for this product, preferring ones with stock
-    const { data: variants, error: variantsError } = await supabase
-      .from('product_variants')
-      .select(`
-        id,
-        sku,
-        price,
-        attributes,
-        inventory (
-          quantity_available
-        )
-      `)
-      .eq('product_id', product.id)
-      .eq('is_active', true)
-      .order('created_at', { ascending: true });
+    const product = data.product;
+    const variants = data.variants || [];
+    const inventory = data.inventory || {};
+    const stockOf = (v: any): number => Number(inventory[v.id]?.quantity_available) || 0;
 
-    if (variantsError) {
-      console.error('Error fetching variants:', variantsError);
-      return NextResponse.json(
-        { error: 'Failed to fetch variants' },
-        { status: 500 }
-      );
-    }
-
-    // Find the first variant with stock, or just the first variant
-    let defaultVariant = variants?.find((v: any) => {
-      const stock = v.inventory?.[0]?.quantity_available || 0;
-      return stock > 0;
-    });
-
-    // If no variant with stock, use the first variant
-    if (!defaultVariant && variants && variants.length > 0) {
-      defaultVariant = variants[0];
-    }
+    // Prefer the first variant that has stock, else the first variant (RPC orders by price).
+    const defaultVariant = variants.find((v: any) => stockOf(v) > 0) ?? variants[0];
 
     if (!defaultVariant) {
       return NextResponse.json(
@@ -100,7 +82,7 @@ export async function GET(
       price: defaultVariant.price || product.price,
       sku: defaultVariant.sku,
       attributes: defaultVariant.attributes,
-      stock: defaultVariant.inventory?.[0]?.quantity_available || 0,
+      stock: stockOf(defaultVariant),
     });
   } catch (error) {
     console.error('Default variant API error:', error);

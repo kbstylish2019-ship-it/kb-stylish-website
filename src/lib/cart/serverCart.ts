@@ -1,3 +1,4 @@
+import { devLog } from '@/lib/devLog';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 
@@ -30,7 +31,7 @@ export async function getServerCart() {
     
     // Don't fetch if neither auth nor guest token
     if (!session && !guestToken) {
-      console.log('[ServerCart] No session or guest token, returning null');
+      devLog('[ServerCart] No session or guest token, returning null');
       return null;
     }
     
@@ -64,7 +65,7 @@ export async function getServerCart() {
     }
     
     const data = await response.json();
-    console.log('[ServerCart] Successfully fetched cart:', data.cart?.id);
+    devLog('[ServerCart] Successfully fetched cart:', data.cart?.id);
     return data.cart;
     
   } catch (error) {

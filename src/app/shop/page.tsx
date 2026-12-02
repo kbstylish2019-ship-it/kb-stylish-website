@@ -10,6 +10,13 @@ import RetryButton from "@/components/shop/RetryButton";
 // Use virtualized grid for better performance with large product lists
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Shop",
+  description: "Browse hair, beauty and style products from verified sellers on KB Stylish.",
+};
+
 const MarketplaceProductGrid = dynamic(
   () => import("@/components/shop/MarketplaceProductGrid"),
   {

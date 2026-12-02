@@ -5,6 +5,12 @@ import { cookies } from 'next/headers';
 import SupportForm from '@/components/support/SupportForm';
 import { MessageCircle, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Help & Support",
+};
+
 interface SupportCategory {
   id: string;
   name: string;

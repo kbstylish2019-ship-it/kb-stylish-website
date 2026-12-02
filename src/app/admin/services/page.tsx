@@ -51,7 +51,7 @@ export default async function AdminServicesPage() {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   
   if (userError || !user) {
-    redirect('/login?redirect=/admin/services');
+    redirect('/auth/login?redirect=/admin/services');
   }
   
   // Verify admin role

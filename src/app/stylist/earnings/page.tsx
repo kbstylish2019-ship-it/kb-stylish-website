@@ -46,7 +46,7 @@ export default async function StylistEarningsPage() {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    redirect('/login?redirect=/stylist/earnings');
+    redirect('/auth/login?redirect=/stylist/earnings');
   }
 
   // Verify stylist role

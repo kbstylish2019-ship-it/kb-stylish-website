@@ -1,4 +1,5 @@
 'use client'
+import { devLog } from '@/lib/devLog';
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -41,7 +42,7 @@ export function TokenRefreshHandler() {
     // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'TOKEN_REFRESHED' && session) {
-        console.log('🔄 Auth token refreshed, revalidating page')
+        devLog('🔄 Auth token refreshed, revalidating page')
         // Force a page refresh to pick up new auth state
         router.refresh()
       }
@@ -68,7 +69,7 @@ export function useTokenRefresh() {
       // Get current user
       const { data: { user }, error: userError } = await supabase.auth.getUser()
       if (userError || !user) {
-        console.log('No authenticated user for token refresh')
+        devLog('No authenticated user for token refresh')
         return false
       }
 
@@ -91,7 +92,7 @@ export function useTokenRefresh() {
       }
 
       if (refreshData.session) {
-        console.log('✅ Token refresh successful')
+        devLog('✅ Token refresh successful')
         // Force page refresh to pick up new auth state
         router.refresh()
         return true

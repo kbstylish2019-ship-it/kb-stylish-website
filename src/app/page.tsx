@@ -12,6 +12,12 @@ import {
 import { ChevronRight, Truck, Shield, Clock, Headphones, Sparkles, Gift, Percent, Package } from "lucide-react";
 import { formatNPR } from "@/lib/utils";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: { absolute: "KB Stylish — Fashion, Beauty & Stylists in Nepal" },
+};
+
 // Lazy load components for better performance
 const HeroBanner = dynamic(() => import("@/components/homepage/HeroBanner"), {
   loading: () => <div className="h-[400px] bg-gray-200 animate-pulse rounded-lg" />,
@@ -81,24 +87,29 @@ export default async function HomePage() {
 
           {/* Side Promotions - Takes 1 column */}
           <div className="hidden lg:flex flex-col gap-4">
-            {/* App Coming Soon Card - Simplified */}
+            {/* App download card. QA W-11 (2026-11-30): the Android app is live; iOS is not planned. */}
             <div className="bg-gradient-to-br from-[#1976D2] to-[#0d47a1] rounded-lg p-6 text-white h-full flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Sparkles className="h-6 w-6 text-yellow-300" />
                   <span className="text-base font-semibold">KB Stylish App</span>
                 </div>
-                <h3 className="text-xl font-bold mb-2">Download Our App Soon!</h3>
+                <h3 className="text-xl font-bold mb-2">Get the KB Stylish App</h3>
                 <p className="text-sm text-white/90 mb-4">
                   Get exclusive deals, easy ordering, and track your deliveries in real-time
                 </p>
               </div>
               
-              {/* Coming Soon Badge */}
-              <div className="bg-white rounded-lg px-4 py-3 text-center shadow-md">
-                <span className="text-base font-bold text-yellow-500">🚀 Coming Soon!</span>
-                <p className="text-xs text-gray-900 mt-1">Available on iOS & Android</p>
-              </div>
+              {/* Google Play link (Android only) */}
+              <a
+                href="https://play.google.com/store/apps/details?id=com.kbstylish.mobile"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block bg-white rounded-lg px-4 py-3 text-center shadow-md hover:bg-gray-100 transition-colors"
+              >
+                <span className="text-base font-bold text-[#1976D2]">Get it on Google Play</span>
+                <p className="text-xs text-gray-900 mt-1">Available for Android</p>
+              </a>
             </div>
 
             {/* Special Offer Card - COMMENTED OUT FOR LAUNCH */}

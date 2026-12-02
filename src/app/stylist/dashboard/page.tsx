@@ -47,7 +47,7 @@ export default async function StylistDashboardPage() {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    redirect('/login?redirect=/stylist/dashboard');
+    redirect('/auth/login?redirect=/stylist/dashboard');
   }
 
   // Verify stylist role

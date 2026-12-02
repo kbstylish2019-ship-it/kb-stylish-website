@@ -60,14 +60,14 @@ describe('ProfilePage', () => {
     expect(screen.getByTestId('profile-username')).toHaveTextContent('testuser');
   });
 
-  test('redirects to home when user is not authenticated', async () => {
+  test('redirects to login when user is not authenticated', async () => {
     // Mock no profile found (user not authenticated)
     (apiClient.getUserProfile as jest.Mock).mockResolvedValue(null);
 
     await ProfilePage();
 
     // Check redirect was called
-    expect(redirect).toHaveBeenCalledWith('/');
+    expect(redirect).toHaveBeenCalledWith('/auth/login?redirect=/profile');
   });
 
   test('calls getUserProfile API function', async () => {
@@ -86,6 +86,6 @@ describe('ProfilePage', () => {
     await ProfilePage();
 
     // Should redirect when profile is null (error case)
-    expect(redirect).toHaveBeenCalledWith('/');
+    expect(redirect).toHaveBeenCalledWith('/auth/login?redirect=/profile');
   });
 });

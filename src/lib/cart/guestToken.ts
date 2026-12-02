@@ -1,3 +1,4 @@
+import { devLog } from '@/lib/devLog';
 import { v4 as uuidv4 } from 'uuid';
 
 /**
@@ -41,18 +42,18 @@ export async function getOrCreateServerGuestToken(): Promise<string> {
     if (existingToken && expiry) {
       const expiryTime = parseInt(expiry, 10);
       if (!isNaN(expiryTime) && Date.now() < expiryTime) {
-        console.log('[GuestToken] Using existing token:', existingToken);
+        devLog('[GuestToken] Using existing token:', existingToken);
         return existingToken;
       }
       // Token expired, clear it
-      console.log('[GuestToken] Token expired, requesting new server token');
+      devLog('[GuestToken] Token expired, requesting new server token');
       clearGuestToken();
     }
     
     // Request new token from server if feature enabled
     if (USE_SERVER_TOKENS) {
       try {
-        console.log('[GuestToken] Requesting server-generated token...');
+        devLog('[GuestToken] Requesting server-generated token...');
         
         // Call the Supabase RPC function
         const response = await fetch(
@@ -81,7 +82,7 @@ export async function getOrCreateServerGuestToken(): Promise<string> {
           localStorage.setItem(GUEST_TOKEN_KEY, newToken);
           localStorage.setItem(TOKEN_EXPIRY_KEY, newExpiry.toString());
           
-          console.log('[GuestToken] ✅ Server token created:', newToken.substring(0, 20) + '...');
+          devLog('[GuestToken] ✅ Server token created:', newToken.substring(0, 20) + '...');
           return newToken;
         }
         
@@ -100,7 +101,7 @@ export async function getOrCreateServerGuestToken(): Promise<string> {
     localStorage.setItem(GUEST_TOKEN_KEY, newToken);
     localStorage.setItem(TOKEN_EXPIRY_KEY, newExpiry.toString());
     
-    console.log('[GuestToken] ⚠️ Fallback UUID token created:', newToken);
+    devLog('[GuestToken] ⚠️ Fallback UUID token created:', newToken);
     return newToken;
     
   } catch (error) {
@@ -133,11 +134,11 @@ export function getOrCreateGuestToken(): string {
     if (existingToken && expiry) {
       const expiryTime = parseInt(expiry, 10);
       if (!isNaN(expiryTime) && Date.now() < expiryTime) {
-        console.log('[GuestToken] Using existing token:', existingToken);
+        devLog('[GuestToken] Using existing token:', existingToken);
         return existingToken;
       }
       // Token expired, clear it
-      console.log('[GuestToken] Token expired, creating new one');
+      devLog('[GuestToken] Token expired, creating new one');
       clearGuestToken();
     }
     
@@ -148,7 +149,7 @@ export function getOrCreateGuestToken(): string {
     localStorage.setItem(GUEST_TOKEN_KEY, newToken);
     localStorage.setItem(TOKEN_EXPIRY_KEY, newExpiry.toString());
     
-    console.log('[GuestToken] Created new token:', newToken);
+    devLog('[GuestToken] Created new token:', newToken);
     return newToken;
     
   } catch (error) {
@@ -167,7 +168,7 @@ export function clearGuestToken(): void {
   try {
     localStorage.removeItem(GUEST_TOKEN_KEY);
     localStorage.removeItem(TOKEN_EXPIRY_KEY);
-    console.log('[GuestToken] Cleared guest token');
+    devLog('[GuestToken] Cleared guest token');
   } catch (error) {
     console.error('[GuestToken] Error clearing guest token:', error);
   }
@@ -227,14 +228,14 @@ export function adoptServerGuestToken(): boolean {
   try {
     const cookieToken = getGuestTokenFromCookie();
     if (!cookieToken) {
-      console.log('[GuestToken] No server token to adopt');
+      devLog('[GuestToken] No server token to adopt');
       return false;
     }
     
     const localToken = localStorage.getItem(GUEST_TOKEN_KEY);
     
     if (cookieToken !== localToken) {
-      console.log('[GuestToken] Adopting server token:', cookieToken, 'replacing:', localToken);
+      devLog('[GuestToken] Adopting server token:', cookieToken, 'replacing:', localToken);
       
       // Adopt the server's token
       localStorage.setItem(GUEST_TOKEN_KEY, cookieToken);
@@ -244,7 +245,7 @@ export function adoptServerGuestToken(): boolean {
       return true;
     }
     
-    console.log('[GuestToken] Server and local tokens match:', cookieToken);
+    devLog('[GuestToken] Server and local tokens match:', cookieToken);
     return false;
   } catch (error) {
     console.error('[GuestToken] Error adopting server token:', error);
@@ -268,7 +269,7 @@ export function setGuestTokenCookie(token: string): void {
     const cookieString = `guest_token=${token}; expires=${expires.toUTCString()}; path=/; SameSite=Lax${isProduction ? '; Secure' : ''}`;
     
     document.cookie = cookieString;
-    console.log('[GuestToken] Set cookie for server access');
+    devLog('[GuestToken] Set cookie for server access');
   } catch (error) {
     console.error('[GuestToken] Error setting cookie:', error);
   }

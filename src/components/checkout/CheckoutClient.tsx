@@ -1,4 +1,5 @@
 "use client";
+import { devLog } from '@/lib/devLog';
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -47,10 +48,10 @@ export default function CheckoutClient() {
 
   // Debug logging to identify items
   React.useEffect(() => {
-    console.log('[CheckoutClient] Product items:', productItems);
-    console.log('[CheckoutClient] Combo groups:', comboGroups);
-    console.log('[CheckoutClient] Regular items:', regularItems);
-    console.log('[CheckoutClient] Booking items:', bookingItems);
+    devLog('[CheckoutClient] Product items:', productItems);
+    devLog('[CheckoutClient] Combo groups:', comboGroups);
+    devLog('[CheckoutClient] Regular items:', regularItems);
+    devLog('[CheckoutClient] Booking items:', bookingItems);
   }, [productItems, bookingItems, comboGroups, regularItems]);
 
   const [address, setAddress] = React.useState<Address>(getEmptyAddress());
@@ -167,7 +168,7 @@ export default function CheckoutClient() {
   const products = React.useMemo(
     () => productItems.map((item): CartProductItem => {
       // 🔍 DEBUG: Log each item transformation
-      console.log('[CheckoutClient] Transforming item:', {
+      devLog('[CheckoutClient] Transforming item:', {
         id: item.id,
         product_name: item.product_name,
         store_price: item.price,
@@ -233,13 +234,13 @@ export default function CheckoutClient() {
   };
 
   const onRemove = (id: string, variant?: string, itemType?: 'product' | 'booking') => {
-    console.log('[CheckoutClient] onRemove called:', { id, variant, itemType });
-    console.log('[CheckoutClient] Current productItems:', productItems);
-    console.log('[CheckoutClient] Current regularItems:', regularItems);
+    devLog('[CheckoutClient] onRemove called:', { id, variant, itemType });
+    devLog('[CheckoutClient] Current productItems:', productItems);
+    devLog('[CheckoutClient] Current regularItems:', regularItems);
 
     // Find the item to verify it exists
     const itemToRemove = productItems.find(item => item.id === id);
-    console.log('[CheckoutClient] Item to remove:', itemToRemove);
+    devLog('[CheckoutClient] Item to remove:', itemToRemove);
 
     // FIXED: Use explicit type parameter to avoid ID collision
     if (itemType === 'booking') {
@@ -247,7 +248,7 @@ export default function CheckoutClient() {
       removeBookingItem(id);
     } else {
       // For products, use the product removal
-      console.log('[CheckoutClient] Removing product with id:', id);
+      devLog('[CheckoutClient] Removing product with id:', id);
       removeProductItem(id);
     }
   };
@@ -305,7 +306,7 @@ export default function CheckoutClient() {
       );
 
       // Step 1: Create order intent with backend (includes payment gateway integration)
-      console.log('[CheckoutClient] Creating order intent with payment method:', payment);
+      devLog('[CheckoutClient] Creating order intent with payment method:', payment);
       const response = await cartAPI.createOrderIntent({
         payment_method: payment as 'esewa' | 'khalti' | 'npx' | 'cod',
         shipping_address: {
@@ -330,7 +331,7 @@ export default function CheckoutClient() {
         }
       });
 
-      console.log('[CheckoutClient] Order intent response:', response);
+      devLog('[CheckoutClient] Order intent response:', response);
 
       if (!response.success) {
         // Handle specific error cases
@@ -356,7 +357,7 @@ export default function CheckoutClient() {
           setOrderError('Your cart is empty. Please add items to continue.');
         } else if (hasAuthError) {
           // Guest user trying to checkout - redirect to login page
-          console.log('[CheckoutClient] Guest user detected, redirecting to login');
+          devLog('[CheckoutClient] Guest user detected, redirecting to login');
           setIsProcessingOrder(false);
           // Redirect to login page with return URL
           router.push('/auth/login?redirect=/checkout');
@@ -375,7 +376,7 @@ export default function CheckoutClient() {
       // Step 2: Handle payment gateway redirect based on method
       if (response.payment_method === 'npx') {
         // NPX: Auto-submit form to redirect to NPX gateway
-        console.log('[CheckoutClient] Redirecting to NPX with form fields');
+        devLog('[CheckoutClient] Redirecting to NPX with form fields');
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = response.payment_url!;
@@ -395,7 +396,7 @@ export default function CheckoutClient() {
 
       } else if (response.payment_method === 'esewa') {
         // eSewa: Auto-submit form to redirect to gateway
-        console.log('[CheckoutClient] Redirecting to eSewa with form fields');
+        devLog('[CheckoutClient] Redirecting to eSewa with form fields');
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = response.payment_url!;
@@ -415,12 +416,12 @@ export default function CheckoutClient() {
 
       } else if (response.payment_method === 'khalti') {
         // Khalti: Direct redirect to payment URL
-        console.log('[CheckoutClient] Redirecting to Khalti:', response.payment_url);
+        devLog('[CheckoutClient] Redirecting to Khalti:', response.payment_url);
         window.location.href = response.payment_url!;
         // User will be redirected, no need to continue
       } else if (response.payment_method === 'cod' || response.redirect_to_success) {
         // COD: Poll for order confirmation before showing success
-        console.log('[CheckoutClient] COD Order - waiting for confirmation...');
+        devLog('[CheckoutClient] COD Order - waiting for confirmation...');
         setOrderTotal(costs.total);
         setPaymentIntentId(response.payment_intent_id || null);
 
@@ -439,7 +440,7 @@ export default function CheckoutClient() {
             }
           } else {
             // Order still processing - show success anyway but with note
-            console.log('[CheckoutClient] COD Order still processing, showing success');
+            devLog('[CheckoutClient] COD Order still processing, showing success');
           }
         }
 
@@ -463,9 +464,24 @@ export default function CheckoutClient() {
     setOrderError(null);
   };
 
+  // QA W-13 (2026-11-30): with an empty cart the page showed "Your cart is empty" directly above
+  // the full delivery-address form and the order summary. Show ONLY the empty state. Not while an
+  // order is being placed / just succeeded: the cart is cleared at that moment and the success
+  // modal and processing state must keep their normal page behind them.
+  const isEmptyCart = items.length === 0 && !isProcessingOrder && !orderSuccess;
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <h1 className="mb-4 text-2xl font-semibold tracking-tight">Checkout</h1>
+      {isEmptyCart ? (
+        <div className="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+          <p className="text-gray-700 font-medium">Your cart is empty</p>
+          <p className="mt-1 text-sm text-gray-500">Add something to your cart to check out.</p>
+          <Link href="/shop" className="mt-4 inline-block rounded-lg bg-[#1976D2] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1565C0]">
+            Continue Shopping
+          </Link>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
         <div className="lg:col-span-2 space-y-4">
           {/* Show All Bookings */}
@@ -535,8 +551,8 @@ export default function CheckoutClient() {
                           </button>
                           <button
                             onClick={() => {
-                              console.log('[CheckoutClient] DEBUG - Full booking object:', booking);
-                              console.log('[CheckoutClient] DEBUG - Full bookingItems:', bookingItems);
+                              devLog('[CheckoutClient] DEBUG - Full booking object:', booking);
+                              devLog('[CheckoutClient] DEBUG - Full bookingItems:', bookingItems);
 
                               // CRITICAL FIX: booking.id is undefined!
                               // bookingItems have the actual data, find by matching other fields
@@ -546,7 +562,7 @@ export default function CheckoutClient() {
                               );
 
                               if (matchingItem) {
-                                console.log('[CheckoutClient] Found matching item, removing:', matchingItem.reservation_id);
+                                devLog('[CheckoutClient] Found matching item, removing:', matchingItem.reservation_id);
                                 onRemove(matchingItem.reservation_id, undefined, 'booking');
                               } else {
                                 console.error('[CheckoutClient] Could not find matching booking item!');
@@ -614,14 +630,6 @@ export default function CheckoutClient() {
             />
           )}
 
-          {items.length === 0 && (
-            <div className="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-              <p className="text-gray-500">Your cart is empty</p>
-              <Link href="/" className="mt-4 inline-block text-[#1976D2] hover:underline">
-                Continue Shopping
-              </Link>
-            </div>
-          )}
           <ShippingForm address={address} onChange={setAddress} showAllErrors={attemptedSubmit} />
         </div>
         <div className="lg:col-span-1">
@@ -643,6 +651,7 @@ export default function CheckoutClient() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Success Modal */}
       {orderSuccess && (

@@ -56,7 +56,7 @@ export default async function MyBookingsPage() {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    redirect('/login?redirect=/bookings');
+    redirect('/auth/login?redirect=/bookings');
   }
 
   // No role check needed - all authenticated users can view their bookings

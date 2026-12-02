@@ -46,7 +46,7 @@ export default async function StylistSchedulePage() {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    redirect('/login?redirect=/stylist/schedule');
+    redirect('/auth/login?redirect=/stylist/schedule');
   }
 
   // Verify stylist role

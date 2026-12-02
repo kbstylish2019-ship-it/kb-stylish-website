@@ -3,6 +3,13 @@ import BookingPageClient from "@/components/booking/BookingPageClient";
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Book a Stylist",
+  description: "Book a professional stylist near you with KB Stylish.",
+};
+
 async function createClient() {
   const cookieStore = await cookies();
   

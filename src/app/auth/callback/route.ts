@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get('code')
+  const type = requestUrl.searchParams.get('type')
   const origin = requestUrl.origin
 
   if (code) {
@@ -14,8 +15,15 @@ export async function GET(request: Request) {
     // Exchange code for session
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     
+    // QA W-02 (2026-11-30): the reset email links here with ?type=recovery. The code exchange
+    // above signs the user in with a recovery session; send them to the set-new-password
+    // page instead of the home/dashboard (nothing else ever called updateUser({password})).
+    // On a failed/expired exchange the reset page itself explains the link is no longer valid.
+    if (type === 'recovery') {
+      return NextResponse.redirect(`${origin}/auth/reset-password`)
+    }
+
     if (!error && data.user) {
-      console.log('[OAuth Callback] User authenticated via OAuth:', data.user.id)
       
       // Smart redirect based on user role
       const userRoles = data.user?.user_metadata?.user_roles || []
@@ -32,6 +40,11 @@ export async function GET(request: Request) {
       // Redirect to appropriate dashboard
       return NextResponse.redirect(`${origin}${redirectPath}`)
     }
+  }
+
+  // Recovery link with no code at all: still land on the reset page so the user sees why.
+  if (type === 'recovery') {
+    return NextResponse.redirect(`${origin}/auth/reset-password`)
   }
 
   // If error or no code, redirect to home

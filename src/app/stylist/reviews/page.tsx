@@ -35,7 +35,7 @@ export default async function StylistReviewsPage() {
   const { data: { user } } = await supabase.auth.getUser();
   
   if (!user) {
-    redirect('/login');
+    redirect('/auth/login?redirect=/stylist/reviews');
   }
 
   // Verify stylist role

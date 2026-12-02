@@ -1,3 +1,4 @@
+import { devLog } from '@/lib/devLog';
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -29,7 +30,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "KB Stylish",
+  // QA W-07 (2026-11-30): every page used to be just "KB Stylish"; children set a short title
+  // and the template appends the brand.
+  title: { default: "KB Stylish", template: "%s | KB Stylish" },
   description: "KB Stylish — Nepal's premier multi-vendor fashion and style marketplace.",
   icons: {
     // Square icons only - browser shortcut tiles ignore non-square images
@@ -103,9 +106,9 @@ export default async function RootLayout({
 
   if (guestToken) {
     requestHeaders['x-guest-token'] = guestToken;
-    console.log('[RootLayout] Setting x-guest-token header:', guestToken);
+    devLog('[RootLayout] Setting x-guest-token header:', guestToken);
   } else if (!session) {
-    console.log('[RootLayout] No guest token found in cookies for anonymous user');
+    devLog('[RootLayout] No guest token found in cookies for anonymous user');
   }
 
   // Fetch initial cart from Edge Function
@@ -125,7 +128,7 @@ export default async function RootLayout({
 
     if (data.success && data.cart) {
       initialCart = data.cart;
-      console.log('[RootLayout] Server-fetched cart:', {
+      devLog('[RootLayout] Server-fetched cart:', {
         cartId: data.cart.id,
         itemCount: (data.cart.item_count ?? data.cart.items?.length ?? data.cart.cart_items?.length ?? 0),
         isGuest: !data.cart.user_id,

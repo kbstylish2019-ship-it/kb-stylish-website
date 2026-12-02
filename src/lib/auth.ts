@@ -1,3 +1,4 @@
+import { devLog } from '@/lib/devLog';
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { cache } from 'react'
@@ -133,7 +134,7 @@ async function validateRoleVersion(userId: string, jwtRoleVersion: number): Prom
       // BUGFIX (2025-10-18): During new user registration, user_profiles may not exist yet
       // The database trigger creates it asynchronously, so we should allow a grace period
       if (error.code === 'PGRST116' && error.details?.includes('0 rows')) {
-        console.log('[Auth] New user detected - user_profiles not created yet, allowing access')
+        devLog('[Auth] New user detected - user_profiles not created yet, allowing access')
         return true  // Allow access for new users during registration flow
       }
       
@@ -145,11 +146,11 @@ async function validateRoleVersion(userId: string, jwtRoleVersion: number): Prom
 
     // CRITICAL: Real-time validation check
     if (currentRoleVersion !== jwtRoleVersion) {
-      console.log(`🚨 ROLE VERSION MISMATCH DETECTED:`)
-      console.log(`   User ID: ${userId}`)
-      console.log(`   JWT Role Version: ${jwtRoleVersion}`)
-      console.log(`   Database Role Version: ${currentRoleVersion}`)
-      console.log(`   ACTION REQUIRED: Force token refresh for user`)
+      devLog(`🚨 ROLE VERSION MISMATCH DETECTED:`)
+      devLog(`   User ID: ${userId}`)
+      devLog(`   JWT Role Version: ${jwtRoleVersion}`)
+      devLog(`   Database Role Version: ${currentRoleVersion}`)
+      devLog(`   ACTION REQUIRED: Force token refresh for user`)
       
       // In production, this would trigger:
       // 1. Force session refresh
@@ -200,15 +201,15 @@ export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
     const isRoleVersionValid = await validateRoleVersion(user.id, roleVersion)
     
     if (!isRoleVersionValid) {
-      console.log('🔄 Role version mismatch detected - JWT claims need manual refresh')
-      console.log('💡 User should refresh the page or sign out/in to get updated permissions')
+      devLog('🔄 Role version mismatch detected - JWT claims need manual refresh')
+      devLog('💡 User should refresh the page or sign out/in to get updated permissions')
       
       // Update JWT claims in database for next session
       try {
         await supabase.rpc('refresh_user_jwt_claims', { user_uuid: user.id })
-        console.log('✅ JWT claims updated in database - will take effect on next page refresh')
+        devLog('✅ JWT claims updated in database - will take effect on next page refresh')
       } catch (error) {
-        console.log('⚠️ JWT refresh error:', error)
+        devLog('⚠️ JWT refresh error:', error)
       }
     }
 

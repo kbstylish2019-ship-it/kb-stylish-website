@@ -1,4 +1,5 @@
 'use client';
+import { devLog } from '@/lib/devLog';
 
 import { useEffect, useRef } from 'react';
 import { useDecoupledCartStore } from '@/lib/store/decoupledCartStore';
@@ -50,7 +51,7 @@ export function CartInitializer({
   useEffect(() => {
     // Prevent double initialization in React StrictMode
     if (hasInitialized.current) {
-      console.log('[CartInitializer] Already initialized, skipping...');
+      devLog('[CartInitializer] Already initialized, skipping...');
       return;
     }
     hasInitialized.current = true;
@@ -61,7 +62,7 @@ export function CartInitializer({
       const tokenAdopted = adoptServerGuestToken();
       
       if (tokenAdopted) {
-        console.log('[CartInitializer] Server token adopted, refreshing session...');
+        devLog('[CartInitializer] Server token adopted, refreshing session...');
         // Critical: Refresh session to clear stale JWT from cartAPI
         await cartAPI.refreshSession();
       }
@@ -72,7 +73,7 @@ export function CartInitializer({
         try {
           const guestToken = await getOrCreateServerGuestToken();
           if (guestToken) {
-            console.log('[CartInitializer] ✅ Server token obtained:', guestToken.substring(0, 20) + '...');
+            devLog('[CartInitializer] ✅ Server token obtained:', guestToken.substring(0, 20) + '...');
             setGuestTokenCookie(guestToken);
           }
         } catch (error) {
@@ -90,7 +91,7 @@ export function CartInitializer({
       
       // If we have initial cart data from server, use it
       if (initialCart) {
-        console.log('[CartInitializer] Hydrating store with server cart:', {
+        devLog('[CartInitializer] Hydrating store with server cart:', {
           cartId: initialCart.id,
           itemCount: (initialCart.item_count ?? initialCart.total_items ?? initialCart.items?.length ?? 0),
           isGuest: !initialCart.user_id,
@@ -99,7 +100,7 @@ export function CartInitializer({
         await initializeCart(initialCart);
       } else {
         // No initial cart provided, fetch from client
-        console.log('[CartInitializer] No server cart provided, fetching from client...');
+        devLog('[CartInitializer] No server cart provided, fetching from client...');
         await initializeCart();
       }
       
@@ -107,7 +108,7 @@ export function CartInitializer({
       // This is detected by checking if the cart is marked as guest
       // but we have an authenticated user
       if (isAuthenticated && initialCart && !initialCart.user_id) {
-        console.log('[CartInitializer] User authenticated with guest cart, initiating merge...');
+        devLog('[CartInitializer] User authenticated with guest cart, initiating merge...');
         // The merge will be handled automatically by the server
         // when it sees both JWT and guest token
       }
@@ -127,13 +128,13 @@ export function CartInitializer({
     
     // Set up periodic cleanup
     const interval = setInterval(() => {
-      console.log('[CartInitializer] Running periodic cleanup of expired bookings...');
+      devLog('[CartInitializer] Running periodic cleanup of expired bookings...');
       cleanupExpiredBookings();
     }, 30000); // Check every 30 seconds
 
     // CRITICAL: Clean up interval on unmount to prevent memory leak
     return () => {
-      console.log('[CartInitializer] Cleaning up interval...');
+      devLog('[CartInitializer] Cleaning up interval...');
       clearInterval(interval);
     };
   }, [cleanupExpiredBookings]);

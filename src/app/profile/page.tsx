@@ -10,9 +10,10 @@ export default async function ProfilePage() {
   // Fetch user profile server-side with RLS enforcement
   const profile = await getUserProfile();
 
-  // Redirect to login if no profile found (user not authenticated)
+  // QA W-18 (2026-11-30): a guest was silently bounced to / with no prompt. Send them to the
+  // sign-in form and bring them back here afterwards.
   if (!profile) {
-    redirect('/');
+    redirect('/auth/login?redirect=/profile');
   }
 
   return (

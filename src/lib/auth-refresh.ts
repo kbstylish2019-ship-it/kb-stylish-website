@@ -1,3 +1,4 @@
+import { devLog } from '@/lib/devLog';
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
@@ -76,7 +77,7 @@ export async function forceTokenRefresh(): Promise<{
     const newRoleVersion = sessionData.session?.user?.user_metadata?.role_version || 
                           sessionData.session?.user?.app_metadata?.role_version
 
-    console.log('✅ JWT token refreshed successfully', { 
+    devLog('✅ JWT token refreshed successfully', { 
       newRoleVersion,
       refreshResult 
     })
@@ -136,7 +137,7 @@ export async function autoRefreshIfNeeded(): Promise<boolean> {
   const needsRefresh = await checkTokenRefreshNeeded()
   
   if (needsRefresh) {
-    console.log('🔄 Auto-refreshing JWT token due to role version mismatch')
+    devLog('🔄 Auto-refreshing JWT token due to role version mismatch')
     const result = await forceTokenRefresh()
     return result.success
   }

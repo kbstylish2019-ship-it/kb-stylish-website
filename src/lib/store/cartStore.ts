@@ -1,3 +1,4 @@
+import { devLog } from '@/lib/devLog';
 import { create } from 'zustand';
 import { devtools, subscribeWithSelector } from 'zustand/middleware';
 import { cartAPI, type CartItem as APICartItem, type CartResponse } from '@/lib/api/cartClient';
@@ -173,13 +174,13 @@ export const useCartStore = create<CartState>()(
        * Add item to cart with optimistic update
        */
       addItem: async (variantId, quantity = 1, productDetails) => {
-        console.log('[Store] addItem called with:', { variantId, quantity, productDetails });
+        devLog('[Store] addItem called with:', { variantId, quantity, productDetails });
         const { items, snapshot } = get();
         
         // Check if item already exists
         const existingItem = items.find(item => item.variant_id === variantId);
         if (existingItem) {
-          console.log('[Store] Item already exists, updating quantity');
+          devLog('[Store] Item already exists, updating quantity');
           // Update quantity instead
           return get().updateItem(existingItem.id, existingItem.quantity + quantity);
         }
@@ -192,7 +193,7 @@ export const useCartStore = create<CartState>()(
         
         try {
           // Call API
-          console.log('[Store] Calling cartAPI.addToCart');
+          devLog('[Store] Calling cartAPI.addToCart');
           const response = await cartAPI.addToCart(variantId, quantity);
         
           if (response.success && response.cart) {
@@ -210,7 +211,7 @@ export const useCartStore = create<CartState>()(
               isAddingItem: false,
               snapshot: null,
             });
-            console.log('[Store] Cart updated with items:', items);
+            devLog('[Store] Cart updated with items:', items);
             return true;
           } else {
             // Rollback on error
@@ -519,7 +520,7 @@ export const useCartStore = create<CartState>()(
         
         // Clear cached session and guest token
         cartAPI.clearSession();
-        console.log('[CartStore] Reset cart state and cleared session');
+        devLog('[CartStore] Reset cart state and cleared session');
       },
 
       // ============ Legacy Actions for Backward Compatibility ============

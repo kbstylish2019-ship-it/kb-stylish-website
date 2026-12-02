@@ -1,4 +1,5 @@
 'use client';
+import { devLog } from '@/lib/devLog';
 
 /**
  * Cart API Client - Client-Side Only
@@ -139,11 +140,11 @@ export class CartAPIClient {
 
         // Subscribe to auth changes to keep session updated
         this.browserClient.auth.onAuthStateChange((event: any, session: any) => {
-          console.log('[CartAPIClient] Auth state changed in client:', event, session?.user?.id);
+          devLog('[CartAPIClient] Auth state changed in client:', event, session?.user?.id);
 
           // Update cached session based on auth event
           if (event === 'SIGNED_OUT') {
-            console.log('[CartAPIClient] User signed out, clearing cached session');
+            devLog('[CartAPIClient] User signed out, clearing cached session');
             this.currentSession = null;
           } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
             this.currentSession = session;
@@ -172,7 +173,7 @@ export class CartAPIClient {
     if (this.browserClient) {
       const { data } = await this.browserClient.auth.getSession();
       this.currentSession = data.session;
-      console.log('[CartAPI] Auth state refreshed, user:', data.session?.user?.id);
+      devLog('[CartAPI] Auth state refreshed, user:', data.session?.user?.id);
     }
   }
 
@@ -182,29 +183,29 @@ export class CartAPIClient {
   public clearGuestToken(): void {
     // Use shared utility to clear cookie and localStorage
     clearGuestTokenUtil();
-    console.log('[CartAPI] Guest token cleared (cookie + localStorage)');
+    devLog('[CartAPI] Guest token cleared (cookie + localStorage)');
   }
 
   /**
    * Clear cached session - CRITICAL for logout
    */
   clearSession(): void {
-    console.log('[CartAPI] Clearing cached session');
+    devLog('[CartAPI] Clearing cached session');
     this.currentSession = null;
     this.clearGuestToken();
-    console.log('[CartAPI] Session and guest token cleared');
+    devLog('[CartAPI] Session and guest token cleared');
   }
 
   /**
    * Force refresh session from Supabase
    */
   async refreshSession(): Promise<void> {
-    console.log('[CartAPI] Force refreshing session');
+    devLog('[CartAPI] Force refreshing session');
     this.currentSession = null;
     if (this.browserClient) {
       const { data } = await this.browserClient.auth.getSession();
       this.currentSession = data.session;
-      console.log('[CartAPI] Session refreshed, user:', data.session?.user?.id || 'guest');
+      devLog('[CartAPI] Session refreshed, user:', data.session?.user?.id || 'guest');
     }
   }
 
@@ -236,25 +237,25 @@ export class CartAPIClient {
     const guestToken = getOrCreateGuestToken();
     if (guestToken) {
       headers['x-guest-token'] = guestToken;
-      console.log('[CartAPI] Guest token attached for fallback:', guestToken);
+      devLog('[CartAPI] Guest token attached for fallback:', guestToken);
     } else if (session?.user) {
       // If authenticated user has no guest token, create one now as emergency fallback
       console.warn('[CartAPI] Authenticated user missing guest token, creating fallback...');
       const fallbackToken = getOrCreateGuestToken();
       if (fallbackToken) {
         headers['x-guest-token'] = fallbackToken;
-        console.log('[CartAPI] Emergency guest token created:', fallbackToken);
+        devLog('[CartAPI] Emergency guest token created:', fallbackToken);
       }
     }
 
     if (session?.access_token) {
       // Authenticated user - use JWT as primary auth
       headers['Authorization'] = `Bearer ${session.access_token}`;
-      console.log('[CartAPI] Using authenticated headers for user:', session.user.id, 'with guest fallback');
+      devLog('[CartAPI] Using authenticated headers for user:', session.user.id, 'with guest fallback');
     } else {
       // Guest user - use anon key for auth
       headers['Authorization'] = `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!}`;
-      console.log('[CartAPI] Using guest headers with token:', guestToken || 'none');
+      devLog('[CartAPI] Using guest headers with token:', guestToken || 'none');
 
       if (!guestToken) {
         console.warn('[CartAPI] No guest token available - cart operations may fail');
@@ -289,7 +290,7 @@ export class CartAPIClient {
    */
   async getCart(): Promise<CartResponse> {
     try {
-      console.log('[CartAPI] Getting cart...');
+      devLog('[CartAPI] Getting cart...');
       const headers = await this.getAuthHeaders();
 
       const response = await this.executeWithRetry(async () => {
@@ -330,7 +331,7 @@ export class CartAPIClient {
     try {
       const headers = await this.getAuthHeaders();
 
-      console.log('[CartAPI] addToCart called with:', { variantId, quantity });
+      devLog('[CartAPI] addToCart called with:', { variantId, quantity });
 
       const response = await this.executeWithRetry(async () => {
         const body = JSON.stringify({
@@ -338,7 +339,7 @@ export class CartAPIClient {
           variant_id: variantId,
           quantity,
         });
-        console.log('[CartAPI] Sending request with body:', body);
+        devLog('[CartAPI] Sending request with body:', body);
 
         return await fetch(`${this.baseUrl}/functions/v1/cart-manager`, {
           method: 'POST',
@@ -351,7 +352,7 @@ export class CartAPIClient {
       const data = await response.json();
 
       // ALWAYS log response for debugging
-      console.log('[CartAPI] addToCart response:', { ok: response.ok, status: response.status, data });
+      devLog('[CartAPI] addToCart response:', { ok: response.ok, status: response.status, data });
 
       // Log error responses for debugging
       if (!response.ok) {
@@ -429,7 +430,7 @@ export class CartAPIClient {
     try {
       const headers = await this.getAuthHeaders();
 
-      console.log('[CartAPI] Removing cart item by ID:', itemId);
+      devLog('[CartAPI] Removing cart item by ID:', itemId);
 
       const response = await this.executeWithRetry(async () => {
         return await fetch(`${this.baseUrl}/functions/v1/cart-manager`, {
@@ -489,7 +490,7 @@ export class CartAPIClient {
     try {
       const headers = await this.getAuthHeaders();
 
-      console.log('[CartAPI] addComboToCart called with:', { comboId });
+      devLog('[CartAPI] addComboToCart called with:', { comboId });
 
       const response = await this.executeWithRetry(async () => {
         return await fetch(`${this.baseUrl}/functions/v1/cart-manager`, {
@@ -504,7 +505,7 @@ export class CartAPIClient {
       });
 
       const data = await response.json();
-      console.log('[CartAPI] addComboToCart response:', { ok: response.ok, data });
+      devLog('[CartAPI] addComboToCart response:', { ok: response.ok, data });
 
       if (data.guest_token) {
         setGuestTokenCookieUtil(data.guest_token);
@@ -528,7 +529,7 @@ export class CartAPIClient {
     try {
       const headers = await this.getAuthHeaders();
 
-      console.log('[CartAPI] removeComboFromCart called with:', { comboGroupId });
+      devLog('[CartAPI] removeComboFromCart called with:', { comboGroupId });
 
       const response = await this.executeWithRetry(async () => {
         return await fetch(`${this.baseUrl}/functions/v1/cart-manager`, {
@@ -543,7 +544,7 @@ export class CartAPIClient {
       });
 
       const data = await response.json();
-      console.log('[CartAPI] removeComboFromCart response:', { ok: response.ok, data });
+      devLog('[CartAPI] removeComboFromCart response:', { ok: response.ok, data });
 
       return data;
     } catch (error) {
@@ -640,7 +641,7 @@ export class CartAPIClient {
     try {
       const headers = await this.getAuthHeaders();
 
-      console.log('[CartAPI] updateComboQuantity called with:', { comboGroupId, quantity });
+      devLog('[CartAPI] updateComboQuantity called with:', { comboGroupId, quantity });
 
       const response = await this.executeWithRetry(async () => {
         return await fetch(`${this.baseUrl}/functions/v1/cart-manager`, {
@@ -656,7 +657,7 @@ export class CartAPIClient {
       });
 
       const data = await response.json();
-      console.log('[CartAPI] updateComboQuantity response:', { ok: response.ok, data });
+      devLog('[CartAPI] updateComboQuantity response:', { ok: response.ok, data });
 
       return data;
     } catch (error) {
@@ -683,7 +684,7 @@ export class CartAPIClient {
     
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        console.log(`[CartAPI] Polling for order confirmation (attempt ${attempt}/${maxAttempts})`);
+        devLog(`[CartAPI] Polling for order confirmation (attempt ${attempt}/${maxAttempts})`);
         
         // Query orders table for the payment_intent_id
         const { data: order, error } = await this.browserClient
@@ -693,7 +694,7 @@ export class CartAPIClient {
           .single();
         
         if (order && !error) {
-          console.log(`[CartAPI] Order confirmed: ${order.order_number}`);
+          devLog(`[CartAPI] Order confirmed: ${order.order_number}`);
           return {
             success: true,
             orderId: order.id,

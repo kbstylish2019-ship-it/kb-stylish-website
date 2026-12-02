@@ -1,9 +1,14 @@
 "use client";
 
-import Link from "next/link";
-
 import React from "react";
 
+/**
+ * Last-resort error boundary: it REPLACES the root layout, so globals.css / Tailwind classes and
+ * CSS variables from the layout are not guaranteed to be present. QA W-12 (2026-11-30): the old
+ * card used `bg-white/5 border-white/10` (white-on-white, practically invisible) and var(--kb-*)
+ * colours. Everything here is inline-styled with literal colours so it is readable regardless.
+ * Plain <a> instead of next/link: the router may be the thing that broke.
+ */
 export default function GlobalError({
   error,
   reset,
@@ -13,39 +18,91 @@ export default function GlobalError({
 }) {
   const isDev = process.env.NODE_ENV !== "production";
   return (
-    <html>
-      <body>
+    <html lang="en">
+      <body
+        style={{
+          margin: 0,
+          minHeight: "100vh",
+          background: "#F5F5F5",
+          color: "#1f2937",
+          fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 16,
+        }}
+      >
         <div
           role="alert"
           aria-live="assertive"
-          className="mx-auto my-16 max-w-2xl rounded-2xl border border-white/10 bg-white/5 p-8 text-center ring-1 ring-white/10"
+          style={{
+            width: "100%",
+            maxWidth: 480,
+            background: "#ffffff",
+            border: "1px solid #e5e7eb",
+            borderRadius: 16,
+            boxShadow: "0 10px 25px rgba(0,0,0,0.08)",
+            padding: 32,
+            textAlign: "center",
+          }}
         >
-          <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-red-500/10 text-red-600 ring-1 ring-red-500/20 flex items-center justify-center">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M12 9v4m0 4h.01M12 3a9 9 0 100 18 9 9 0 000-18z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          <div
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 12,
+              background: "#1976D2",
+              color: "#fff",
+              fontWeight: 700,
+              fontSize: 22,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              margin: "0 auto 16px",
+            }}
+          >
+            KB
           </div>
-          <h2 className="text-lg font-semibold">Something went wrong</h2>
-          <p className="mt-2 text-sm text-foreground/70">
-            We’re sorry, but an unexpected error occurred. You can try again or return to the home page.
+          <h2 style={{ fontSize: 20, fontWeight: 600, margin: "0 0 8px" }}>Something went wrong</h2>
+          <p style={{ fontSize: 14, color: "#4b5563", margin: 0, lineHeight: 1.5 }}>
+            We&rsquo;re sorry, an unexpected error occurred. You can try again or go back to the home page.
           </p>
           {isDev && error?.message ? (
-            <p className="mt-3 text-xs text-foreground/50">{error.message}</p>
+            <p style={{ fontSize: 12, color: "#6b7280", marginTop: 12, wordBreak: "break-word" }}>{error.message}</p>
           ) : null}
-          <div className="mt-6 flex items-center justify-center gap-3">
+          <div style={{ marginTop: 24, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <button
               type="button"
               onClick={() => reset()}
-              className="rounded-full bg-[var(--kb-primary-brand)] px-4 py-2 text-sm font-semibold text-white hover:bg-[color-mix(in_oklab,var(--kb-primary-brand)_90%,black)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kb-accent-gold)]"
+              style={{
+                background: "#1976D2",
+                color: "#fff",
+                border: 0,
+                borderRadius: 8,
+                padding: "10px 20px",
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
             >
               Try again
             </button>
-            <Link
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
               href="/"
-              className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition bg-[var(--kb-primary-brand)] text-white hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kb-accent-gold)]"
+              style={{
+                background: "#ffffff",
+                color: "#1976D2",
+                border: "1px solid #1976D2",
+                borderRadius: 8,
+                padding: "10px 20px",
+                fontSize: 14,
+                fontWeight: 600,
+                textDecoration: "none",
+              }}
             >
-              Return to Homepage
-            </Link>
+              Back to home
+            </a>
           </div>
         </div>
       </body>

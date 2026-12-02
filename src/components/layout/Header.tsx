@@ -166,6 +166,10 @@ export default function Header({ isAuthed = false }: HeaderProps) {
             <span className="hidden sm:inline text-white/80 text-xs">Free delivery on orders inside kathmandu</span>
           </div>
           <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-xs">
+            {/* QA W-05 (2026-11-30): production header had no way into the catalogue from the top bar */}
+            <Link href="/shop" className="hover:text-yellow-300 transition-colors font-medium hidden sm:inline">
+              Shop
+            </Link>
             <Link href="/book-a-stylist" className="hover:text-yellow-300 transition-colors font-medium">
               Book a Stylist
             </Link>

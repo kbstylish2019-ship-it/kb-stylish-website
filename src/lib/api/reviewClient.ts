@@ -1,4 +1,5 @@
 'use client';
+import { devLog } from '@/lib/devLog';
 
 /**
  * Review API Client - Client-Side Only
@@ -126,7 +127,7 @@ export class ReviewAPIClient {
           this.anonKey
         );
         
-        console.log('[ReviewAPIClient] Initialized successfully');
+        devLog('[ReviewAPIClient] Initialized successfully');
         
         // Initialize CSRF token asynchronously
         this.initializeCsrfToken();
@@ -148,7 +149,7 @@ export class ReviewAPIClient {
         if (response.ok) {
           const data = await response.json();
           this.csrfToken = data.token;
-          console.log('[ReviewAPIClient] CSRF token initialized');
+          devLog('[ReviewAPIClient] CSRF token initialized');
         }
       } catch (error) {
         console.error('[ReviewAPIClient] Failed to fetch CSRF token:', error);
@@ -196,7 +197,7 @@ export class ReviewAPIClient {
     limit: number = 10
   ): Promise<ReviewFetchResponse> {
     try {
-      console.log('[ReviewAPIClient] Fetching reviews with filters:', filters, 'cursor:', cursor);
+      devLog('[ReviewAPIClient] Fetching reviews with filters:', filters, 'cursor:', cursor);
       
       const response = await fetch(`${this.baseUrl}/functions/v1/review-manager`, {
         method: 'POST',
@@ -224,7 +225,7 @@ export class ReviewAPIClient {
         };
       }
       
-      console.log(`[ReviewAPIClient] Fetched ${data.reviews?.length || 0} reviews`);
+      devLog(`[ReviewAPIClient] Fetched ${data.reviews?.length || 0} reviews`);
       
       return {
         success: true,
@@ -396,11 +397,11 @@ export class ReviewAPIClient {
         const { data: { session } } = await this.browserClient.auth.getSession();
         if (session?.access_token) {
           headers['Authorization'] = `Bearer ${session.access_token}`;
-          console.log('[ReviewAPIClient] Using authenticated request');
+          devLog('[ReviewAPIClient] Using authenticated request');
         } else {
           // Use anon key for unauthenticated requests
           headers['Authorization'] = `Bearer ${this.anonKey}`;
-          console.log('[ReviewAPIClient] Using anonymous request');
+          devLog('[ReviewAPIClient] Using anonymous request');
         }
       } catch (error) {
         console.warn('[ReviewAPIClient] Failed to get session:', error);
