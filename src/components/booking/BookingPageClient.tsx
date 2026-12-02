@@ -3,7 +3,10 @@ import * as React from "react";
 import StylistCard from "@/components/homepage/StylistCard";
 import StylistFilter from "@/components/booking/StylistFilter";
 import BranchFilter from "@/components/booking/BranchFilter";
-import BookingModal from "@/components/booking/BookingModal";
+import dynamic from "next/dynamic";
+// Perf (2 Dec 2026, build E): the modal (slot picker, form, store wiring) only mounts after a stylist is
+// picked, so it no longer ships in the /book-a-stylist first-load bundle. Loads on first click.
+const BookingModal = dynamic(() => import("@/components/booking/BookingModal"), { ssr: false });
 import type { StylistWithServices, KBBranch } from "@/lib/apiClient";
 
 interface SpecialtyType {

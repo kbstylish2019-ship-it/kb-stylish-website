@@ -121,19 +121,24 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   let fetchError: string | null = null;
 
   try {
-    const productResult = await fetchProducts({
-      filters,
-      sort,
-      pagination: { cursor, limit },
-    });
+    // Perf (2 Dec 2026, build E): products and the filter-sidebar categories are independent, they used to run
+    // back to back (two sequential DB round trips on every shop view). Same failure behaviour: either
+    // rejecting lands in the catch below.
+    const [productResult, categoryResult] = await Promise.all([
+      fetchProducts({
+        filters,
+        sort,
+        pagination: { cursor, limit },
+      }),
+      // Available categories for filter sidebar
+      getProductCategories(),
+    ]);
 
     products = productResult.data;
     totalCount = productResult.totalCount;
     hasMore = productResult.hasMore;
     nextCursor = productResult.nextCursor;
-
-    // Get available categories for filter sidebar
-    categories = await getProductCategories();
+    categories = categoryResult;
   } catch (error) {
     console.error('Error loading shop data:', error);
     fetchError = 'Failed to load products. Please try again later.';

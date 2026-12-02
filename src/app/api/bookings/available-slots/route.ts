@@ -6,10 +6,7 @@ import { cookies } from 'next/headers';
  * API Route: GET /api/bookings/available-slots
  * Fetches available time slots for a stylist and service
  * 
- * PERFORMANCE MIGRATION: Now uses get_available_slots_v2 (cached)
- * - Cache hit: ~2ms (72x faster)
- * - Cache miss: ~145ms (same as v1)
- * - Expected cache hit rate: 95%
+ * Always computed live from get_available_slots (no slot cache) - see comment at the RPC call.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -49,34 +46,27 @@ export async function GET(request: NextRequest) {
       }
     );
 
-    // Call the CACHED PostgreSQL function (v2)
-    const { data: response, error } = await supabase
-      .rpc('get_available_slots_v2', {
+    // Build E (2 Dec 2026): call the LIVE function, not get_available_slots_v2. v2 reads a 5-minute
+    // private.availability_cache that is never cleared on a new booking (the bookings trigger only
+    // pg_notify's, and nothing listens) and has no trigger at all on booking_reservations (slot holds).
+    // So a held/booked slot showed "available" for up to 5 min and the customer then hit SLOT_UNAVAILABLE.
+    // At ~3-4 bookings/day the ~145ms live computation is irrelevant. Double-booking is still prevented
+    // by create_booking_reservation (advisory lock per stylist + overlap re-check), not by this read.
+    const { data: slots, error } = await supabase
+      .rpc('get_available_slots', {
         p_stylist_id: stylistId,
         p_service_id: serviceId,
         p_target_date: targetDate,
         p_customer_timezone: customerTimezone
       });
 
-    if (error) {
+    if (error || !Array.isArray(slots)) {
       console.error('Error fetching slots:', error);
       return NextResponse.json(
         { error: 'Failed to fetch available slots' },
         { status: 500 }
       );
     }
-
-    // Handle v2 JSONB response format
-    if (!response || !response.success) {
-      console.error('RPC error:', response?.error);
-      return NextResponse.json(
-        { error: response?.error || 'Failed to fetch available slots' },
-        { status: 500 }
-      );
-    }
-
-    // Extract slots array from JSONB response
-    const slots = response.slots || [];
 
     // Transform snake_case to camelCase (slots are JSONB objects from v2)
     const transformedSlots = slots.map((slot: any) => ({
@@ -97,10 +87,7 @@ export async function GET(request: NextRequest) {
         'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
         'Pragma': 'no-cache',
         'Expires': '0',
-        // Cache metadata for debugging
-        'X-Cache-Hit': response.cache_hit ? 'true' : 'false',
-        'X-Cached': response.cached ? 'true' : 'false',
-        'X-Computed-At': response.computed_at || new Date().toISOString()
+        'X-Computed-At': new Date().toISOString()
       }
     });
   } catch (error) {

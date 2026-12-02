@@ -90,7 +90,14 @@ export function CartInitializer({
       const { initializeCart, mergeCartAfterLogin } = useDecoupledCartStore.getState();
       
       // If we have initial cart data from server, use it
-      if (initialCart) {
+      if (initialCart && useDecoupledCartStore.getState().cartId) {
+        // Perf (build E): the snapshot now streams in after first paint. If the shopper already added
+        // something, an add path has set cartId and this snapshot (fetched before the add) is STALE.
+        // Don't apply it, and don't skip init either: initializeCart() with no data re-reads the cart from
+        // the server AND loads the persisted booking holds from localStorage (only initializeCart does that).
+        devLog('[CartInitializer] Store already has a cart, ignoring stale server snapshot and refetching');
+        await initializeCart();
+      } else if (initialCart) {
         devLog('[CartInitializer] Hydrating store with server cart:', {
           cartId: initialCart.id,
           itemCount: (initialCart.item_count ?? initialCart.total_items ?? initialCart.items?.length ?? 0),

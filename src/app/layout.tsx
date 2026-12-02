@@ -3,7 +3,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import dynamic from "next/dynamic";
-import { cookies, headers } from "next/headers";
+import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { CartInitializer } from "@/components/CartInitializer";
 import { AuthSessionManager } from "@/components/AuthSessionManager";
 import ToastProvider from "@/components/ui/ToastProvider";
@@ -66,6 +67,59 @@ export const metadata: Metadata = {
 };
 
 /**
+ * Fetches the initial cart off the critical path and hands it to the client store.
+ * Falls back to CartInitializer's own client-side fetch (initialCart=null) if the Edge Function fails.
+ */
+async function ServerCart({
+  accessToken,
+  guestToken,
+  isAuthenticated,
+}: {
+  accessToken: string | null;
+  guestToken: string | null;
+  isAuthenticated: boolean;
+}) {
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  // Edge Function does NOT read cookies - it requires the x-guest-token header.
+  const requestHeaders: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'apikey': anonKey,
+    'Authorization': `Bearer ${accessToken ?? anonKey}`,
+  };
+  if (guestToken) {
+    requestHeaders['x-guest-token'] = guestToken;
+    devLog('[RootLayout] Setting x-guest-token header');
+  }
+
+  let initialCart = null;
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/cart-manager`,
+      {
+        method: 'POST',
+        headers: requestHeaders,
+        body: JSON.stringify({ action: 'get' }),
+        cache: 'no-store', // Always fetch fresh cart data
+      }
+    );
+    const data = await response.json();
+    if (data.success && data.cart) {
+      initialCart = data.cart;
+      devLog('[RootLayout] Server-fetched cart:', {
+        cartId: data.cart.id,
+        itemCount: (data.cart.item_count ?? data.cart.items?.length ?? data.cart.cart_items?.length ?? 0),
+        isGuest: !data.cart.user_id,
+      });
+    }
+  } catch (error) {
+    console.error('[RootLayout] Failed to fetch initial cart:', error);
+    // CartInitializer fetches client-side as fallback
+  }
+
+  return <CartInitializer initialCart={initialCart} isAuthenticated={isAuthenticated} />;
+}
+
+/**
  * Root Layout - Server Component
  * Implements server-side cart hydration as per Production-Grade Integration Blueprint v1.0
  */
@@ -104,60 +158,12 @@ export default async function RootLayout({
   const { data: { session } } = await supabase.auth.getSession();
   const isAuthenticated = !!session?.user;
 
-  // RESTORATION: Build correct headers for Edge Function
-  const requestHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'apikey': process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  };
-
-  // Add authentication header
-  if (session?.access_token) {
-    requestHeaders['Authorization'] = `Bearer ${session.access_token}`;
-  } else {
-    requestHeaders['Authorization'] = `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!}`;
-  }
-
-  // CRITICAL FIX: Extract guest_token from cookies and send as x-guest-token header
-  // Edge Function does NOT read cookies - it requires the x-guest-token header
-  const guestToken = cookieStore.get('guest_token')?.value;
-
-  if (guestToken) {
-    requestHeaders['x-guest-token'] = guestToken;
-    devLog('[RootLayout] Setting x-guest-token header:', guestToken);
-  } else if (!session) {
-    devLog('[RootLayout] No guest token found in cookies for anonymous user');
-  }
-
-  // Fetch initial cart from Edge Function
-  let initialCart = null;
-  try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/cart-manager`,
-      {
-        method: 'POST',
-        headers: requestHeaders,
-        body: JSON.stringify({ action: 'get' }), // FIXED: Correct action name
-        cache: 'no-store', // Always fetch fresh cart data
-      }
-    );
-
-    const data = await response.json();
-
-    if (data.success && data.cart) {
-      initialCart = data.cart;
-      devLog('[RootLayout] Server-fetched cart:', {
-        cartId: data.cart.id,
-        itemCount: (data.cart.item_count ?? data.cart.items?.length ?? data.cart.cart_items?.length ?? 0),
-        isGuest: !data.cart.user_id,
-      });
-
-      // Note: Edge Function no longer returns guest_token in response
-      // Guest tokens are managed via cookies and adopted by client
-    }
-  } catch (error) {
-    console.error('[RootLayout] Failed to fetch initial cart:', error);
-    // Cart will be fetched client-side as fallback
-  }
+  // Perf (2 Dec 2026, build E): the cart-manager Edge Function call used to be awaited HERE, so no HTML
+  // byte left the server until that round trip (cold starts included) finished, on every page.
+  // It now lives in <ServerCart/> inside <Suspense>: the shell streams immediately and the cart snapshot
+  // follows in the same response. Only the cheap cookie/session read stays blocking (Header needs isAuthed).
+  const accessToken = session?.access_token ?? null;
+  const guestToken = cookieStore.get('guest_token')?.value ?? null;
 
   // TODO: Replace with real capability hydration from auth/session
   const guestCapabilities: UserCapability[] = [
@@ -171,10 +177,13 @@ export default async function RootLayout({
     <html lang="en">
       <body className={`${inter.variable} antialiased bg-background text-foreground`}>
         {/* Initialize client-side cart store with server data */}
-        <CartInitializer
-          initialCart={initialCart}
-          isAuthenticated={isAuthenticated}
-        />
+        <Suspense fallback={null}>
+          <ServerCart
+            accessToken={accessToken}
+            guestToken={guestToken}
+            isAuthenticated={isAuthenticated}
+          />
+        </Suspense>
 
         {/* CRITICAL: Manage auth session changes for cart */}
         <AuthSessionManager />
