@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Calendar, Clock, Users, Building2, Palmtree, Sun, Sparkles, AlertCircle, Check, Loader2, Plus, Trash2, Shield, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { confirmAction } from '@/components/admin/confirmAsync';
 
 // ============================================================================
 // TYPES
@@ -137,7 +138,7 @@ export default function ScheduleOverridesClient({ initialOverrides, stylists, cu
   // ============================================================================
 
   const handleDeleteOverride = async (overrideId: string) => {
-    if (!confirm('Are you sure you want to delete this override? This action cannot be undone.')) {
+    if (!(await confirmAction({ title: 'Delete this override?', description: 'This cannot be undone.', tone: 'danger', confirmLabel: 'Delete' }))) {
       return;
     }
 

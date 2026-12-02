@@ -4,6 +4,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { Upload, X, FileText, Image, AlertCircle, Check, Loader2, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
+import toast from 'react-hot-toast';
 
 /**
  * VENDOR DOCUMENT UPLOADER
@@ -151,14 +152,14 @@ export default function DocumentUploader({ onChange, required = ['pan_certificat
     for (const file of fileArray) {
       // Rate limit check
       if (!canUpload()) {
-        alert('Too many uploads. Please wait a minute before uploading more files.');
+        toast.error('Too many uploads. Please wait a minute before uploading more files.');
         return;
       }
 
       // Validate
       const validationError = validateFile(file);
       if (validationError) {
-        alert(validationError);
+        toast.error(validationError);
         continue;
       }
 

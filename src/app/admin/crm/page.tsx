@@ -1,72 +1,106 @@
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
-import { createServerClient } from '@supabase/ssr';
-import DashboardLayout from '@/components/layout/DashboardLayout';
-import AdminSidebar from '@/components/admin/AdminSidebar';
-import CrmClient from '@/components/admin/CrmClient';
-import { fetchAdminCrmStats } from '@/lib/crmApi';
+import Link from 'next/link';
+import { CalendarDays, UserPlus, ShoppingBag, Wallet, Repeat, BellRing } from 'lucide-react';
+import AdminStatCard from '@/components/admin/AdminStatCard';
+import { CrmNotice, StatusBadge, crm } from '@/components/admin/crm/ui';
+import { crmRpc } from '@/lib/crm/server';
+import { formatKtmTime, formatNpr, mapOverview, todayKathmandu, formatYmdLong } from '@/lib/crm/mapping';
 
-export const metadata = {
-  title: 'CRM & Loyalty | KB Stylish Admin',
-};
+export const metadata = { title: 'CRM Overview | KB Stylish Admin' };
+export const dynamic = 'force-dynamic';
 
-async function createClient() {
-  const cookieStore = await cookies();
+const iconCls = 'h-5 w-5 text-[#0B2A5B]';
 
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
-          } catch {
-            // Ignore - Server Component limitation
-          }
-        },
-      },
-    }
-  );
-}
+export default async function CrmOverviewPage() {
+  const res = await crmRpc('crm_overview_v1');
+  if (res.status !== 'ok') return <CrmNotice outcome={res} what="The overview" />;
+  const o = mapOverview(res.data);
+  if (!o) return <CrmNotice outcome={{ status: 'bad_shape' }} what="The overview" />;
 
-export default async function AdminCrmPage() {
-  const supabase = await createClient();
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
-
-  if (userError || !user) {
-    redirect('/auth/login?redirect=/admin/crm');
-  }
-
-  const userRoles = user.user_metadata?.user_roles || user.app_metadata?.user_roles || [];
-  if (!userRoles.includes('admin')) {
-    redirect('/');
-  }
-
-  const { data: { session } } = await supabase.auth.getSession();
-  const stats = session ? await fetchAdminCrmStats(session.access_token) : null;
-
-  if (!stats) {
-    return (
-      <DashboardLayout title="CRM & Loyalty" sidebar={<AdminSidebar />}>
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
-          <h2 className="text-lg font-semibold text-red-700">Failed to Load CRM</h2>
-          <p className="mt-2 text-sm text-red-600">
-            Unable to fetch CRM data. Please refresh the page or try again later.
-          </p>
-        </div>
-      </DashboardLayout>
-    );
-  }
+  const today = todayKathmandu();
+  const open = o.today.total - o.today.cancelled;
 
   return (
-    <DashboardLayout title="CRM & Loyalty" sidebar={<AdminSidebar />}>
-      <CrmClient initialStats={stats} />
-    </DashboardLayout>
+    <>
+      <div>
+        <h2 className="text-lg font-semibold text-[#111827]">Today — {formatYmdLong(today)}</h2>
+        <p className={crm.muted}>The numbers that matter day to day. All dates are Nepal time.</p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-3" data-testid="crm-overview-stats">
+        <AdminStatCard
+          title="Today's bookings"
+          value={open}
+          subtitle={`${o.today.pending} new · ${o.today.confirmed} confirmed · ${o.today.completed} done`}
+          icon={<CalendarDays className={iconCls} />}
+        />
+        <AdminStatCard title="New customers" value={o.newCustomers7d} subtitle="in the last 7 days" icon={<UserPlus className={iconCls} />} />
+        <AdminStatCard
+          title="Orders waiting"
+          value={o.ordersPending}
+          subtitle={o.ordersInProgress > 0 ? `${o.ordersInProgress} more being prepared` : 'not yet confirmed'}
+          icon={<ShoppingBag className={iconCls} />}
+        />
+        <AdminStatCard
+          title="Revenue this month"
+          value={formatNpr(o.revenueMonthCents)}
+          subtitle={`Salon ${formatNpr(o.revenueMonthBookingsCents)} · Shop ${formatNpr(o.revenueMonthOrdersCents)}`}
+          icon={<Wallet className={iconCls} />}
+        />
+        <AdminStatCard
+          title="Repeat customers"
+          value={o.repeatRatePct === null ? '—' : `${o.repeatRatePct}%`}
+          subtitle={o.activeCustomers === 0 ? 'no bookings or orders yet' : `${o.repeatCustomers} of ${o.activeCustomers} came back`}
+          icon={<Repeat className={iconCls} />}
+        />
+        <AdminStatCard
+          title="Follow-ups due"
+          value={o.followupsDue}
+          subtitle={o.followupsDue > 0 ? 'customers to call back' : 'nobody to call back'}
+          icon={<BellRing className={iconCls} />}
+        />
+      </div>
+
+      <section className={crm.card} aria-labelledby="today-list">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="today-list" className={crm.h2}>
+            Today&apos;s appointments
+          </h2>
+          <Link href="/admin/crm/bookings" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#1E73BE] hover:underline">
+            Open bookings →
+          </Link>
+        </div>
+        {o.todayBookings.length === 0 ? (
+          <p className={`${crm.muted} mt-2`}>
+            No appointments today.{o.upcoming7d > 0 ? ` ${o.upcoming7d} more in the next 7 days.` : ''}
+          </p>
+        ) : (
+          <ul className="mt-2 divide-y divide-gray-100">
+            {o.todayBookings.map((b) => (
+              <li key={b.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
+                <span className="w-14 shrink-0 text-sm font-semibold tabular-nums text-[#0B2A5B]">{formatKtmTime(b.startTime)}</span>
+                <div className="min-w-0 flex-1">
+                  {b.customerUserId ? (
+                    <Link href={`/admin/crm/customers/${b.customerUserId}`} className="text-sm font-medium text-[#111827] hover:underline">
+                      {b.customerName}
+                    </Link>
+                  ) : (
+                    <span className="text-sm font-medium text-[#111827]">{b.customerName}</span>
+                  )}
+                  <p className="truncate text-xs text-[#6B7280]">
+                    {[b.serviceName, b.stylistName && `with ${b.stylistName}`].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <StatusBadge status={b.status} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <p className="text-xs text-[#6B7280]">
+        Revenue counts completed salon bookings plus confirmed, shipped or delivered shop orders. Cancelled, refunded
+        and not-yet-confirmed orders are left out.
+      </p>
+    </>
   );
 }

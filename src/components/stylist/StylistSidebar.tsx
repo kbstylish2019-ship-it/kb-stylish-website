@@ -36,37 +36,37 @@ export default function StylistSidebar() {
   const navItems: NavItem[] = [
     { 
       id: 'dashboard', 
-      label: 'Dashboard', 
+      label: 'Today', 
       href: '/stylist/dashboard',
       icon: LayoutDashboard 
     },
     { 
       id: 'bookings', 
-      label: 'My Bookings', 
+      label: 'My appointments', 
       href: '/stylist/bookings',
       icon: Calendar 
     },
     { 
       id: 'reviews', 
-      label: 'Reviews', 
+      label: 'What customers say', 
       href: '/stylist/reviews',
       icon: Star 
     },
     { 
       id: 'schedule', 
-      label: 'Schedule', 
+      label: 'My working hours', 
       href: '/stylist/schedule',
       icon: Clock 
     },
     { 
       id: 'earnings', 
-      label: 'Earnings', 
+      label: 'My earnings', 
       href: '/stylist/earnings',
       icon: DollarSign 
     },
     { 
       id: 'profile', 
-      label: 'Profile', 
+      label: 'My profile', 
       href: '/stylist/profile',
       icon: User 
     },
@@ -83,7 +83,7 @@ export default function StylistSidebar() {
             href={item.href}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ring-1",
+              "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ring-1",
               isActive
                 ? "bg-[#1976D2]/10 text-[#1976D2] ring-[#1976D2]/30"
                 : "text-gray-700 hover:bg-gray-100 ring-transparent hover:ring-gray-200"

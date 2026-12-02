@@ -6,6 +6,7 @@ import { X, Shield, Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AdminUser } from "@/lib/apiClientBrowser";
 import { assignUserRole, revokeUserRole } from "@/lib/apiClientBrowser";
+import { confirmAction } from '@/components/admin/confirmAsync';
 
 interface RoleAssignmentModalProps {
   open: boolean;
@@ -118,9 +119,12 @@ export default function RoleAssignmentModal({
             return `• ${label} — they will ${REVOKE_CONSEQUENCE[r] ?? 'lose that access'}`;
           })
           .join('\n');
-        const ok = window.confirm(
-          `Remove the following from ${user.display_name}?\n\n${lines}\n\nThis takes effect immediately.`
-        );
+        const ok = await confirmAction({
+          title: `Remove access from ${user.display_name}?`,
+          description: `${lines}\n\nThis takes effect immediately.`,
+          tone: 'danger',
+          confirmLabel: 'Remove access',
+        });
         if (!ok) { setIsSubmitting(false); return; }
       }
 

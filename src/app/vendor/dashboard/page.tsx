@@ -9,6 +9,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import VendorCtaButton from "@/components/vendor/VendorCtaButton";
 import { isAuthorizedComboVendor } from "@/lib/constants/combo";
+import VendorSidebar from '@/components/vendor/VendorSidebar';
 
 // Use real components in tests to avoid next/dynamic being mocked to null
 const isTest = process.env.NODE_ENV === "test";
@@ -25,42 +26,6 @@ if (isTest) {
   // Dynamic imports for heavy components
   DashboardLayout = dynamic(() => import("@/components/layout/DashboardLayout"));
   StatCard = dynamic(() => import("@/components/vendor/StatCard"));
-}
-
-function VendorSidebar({ userId }: { userId?: string }) {
-  const baseItems = [
-    { id: "dashboard", label: "Dashboard", href: "/vendor/dashboard" },
-    { id: "products", label: "Products", href: "/vendor/products" },
-  ];
-  
-  // Add Combos link only for authorized vendors
-  const comboItem = userId && isAuthorizedComboVendor(userId) 
-    ? [{ id: "combos", label: "Combos", href: "/vendor/combos" }]
-    : [];
-  
-  const remainingItems = [
-    { id: "orders", label: "Orders", href: "/vendor/orders" },
-    { id: "payouts", label: "Payouts", href: "/vendor/payouts" },
-    { id: "analytics", label: "Analytics", href: "/vendor/analytics" },
-    { id: "support", label: "Support", href: "/vendor/support" },
-    { id: "settings", label: "Settings", href: "/vendor/settings" },
-  ];
-  
-  const items = [...baseItems, ...comboItem, ...remainingItems];
-  
-  return (
-    <nav className="flex flex-col gap-1 text-sm">
-      {items.map((i) => (
-        <Link
-          key={i.id}
-          href={i.href}
-          className="rounded-lg px-3 py-2 text-gray-700 hover:bg-gray-50 border border-transparent hover:border-gray-200"
-        >
-          {i.label}
-        </Link>
-      ))}
-    </nav>
-  );
 }
 
 

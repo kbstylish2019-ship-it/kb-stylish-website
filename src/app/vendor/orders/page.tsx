@@ -4,36 +4,12 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import VendorSidebar from '@/components/vendor/VendorSidebar';
 
 // Use dynamic import for client component
 const VendorOrdersClient = dynamic(() => import('@/components/vendor/VendorOrdersClient'));
 
 // Sidebar navigation
-function VendorSidebar() {
-  const items = [
-    { id: "dashboard", label: "Dashboard", href: "/vendor/dashboard" },
-    { id: "products", label: "Products", href: "/vendor/products" },
-    { id: "orders", label: "Orders", href: "/vendor/orders" },
-    { id: "payouts", label: "Payouts", href: "/vendor/payouts" },
-    { id: "analytics", label: "Analytics", href: "/vendor/analytics" },
-    { id: "support", label: "Support", href: "/vendor/support" },
-    { id: "settings", label: "Settings", href: "/vendor/settings" },
-  ];
-  return (
-    <nav className="flex flex-col gap-1 text-sm">
-      {items.map((i) => (
-        <Link
-          key={i.id}
-          href={i.href}
-          className="rounded-lg px-3 py-2 text-foreground/90 hover:bg-white/5 ring-1 ring-transparent hover:ring-white/10"
-        >
-          {i.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
 // Helper to create Supabase server client
 async function createClient() {
   const cookieStore = await cookies();
@@ -144,7 +120,7 @@ export default async function VendorOrdersPage() {
   }
 
   return (
-    <DashboardLayout title="Orders" sidebar={<VendorSidebar />}>
+    <DashboardLayout title="Orders" sidebar={<VendorSidebar userId={user.id} />}>
       <VendorOrdersClient orderItems={orderItems || []} />
     </DashboardLayout>
   );

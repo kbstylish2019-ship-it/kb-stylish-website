@@ -3,35 +3,10 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import dynamic from 'next/dynamic';
 import { isAuthorizedComboVendor } from '@/lib/constants/combo';
+import VendorSidebar from '@/components/vendor/VendorSidebar';
 
 const DashboardLayout = dynamic(() => import('@/components/layout/DashboardLayout'));
 const ComboEditForm = dynamic(() => import('@/components/vendor/ComboEditForm'));
-
-function VendorSidebar() {
-  const items = [
-    { id: 'dashboard', label: 'Dashboard', href: '/vendor/dashboard' },
-    { id: 'products', label: 'Products', href: '/vendor/products' },
-    { id: 'combos', label: 'Combos', href: '/vendor/combos' },
-    { id: 'orders', label: 'Orders', href: '/vendor/orders' },
-    { id: 'payouts', label: 'Payouts', href: '/vendor/payouts' },
-    { id: 'settings', label: 'Settings', href: '/vendor/settings' },
-  ];
-  return (
-    <nav className="flex flex-col gap-1 text-sm">
-      {items.map((i) => (
-        <a
-          key={i.id}
-          href={i.href}
-          className={`rounded-lg px-3 py-2 text-foreground/90 hover:bg-white/5 ring-1 ring-transparent hover:ring-white/10 ${
-            i.id === 'combos' ? 'bg-white/10 ring-white/10' : ''
-          }`}
-        >
-          {i.label}
-        </a>
-      ))}
-    </nav>
-  );
-}
 
 async function createClient() {
   const cookieStore = await cookies();
@@ -140,7 +115,7 @@ export default async function EditComboPage(props: { params: Promise<{ id: strin
   }
 
   return (
-    <DashboardLayout title={`Edit Combo: ${combo.name}`} sidebar={<VendorSidebar />}>
+    <DashboardLayout title={`Edit Combo: ${combo.name}`} sidebar={<VendorSidebar userId={user.id} />}>
       <ComboEditForm combo={combo} vendorId={user.id} />
     </DashboardLayout>
   );

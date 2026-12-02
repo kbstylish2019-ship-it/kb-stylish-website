@@ -11,6 +11,7 @@ import ImageUploader from "@/components/vendor/ImageUploader";
 import VariantBuilder from "@/components/vendor/VariantBuilder";
 import CustomSelect from "@/components/ui/CustomSelect";
 import type { ImageForBackend } from "@/lib/hooks/useImageUpload";
+import { validateStep, firstIncompleteStep } from "@/lib/crm/productWizard";
 
 interface Category {
   id: string;
@@ -59,6 +60,12 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === steps.length - 1;
   const canSubmit = isLastStep;
+
+  // QA S-04 (2 Dec 2026): each step must pass before "Next"; "Create" needs every step complete.
+  const wizardData = { name: formData.name, category: formData.category, images, variants };
+  const stepCheck = validateStep(currentStep, wizardData);
+  const incomplete = firstIncompleteStep(wizardData);
+  const createReady = incomplete === null;
 
   // Get vendor ID from auth
   useEffect(() => {
@@ -123,7 +130,8 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
   }, [open, onClose]);
 
   const handleNext = () => {
-    if (!canSubmit) {
+    if (!canSubmit && stepCheck.ok) {
+      setError(null);
       setCurrentStepIndex(currentStepIndex + 1);
     }
   };
@@ -460,6 +468,13 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
           )}
         </div>
 
+        {/* Why the button is greyed out (S-04) */}
+        {((!isLastStep && !stepCheck.ok) || (isLastStep && incomplete)) && (
+          <p className="px-6 pb-2 text-sm text-amber-700" role="status" data-testid="wizard-hint">
+            {isLastStep && incomplete ? `${incomplete.message} (Go back to the "${steps.find((s) => s.id === incomplete.step)?.label}" step.)` : stepCheck.message}
+          </p>
+        )}
+
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 shrink-0">
           <button
@@ -484,8 +499,10 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
             {isLastStep ? (
               <button
                 onClick={handleSubmit}
-                disabled={isSubmitting}
-                className="rounded-full bg-[#1976D2] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1565C0] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                disabled={isSubmitting || !createReady}
+                title={incomplete ? incomplete.message : undefined}
+                data-testid="create-product"
+                className="min-h-11 rounded-full bg-[#1976D2] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1565C0] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isSubmitting ? 'Creating...' : 'Create Product'}
@@ -493,7 +510,9 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
             ) : (
               <button
                 onClick={handleNext}
-                className="rounded-full bg-[#1976D2] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1565C0]"
+                disabled={!stepCheck.ok}
+                data-testid="wizard-next"
+                className="min-h-11 rounded-full bg-[#1976D2] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1565C0] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
               </button>

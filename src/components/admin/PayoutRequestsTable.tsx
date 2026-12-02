@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { CheckCircle, XCircle, Clock, ExternalLink, AlertCircle, Loader2 } from "lucide-react";
 import type { PayoutRequest } from "@/actions/admin/payouts";
 import { approvePayoutRequest, rejectPayoutRequest } from "@/actions/admin/payouts";
+import { confirmAction } from '@/components/admin/confirmAsync';
+import toast from 'react-hot-toast';
 
 interface PayoutRequestsTableProps {
   requests: PayoutRequest[];
@@ -18,7 +20,7 @@ export default function PayoutRequestsTable({ requests }: PayoutRequestsTablePro
   const [error, setError] = useState('');
 
   const handleApprove = async (request: PayoutRequest) => {
-    if (!confirm(`Approve payout of NPR ${(request.requested_amount_cents / 100).toLocaleString('en-IN')} to ${request.vendor_name}?`)) {
+    if (!(await confirmAction({ title: `Approve payout of NPR ${(request.requested_amount_cents / 100).toLocaleString('en-IN')}?`, description: `To ${request.vendor_name}. Make sure you have paid them before approving.`, confirmLabel: 'Approve payout' }))) {
       return;
     }
 
@@ -32,8 +34,8 @@ export default function PayoutRequestsTable({ requests }: PayoutRequestsTablePro
     });
 
     if (result.success) {
-      alert(result.message);
-      window.location.reload();
+      toast.success(result.message);
+      setTimeout(() => window.location.reload(), 1200);
     } else {
       setError(result.message);
       setActioningId(null);
@@ -46,7 +48,7 @@ export default function PayoutRequestsTable({ requests }: PayoutRequestsTablePro
       return;
     }
 
-    if (!confirm(`Reject payout request from ${request.vendor_name}?`)) {
+    if (!(await confirmAction({ title: `Reject the payout request from ${request.vendor_name}?`, tone: 'danger', confirmLabel: 'Reject request' }))) {
       return;
     }
 
@@ -59,8 +61,8 @@ export default function PayoutRequestsTable({ requests }: PayoutRequestsTablePro
     });
 
     if (result.success) {
-      alert(result.message);
-      window.location.reload();
+      toast.success(result.message);
+      setTimeout(() => window.location.reload(), 1200);
     } else {
       setError(result.message);
       setActioningId(null);

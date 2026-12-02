@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { Star, MessageSquare, Clock, CheckCircle, Loader2, Package, XCircle } from 'lucide-react';
 import { reviewAPI } from '@/lib/api/reviewClient';
+import { confirmAction } from '@/components/admin/confirmAsync';
+import toast from 'react-hot-toast';
 
 interface VendorReview {
   id: string;
@@ -85,7 +87,7 @@ export default function VendorReviewsManager() {
 
   const handleReplySubmit = async (reviewId: string) => {
     if (!replyText.trim() || replyText.trim().length < 10) {
-      alert('Reply must be at least 10 characters');
+      toast.error('Your reply must be at least 10 letters long');
       return;
     }
 
@@ -94,16 +96,16 @@ export default function VendorReviewsManager() {
       const response = await reviewAPI.submitVendorReply(reviewId, replyText.trim());
 
       if (response.success) {
-        alert('✅ Reply submitted successfully!');
+        toast.success('Reply sent');
         setReplyingTo(null);
         setReplyText('');
         loadReviews(); // Refresh list
       } else {
-        alert(response.error || 'Failed to submit reply');
+        toast.error(response.error || 'We could not send your reply');
       }
     } catch (error) {
       console.error('[VendorReviewsManager] Reply error:', error);
-      alert('Network error. Please try again.');
+      toast.error('Network problem. Check your connection and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -116,7 +118,7 @@ export default function VendorReviewsManager() {
       ? 'Approve this review? It will be visible to all customers.'
       : 'Reject this review? It will remain hidden from customers.';
 
-    if (!confirm(confirmMessage)) return;
+    if (!(await confirmAction({ title: action === 'approve' ? 'Approve this review?' : 'Reject this review?', description: confirmMessage, tone: action === 'reject' ? 'danger' : 'primary', confirmLabel: action === 'approve' ? 'Approve' : 'Reject' }))) return;
 
     setModerating(reviewId);
 
@@ -130,14 +132,14 @@ export default function VendorReviewsManager() {
       const data = await response.json();
 
       if (data.success) {
-        alert(`✅ Review ${action}d successfully!`);
+        toast.success(`Review ${action}d`);
         loadReviews(); // Refresh list
       } else {
-        alert(data.error || `Failed to ${action} review`);
+        toast.error(data.error || `Could not ${action} the review`);
       }
     } catch (error) {
       console.error('[VendorReviewsManager] Moderation error:', error);
-      alert('Network error. Please try again.');
+      toast.error('Network problem. Check your connection and try again.');
     } finally {
       setModerating(null);
     }
