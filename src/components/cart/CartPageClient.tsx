@@ -108,7 +108,7 @@ export default function CartPageClient() {
                             <button
                               type="button"
                               aria-label={`Decrease quantity of ${item.product_name}`}
-                              disabled={!!isUpdatingItem || item.quantity <= 1}
+                              disabled={!!isUpdatingItem?.[item.id] || item.quantity <= 1}
                               onClick={() => updateProductQuantity(item.id, item.quantity - 1)}
                               className="flex h-11 w-11 items-center justify-center text-foreground hover:bg-muted disabled:opacity-40"
                             >
@@ -118,7 +118,7 @@ export default function CartPageClient() {
                             <button
                               type="button"
                               aria-label={`Increase quantity of ${item.product_name}`}
-                              disabled={!!isUpdatingItem}
+                              disabled={!!isUpdatingItem?.[item.id]}
                               onClick={() => updateProductQuantity(item.id, item.quantity + 1)}
                               className="flex h-11 w-11 items-center justify-center text-foreground hover:bg-muted disabled:opacity-40"
                             >
