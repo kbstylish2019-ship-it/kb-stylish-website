@@ -346,3 +346,32 @@ export async function updateProductVariant(
     return { success: false, message: error.message || 'Failed to update variant' };
   }
 }
+
+/**
+ * Delete a variant (needs migration 002). Server hides it instead if it is part of past orders or a combo.
+ */
+export async function deleteProductVariant(
+  variantId: string
+): Promise<{ success: boolean; mode?: 'deleted' | 'deactivated'; message?: string }> {
+  const supabase = await createClient();
+
+  try {
+    const { data, error } = await supabase.rpc('delete_product_variant', { p_variant_id: variantId });
+
+    if (error) {
+      console.error('deleteProductVariant error:', error);
+      // Migration 002 may not be applied yet: do not show salon staff a raw "function does not exist" message.
+      if (error.code === 'PGRST202' || error.code === '42883' || /delete_product_variant/.test(error.message || '')) {
+        return { success: false, message: 'Deleting a variant is not switched on yet. You can set its stock to 0 instead.' };
+      }
+      return { success: false, message: 'Could not delete this variant. Please try again.' };
+    }
+
+    revalidatePath('/vendor/products');
+    revalidatePath('/vendor/dashboard');
+    return data as { success: boolean; mode?: 'deleted' | 'deactivated'; message?: string };
+  } catch (error: any) {
+    console.error('deleteProductVariant error:', error);
+    return { success: false, message: error.message || 'Failed to delete variant' };
+  }
+}

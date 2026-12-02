@@ -62,6 +62,7 @@ export interface PayoutData {
     platform_fees_cents: number;
     net_earnings_cents: number;
     already_paid_cents: number;
+    pending_requests_cents?: number;
     pending_payout_cents: number;
     can_request_payout: boolean;
   };

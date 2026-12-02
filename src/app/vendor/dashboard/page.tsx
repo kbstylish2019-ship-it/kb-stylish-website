@@ -281,7 +281,7 @@ export default async function VendorDashboardPage() {
                 </div>
               </div>
               <div className="text-xs text-gray-400">
-                Last updated: {new Date(stats.generated_at).toLocaleTimeString()}
+                Last updated: {new Date(stats.generated_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kathmandu' })}
               </div>
             </div>
           </div>
@@ -297,7 +297,7 @@ export default async function VendorDashboardPage() {
           <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-sm">
             {recentOrders && recentOrders.length > 0 ? (
               <div className="overflow-x-auto w-full">
-                <table className="min-w-[900px] text-sm">
+                <table className="min-w-[640px] w-full text-sm">
                   <thead className="bg-gray-50">
                     <tr className="border-b border-gray-200">
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order #</th>
@@ -318,7 +318,7 @@ export default async function VendorDashboardPage() {
                         <tr key={order.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3 font-mono text-xs text-gray-900">{order.order_number}</td>
                           <td className="px-4 py-3 text-gray-600">
-                            {new Date(order.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                            {new Date(order.created_at).toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kathmandu' })}
                           </td>
                           <td className="px-4 py-3 text-gray-900">{order.shipping_name}</td>
                           <td className="px-4 py-3 text-gray-600">{itemsCount} item{itemsCount > 1 ? 's' : ''}</td>

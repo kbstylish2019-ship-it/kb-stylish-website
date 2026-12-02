@@ -176,21 +176,34 @@ async function finalizeOrder(supabase, jobData) {
       // Get unique combo IDs from order items
       const { data: orderItems } = await supabase
         .from('order_items')
-        .select('combo_id, combo_group_id')
+        .select('combo_id, combo_group_id, variant_id, quantity')
         .eq('order_id', data.order_id)
         .not('combo_id', 'is', null);
 
       if (orderItems && orderItems.length > 0) {
-        // Group by combo_id to count quantities
+        // B (2026-12-02): a group used to count as 1 sold even when the customer bought 3 of the
+        // combo (update_combo_quantity_secure scales every line in the group). Bundles bought =
+        // line quantity / that variant's per-bundle quantity in combo_items.
+        const comboIds = [...new Set(orderItems.map((i: any) => i.combo_id))];
+        const { data: comboDefs } = await supabase
+          .from('combo_items')
+          .select('combo_product_id, constituent_variant_id, quantity')
+          .in('combo_product_id', comboIds);
+        const perBundle = new Map<string, number>();
+        (comboDefs || []).forEach((d: any) =>
+          perBundle.set(`${d.combo_product_id}:${d.constituent_variant_id}`, d.quantity || 1));
+
         const comboQuantities = new Map<string, number>();
         const processedGroups = new Set<string>();
 
         orderItems.forEach((item: any) => {
-          // Only count each combo_group_id once (all items in a group = 1 combo)
+          // Count each combo_group_id once, from its first line
           if (item.combo_group_id && !processedGroups.has(item.combo_group_id)) {
             processedGroups.add(item.combo_group_id);
+            const unit = perBundle.get(`${item.combo_id}:${item.variant_id}`) || 1;
+            const bundles = Math.max(1, Math.round((item.quantity || 1) / unit));
             const currentQty = comboQuantities.get(item.combo_id) || 0;
-            comboQuantities.set(item.combo_id, currentQty + 1);
+            comboQuantities.set(item.combo_id, currentQty + bundles);
           }
         });
 

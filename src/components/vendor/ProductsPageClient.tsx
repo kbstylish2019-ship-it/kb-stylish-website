@@ -101,7 +101,7 @@ export default function ProductsPageClient({ initialData, userId }: ProductsPage
       <div className="space-y-6">
         {/* Tab Navigation */}
         <div className="border-b border-white/10">
-          <div className="flex gap-4">
+          <div className="flex gap-2 overflow-x-auto sm:gap-4">
             <button
               onClick={() => setActiveTab('products')}
               className={cn(
@@ -139,7 +139,7 @@ export default function ProductsPageClient({ initialData, userId }: ProductsPage
           <>
             {/* Header Actions */}
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex-1 min-w-[200px] max-w-md">
+              <div className="min-w-0 flex-1 basis-full sm:basis-auto sm:min-w-[200px] sm:max-w-md">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground/40" />
                   <input
@@ -154,7 +154,7 @@ export default function ProductsPageClient({ initialData, userId }: ProductsPage
               
               <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--kb-primary-brand)] to-[color-mix(in_oklab,var(--kb-primary-brand)_80%,black)] px-4 py-2 text-sm font-semibold text-white transition hover:from-[var(--kb-primary-brand)] hover:to-[var(--kb-primary-brand)]"
+                className="flex w-full items-center justify-center gap-2 rounded-full sm:w-auto bg-gradient-to-r from-[var(--kb-primary-brand)] to-[color-mix(in_oklab,var(--kb-primary-brand)_80%,black)] px-4 py-2 text-sm font-semibold text-white transition hover:from-[var(--kb-primary-brand)] hover:to-[var(--kb-primary-brand)]"
               >
                 <Plus className="h-4 w-4" />
                 Add Product
@@ -181,8 +181,92 @@ export default function ProductsPageClient({ initialData, userId }: ProductsPage
           </div>
         </div>
         
-        {/* Products Table */}
-        <div className="overflow-hidden rounded-2xl border border-white/10 ring-1 ring-white/10">
+        {/* Phone layout (below 768px): one card per product instead of a 900px-wide table */}
+        <div className="space-y-3 md:hidden">
+          {filteredProducts.length === 0 ? (
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center ring-1 ring-white/10">
+              <Package className="mx-auto h-8 w-8 text-foreground/40" />
+              <p className="mt-3 font-medium text-foreground/80">
+                {searchQuery ? `No products found matching "${searchQuery}"` : 'No products yet'}
+              </p>
+              {!searchQuery && (
+                <p className="mt-1 text-sm text-foreground/60">Tap "Add Product" to create your first product.</p>
+              )}
+            </div>
+          ) : (
+            filteredProducts.map((product) => {
+              const primaryImage = product.images.find(img => img.is_primary) || product.images[0];
+              const minPrice = product.variants.length > 0 ? Math.min(...product.variants.map(v => v.price)) : 0;
+              return (
+                <div key={product.id} className="rounded-2xl border border-white/10 bg-white/5 p-4 ring-1 ring-white/10">
+                  <div className="flex items-start gap-3">
+                    {primaryImage ? (
+                      <img src={primaryImage.image_url} alt={product.name} className="h-14 w-14 shrink-0 rounded-lg object-cover ring-1 ring-white/10" />
+                    ) : (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-white/5 ring-1 ring-white/10">
+                        <ImageIcon className="h-6 w-6 text-foreground/40" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="break-words font-medium">{product.name}</div>
+                      <div className="mt-0.5 text-xs text-foreground/60">
+                        {product.category_name} · {product.variants.length} variant{product.variants.length !== 1 ? 's' : ''}
+                      </div>
+                      <div className="mt-1 text-sm font-medium">From NPR {minPrice.toFixed(2)}</div>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className={cn(
+                      "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] ring-1",
+                      product.total_inventory > 10
+                        ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30"
+                        : product.total_inventory > 0
+                        ? "bg-amber-500/15 text-amber-300 ring-amber-500/30"
+                        : "bg-red-500/15 text-red-300 ring-red-500/30"
+                    )}>
+                      {product.total_inventory > 0 ? `${product.total_inventory} in stock` : 'Out of stock'}
+                    </span>
+                    <span className={cn(
+                      "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] ring-1",
+                      product.is_active
+                        ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30"
+                        : "bg-white/10 text-foreground/80 ring-white/10"
+                    )}>
+                      {product.is_active ? 'Live on shop' : 'Hidden from shop'}
+                    </span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    <button
+                      onClick={() => setEditingProduct(product)}
+                      disabled={isLoading}
+                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/10 text-sm font-medium hover:bg-white/5"
+                    >
+                      <Edit className="h-4 w-4" /> Edit
+                    </button>
+                    <button
+                      onClick={() => handleToggleActive(product.id, product.is_active)}
+                      disabled={isLoading}
+                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/10 text-sm font-medium hover:bg-white/5 disabled:opacity-50"
+                    >
+                      <Power className={cn("h-4 w-4", product.is_active ? "text-emerald-400" : "text-foreground/40")} />
+                      {product.is_active ? 'Hide' : 'Show'}
+                    </button>
+                    <button
+                      onClick={() => handleDelete(product.id, product.name)}
+                      disabled={isLoading}
+                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-red-500/30 text-sm font-medium text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-4 w-4" /> Delete
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Products Table (tablet/desktop) */}
+        <div className="hidden overflow-hidden rounded-2xl border border-white/10 ring-1 ring-white/10 md:block">
           <div className="w-full overflow-x-auto">
             <table className="min-w-[900px] text-sm">
               <thead>
@@ -337,9 +421,9 @@ export default function ProductsPageClient({ initialData, userId }: ProductsPage
           <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-[#0f172a] p-6 shadow-xl ring-1 ring-white/10">
             <h3 className="text-lg font-semibold text-white">Delete Product</h3>
             <p className="mt-2 text-sm text-white/70">
-              Are you sure you want to delete <span className="font-medium text-white">{deleteCandidate.name}</span>? If the product has active orders, it will be deactivated instead.
+              Delete <span className="font-medium text-white">{deleteCandidate.name}</span> from your shop? Customers will no longer see it. If it already has orders, it is hidden instead so your order history stays correct.
             </p>
-            <div className="mt-6 flex items-center justify-end gap-3">
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
               <button
                 onClick={() => setDeleteCandidate(null)}
                 className="rounded-lg px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/5"
