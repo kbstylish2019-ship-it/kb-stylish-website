@@ -60,6 +60,7 @@ export async function fetchAvailableSlots(params: {
 
     const response = await fetch(`/api/bookings/available-slots?${queryParams}`, {
       method: 'GET',
+      cache: 'no-store', // slots must always be live (Build E, 2 Dec 2026)
       headers: {
         'Content-Type': 'application/json',
       },

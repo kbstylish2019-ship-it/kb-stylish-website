@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { ProductDetail, ProductVariant, ProductOption, Review, Media } from "@/lib/types";
 import { fetchProductBySlug, fetchProductReviews, fetchProductRecommendations, type ProductWithVariants } from "@/lib/apiClient";
@@ -202,9 +203,6 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
   // Transform to ProductDetail type
   const product: ProductDetail = transformToProductDetail(productData);
   
-  // Fetch real recommendations from curation engine (self-healing: auto-filters inactive/out-of-stock)
-  const recommendations = await fetchProductRecommendations(product.id, 4);
-  
   // TEMP FIX: Skip server-side review fetching to avoid duplicates
   // The client-side Edge Function (review-manager v7) handles review fetching
   const initialReviews: any[] = [];
@@ -236,13 +234,26 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
             stats={reviewStats}
           />
         </div>
-        <div className="rounded-xl border border-border bg-white p-4 shadow-sm md:p-6">
-          <CompleteTheLook 
-            recommendations={recommendations}
-            sourceProductId={product.id}
-          />
-        </div>
+        <Suspense fallback={null}>
+          <RecommendationsCard productId={product.id} />
+        </Suspense>
       </div>
     </main>
+  );
+}
+
+// Perf (2 Dec 2026, build E): recommendations come from the get-curated-content Edge Function and used to be
+// awaited before ANY of the product page could stream (product -> recommendations waterfall). They are below
+// the fold, so they now stream in after the product itself. Same markup as before, same fail-soft ([] on error).
+async function RecommendationsCard({ productId }: { productId: string }) {
+  // Real recommendations from curation engine (self-healing: auto-filters inactive/out-of-stock)
+  const recommendations = await fetchProductRecommendations(productId, 4);
+  return (
+    <div className="rounded-xl border border-border bg-white p-4 shadow-sm md:p-6">
+      <CompleteTheLook
+        recommendations={recommendations}
+        sourceProductId={productId}
+      />
+    </div>
   );
 }

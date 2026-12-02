@@ -1,7 +1,6 @@
 import type { Product } from "@/lib/types";
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { Redis } from '@upstash/redis';
 import { unstable_noStore as noStore } from 'next/cache';
 
 // API client for server-side data fetching with multi-layered caching
@@ -12,15 +11,7 @@ import { unstable_noStore as noStore } from 'next/cache';
 
 // NOTE: Cart API has been moved to /lib/api/cartClient.ts for client-side usage
 
-// Redis client initialization
-// Using KV_* variables from Vercel integration (these are Upstash Redis endpoints)
-const redis = new Redis({
-  url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL!,
-  token: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN!,
-});
-
-// Cache configuration
-const CACHE_TTL = 300; // 5 minutes in seconds
+// (Redis/Vercel-KV client removed in Build E, 2 Dec 2026 - see fetchProductBySlug.)
 const CACHE_PREFIX = {
   PRODUCT: 'product:',
   VENDOR_PRODUCTS: 'vendor:',
@@ -592,42 +583,12 @@ export async function fetchProductBySlug(slug: string): Promise<ProductWithVaria
   const cacheKey = `${CACHE_PREFIX.PRODUCT}${slug}`;
 
   try {
-    // L1: Check Vercel KV Cache
+    // Build E (2 Dec 2026): the Redis/Vercel-KV L1 cache (5-min TTL) was removed. It cached
+    // inventory + variant prices, and its invalidation (notify_product_change -> pg_notify) had no
+    // listener, so the page could show stock/prices up to 5 min stale -> add-to-cart/checkout failures.
+    // It also added an Upstash round trip to every product view. Always read live from Postgres now.
     const supabase = await createClient();
-    try {
-      const cached = await redis.get<ProductWithVariants>(cacheKey);
-      if (cached) {
-        const latency = Date.now() - startTime;
-        cacheMetrics.hits++;
-        console.log(`[CACHE HIT] L1 Vercel KV - Key: ${cacheKey} - Latency: ${latency}ms`);
-
-        // CRITICAL: Even on cache hit, fetch fresh review stats (volatile data)
-        try {
-          const { data: freshStats } = await supabase
-            .from('products')
-            .select('average_rating, review_count, rating_distribution')
-            .eq('id', cached.product.id)
-            .single();
-
-          if (freshStats) {
-            cached.product.average_rating = freshStats.average_rating;
-            cached.product.review_count = freshStats.review_count;
-            cached.product.rating_distribution = freshStats.rating_distribution;
-          }
-        } catch (statsError) {
-          console.warn('Failed to fetch fresh stats on cache hit:', statsError);
-        }
-
-        return cached;
-      }
-    } catch (kvError) {
-      console.warn('Vercel KV unavailable, falling back to database:', kvError);
-      cacheMetrics.errors++;
-    }
-
-    // L2: Cache miss - fetch from PostgreSQL function
     cacheMetrics.misses++;
-    console.log(`[CACHE MISS] L1 - Fetching from database for: ${cacheKey}`);
 
     const { data, error } = await supabase
       .rpc('get_product_with_variants', { product_slug: slug })
@@ -676,16 +637,6 @@ export async function fetchProductBySlug(slug: string): Promise<ProductWithVaria
       // Continue with cached stats if fresh fetch fails
     }
 
-    // Write to L1 cache (fire-and-forget)
-    try {
-      await redis.set(cacheKey, productData, {
-        ex: CACHE_TTL // 5 minute TTL
-      });
-      console.log(`[CACHE WRITE] L1 - Key: ${cacheKey} - TTL: ${CACHE_TTL}s`);
-    } catch (kvWriteError) {
-      console.warn('Failed to write to Vercel KV:', kvWriteError);
-    }
-
     const latency = Date.now() - startTime;
     console.log(`[CACHE L3] Database Query - Latency: ${latency}ms`);
 
@@ -702,15 +653,8 @@ export async function fetchProductBySlug(slug: string): Promise<ProductWithVaria
  * 
  * @param slug - Product slug to invalidate
  */
-export async function invalidateProductCache(slug: string): Promise<void> {
-  const cacheKey = `${CACHE_PREFIX.PRODUCT}${slug}`;
-
-  try {
-    await redis.del(cacheKey);
-    console.log(`[CACHE INVALIDATE] Deleted key: ${cacheKey}`);
-  } catch (error) {
-    console.error('Cache invalidation error:', error);
-  }
+export async function invalidateProductCache(_slug: string): Promise<void> {
+  // No-op since Build E (2 Dec 2026): there is no product cache any more. Kept so callers compile.
 }
 
 /**
