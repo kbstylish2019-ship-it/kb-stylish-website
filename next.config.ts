@@ -64,6 +64,23 @@ const nextConfig: NextConfig = {
   // },
   
   // Rely on Next.js defaults for code splitting
+
+  // Security headers (QA S3, 2 Dec 2026). CSP is limited to frame-ancestors on purpose: a full script/connect
+  // policy would risk breaking the payment-gateway redirects the day before launch.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), payment=(self)" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
