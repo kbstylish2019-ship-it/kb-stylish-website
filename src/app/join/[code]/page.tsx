@@ -5,6 +5,7 @@ import Logo from '@/components/brand/Logo';
 import { LoyaltyCard, LoyaltyQrCard } from '@/components/loyalty/LoyaltyCard';
 import { looksLikeReferralCode, inviterFirstName } from '@/lib/loyalty/referralCode';
 import ReferralJoinActions from './ReferralJoinActions';
+import { getLoyaltyProgramConfig } from '@/lib/loyalty/config';
 
 /**
  * Public mobile-first landing page behind the salon QR posters:
@@ -60,6 +61,7 @@ export default async function JoinLandingPage({
 }: {
   params: Promise<{ code: string }>;
 }) {
+  const { stampsRequired } = await getLoyaltyProgramConfig();
   const { code: rawCode } = await params;
   const code = decodeURIComponent(rawCode || '').toUpperCase();
 
@@ -89,14 +91,14 @@ export default async function JoinLandingPage({
         <>
           <h1 className="mt-2 text-3xl font-extrabold text-foreground">Welcome from {branchLabel}!</h1>
           <p className="mt-3 text-muted-foreground">
-            Your <b className="text-foreground">first loyalty stamp is free</b>. Collect 5 stamps and your next booking is
+            Your <b className="text-foreground">first loyalty stamp is free</b>. Collect {stampsRequired} stamps and your next booking is
             completely free.
           </p>
 
           <LoyaltyCard
             className="mt-6 w-full text-left"
             value={1}
-            goal={5}
+            goal={stampsRequired}
             unit="stamps"
             tierName="First stamp free"
             rewardText="Show your QR at the salon after each visit to collect a stamp."
@@ -110,12 +112,13 @@ export default async function JoinLandingPage({
           />
 
           <div className="mt-6 w-full space-y-3">
+            <ReferralJoinActions code={code} kind="salon" />
             <a
               href={deepLink}
-              className="flex min-h-12 w-full items-center justify-center rounded-[10px] bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="flex min-h-12 w-full items-center justify-center rounded-[10px] border border-border bg-white px-6 font-semibold text-foreground transition-colors hover:bg-muted"
               data-testid="open-app-link"
             >
-              I have the app — claim my stamp
+              I have the app — open it
             </a>
             <div className="rounded-2xl border border-border bg-white p-5 text-left shadow-sm">
               <p className="text-sm font-semibold text-foreground">New here? 3 quick steps:</p>
@@ -142,14 +145,14 @@ export default async function JoinLandingPage({
             {referral.firstName ?? 'A friend'} invited you — join KB Stylish Rewards
           </h1>
           <p className="mt-3 text-muted-foreground">
-            Create your free account and your <b className="text-foreground">first loyalty stamp is on us</b>. Collect 5
-            stamps and your next booking is completely free.
+            Create your free account and your <b className="text-foreground">first loyalty stamp is on us</b>. Collect {stampsRequired}
+            {' '}stamps and your next booking is completely free.
           </p>
 
           <LoyaltyCard
             className="mt-6 w-full text-left"
             value={1}
-            goal={5}
+            goal={stampsRequired}
             unit="stamps"
             tierName="Welcome stamp"
             rewardText={`When you finish your first paid booking, ${referral.firstName ?? 'your friend'} gets a stamp too.`}

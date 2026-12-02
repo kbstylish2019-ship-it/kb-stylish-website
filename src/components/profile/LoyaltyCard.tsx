@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import type { LoyaltyCardModel } from '@/lib/crm/profile';
 
@@ -11,7 +12,16 @@ import type { LoyaltyCardModel } from '@/lib/crm/profile';
  * The QR encodes the code text itself (the app's "enter a code" field takes the same string).
  * Gold = #C49400 on light surfaces, per the design system.
  */
-export default function LoyaltyCard({ loyalty, code }: { loyalty: LoyaltyCardModel | null; code: string | null }) {
+export default function LoyaltyCard({
+  loyalty,
+  code,
+  hideMoreLink = false,
+}: {
+  loyalty: LoyaltyCardModel | null;
+  code: string | null;
+  /** /profile/rewards already is the "more" page. */
+  hideMoreLink?: boolean;
+}) {
   if (!loyalty && !code) return null;
   const dots = loyalty ? Array.from({ length: loyalty.stampsRequired }, (_, i) => i < loyalty.currentStamps) : [];
 
@@ -39,12 +49,17 @@ export default function LoyaltyCard({ loyalty, code }: { loyalty: LoyaltyCardMod
           </div>
           <p className="mt-2 text-sm text-[#111827]">
             {loyalty.vouchersAvailable > 0
-              ? `You have ${loyalty.vouchersAvailable} free booking${loyalty.vouchersAvailable === 1 ? '' : 's'} waiting — use it when you book your next service.`
+              ? `You have ${loyalty.vouchersAvailable} free booking${loyalty.vouchersAvailable === 1 ? '' : 's'} waiting. Book a stylist, then tap "Use my free booking" in your cart.`
               : loyalty.toGo > 0
                 ? `${loyalty.toGo} more stamp${loyalty.toGo === 1 ? '' : 's'} for a free booking. You earn one stamp for every completed stylist booking.`
                 : 'You have collected all your stamps.'}
           </p>
           {!loyalty.isActive && <p className="mt-1 text-xs text-[#6B7280]">The rewards programme is paused right now; your stamps are safe.</p>}
+          {!hideMoreLink && (
+            <Link href="/profile/rewards" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#0B2A5B] hover:underline" data-testid="rewards-link">
+              See my history and how to earn →
+            </Link>
+          )}
         </div>
       )}
 
