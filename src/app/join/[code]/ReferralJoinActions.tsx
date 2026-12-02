@@ -14,7 +14,7 @@ import { createClient } from '@/lib/supabase/client';
  *   - signed in: one button that calls claim_referral_code with the code. All checks (own code, already claimed,
  *     programme paused) are the RPC's; its own message is shown.
  */
-export default function ReferralJoinActions({ code }: { code: string }) {
+export default function ReferralJoinActions({ code, kind = 'friend' }: { code: string; kind?: 'friend' | 'salon' }) {
   const supabase = React.useMemo(() => createClient(), []);
   const [signedIn, setSignedIn] = React.useState<boolean | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -42,7 +42,11 @@ export default function ReferralJoinActions({ code }: { code: string }) {
     setBusy(true);
     setResult(null);
     try {
-      const { data, error } = await supabase.rpc('claim_referral_code', { p_code: code });
+      // Item 7 (2 Dec 2026): a salon poster QR used to have no web claim (only the app could call claim_welcome_stamp).
+      const { data, error } =
+        kind === 'salon'
+          ? await supabase.rpc('claim_welcome_stamp', { p_branch_code: code, p_source: 'qr' })
+          : await supabase.rpc('claim_referral_code', { p_code: code });
       if (error) {
         setResult({ ok: false, text: 'We could not add your welcome stamp right now. Please try again in a moment.' });
         return;
@@ -93,7 +97,7 @@ export default function ReferralJoinActions({ code }: { code: string }) {
   return (
     <div className="w-full space-y-3">
       {result?.ok ? (
-        <Link href="/profile" className={primary}>
+        <Link href="/profile/rewards" className={primary}>
           See my rewards
         </Link>
       ) : (

@@ -46,7 +46,13 @@ async function createServerSupabaseClient() {
   );
 }
 
-export default async function SupportPage() {
+export default async function SupportPage({ searchParams }: { searchParams?: Promise<{ topic?: string | string[] }> }) {
+  // /support?topic=product (homepage "Didn't find what you were looking for?") pre-fills a product request.
+  const topic = (await searchParams)?.topic;
+  const isProductRequest = topic === 'product';
+  const initialSubject = isProductRequest ? 'Product request' : '';
+  const initialMessage = isProductRequest ? 'I could not find this product on your website:\n\nProduct / brand / shade: ' : '';
+
   // Get user (may be null for public access)
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -86,7 +92,13 @@ export default async function SupportPage() {
               <p className="text-sm text-muted-foreground mb-6">
                 Whether it's a support issue, general inquiry, or product suggestion - we're all ears!
               </p>
-              <SupportForm categories={supportCategories} user={user} />
+              <SupportForm
+                key={isProductRequest ? 'product' : 'general'}
+                categories={supportCategories}
+                user={user}
+                initialSubject={initialSubject}
+                initialMessage={initialMessage}
+              />
             </div>
           </div>
 

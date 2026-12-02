@@ -14,6 +14,9 @@ import type { User } from '@supabase/supabase-js';
 interface SupportFormProps {
   categories: SupportCategory[];
   user?: User | null;  // NEW: Optional user for public access
+  /** Item 14 (2 Dec 2026): the homepage "Request a product" button opens /support?topic=product with these filled in. */
+  initialSubject?: string;
+  initialMessage?: string;
 }
 
 interface FormData {
@@ -35,12 +38,12 @@ interface FormErrors {
   general?: string;
 }
 
-export default function SupportForm({ categories, user }: SupportFormProps) {
+export default function SupportForm({ categories, user, initialSubject = '', initialMessage = '' }: SupportFormProps) {
   const router = useRouter();
   const [formData, setFormData] = useState<FormData>({
     category_id: '',
-    subject: '',
-    message: '',
+    subject: initialSubject,
+    message: initialMessage,
     priority: 'medium',
     order_reference: '',
     customer_email: user?.email || '',  // Auto-fill if authenticated

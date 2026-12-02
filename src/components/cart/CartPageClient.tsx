@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, Trash2, ShoppingBag, CalendarCheck, Truck, RotateCcw, Phone, Banknote, MapPin } from "lucide-react";
 import useDecoupledCartStore from "@/lib/store/decoupledCartStore";
+import UseFreeBooking from "@/components/cart/UseFreeBooking";
 import { formatNPR } from "@/lib/utils";
 import { DELIVERY_ETA, DELIVERY_POLICY } from "@/lib/constants/delivery";
 
@@ -37,10 +38,26 @@ export default function CartPageClient() {
   const total = productTotal + bookingTotal;
   const count = productItems.length + bookingItems.length;
   const servicesOnly = productItems.length === 0 && bookingItems.length > 0;
+  // Item 7: set when a free booking was just used, so the customer sees a confirmation even if the cart is now empty.
+  const [freeBookingUsed, setFreeBookingUsed] = React.useState<string | null>(null);
+  const freeBookingNotice = freeBookingUsed ? (
+    <div
+      role="status"
+      className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-left text-sm text-emerald-900"
+      data-testid="free-booking-confirmed"
+    >
+      <p className="font-semibold">Your free booking is confirmed: {freeBookingUsed}.</p>
+      <p className="mt-1">Nothing to pay for it. See your appointment under My bookings.</p>
+      <Link href="/bookings" className="mt-2 inline-flex min-h-11 items-center font-semibold text-emerald-900 underline">
+        View my bookings
+      </Link>
+    </div>
+  ) : null;
 
   if (count === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+        {freeBookingNotice}
         <span className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-secondary">
           <ShoppingBag className="h-10 w-10 text-brand-blue" />
         </span>
@@ -67,6 +84,7 @@ export default function CartPageClient() {
   return (
     // pb-40 on phones: room for the sticky checkout bar + the bottom nav under it.
     <div className="mx-auto max-w-6xl px-3 py-4 pb-40 sm:px-4 md:py-6 md:pb-8">
+      {freeBookingNotice}
       <h1 className="mb-1 text-2xl font-bold text-foreground">Your cart</h1>
       <p className="mb-4 text-sm text-muted-foreground">
         {count} item{count === 1 ? "" : "s"}
@@ -165,6 +183,12 @@ export default function CartPageClient() {
                         })}
                       </p>
                       <p className="price mt-1 text-base text-primary">{formatNPR(b.price)}</p>
+                      <UseFreeBooking
+                        reservationId={b.reservation_id}
+                        price={b.price}
+                        serviceName={b.service_name}
+                        onRedeemed={setFreeBookingUsed}
+                      />
                     </div>
                     <button
                       type="button"
