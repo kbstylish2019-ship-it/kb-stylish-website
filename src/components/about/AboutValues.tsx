@@ -41,10 +41,10 @@ export default function AboutValues() {
         {keysToSuccess.map(({ icon: Icon, title, desc }) => (
           <div 
             key={title} 
-            className="group rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-5 ring-1 ring-white/10 transition-all duration-300 hover:border-[var(--kb-accent-gold)]/30 hover:ring-[var(--kb-accent-gold)]/20"
+            className="group rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-5 ring-1 ring-white/10 transition-all duration-300 hover:border-[var(--kb-gold-dark)]/30 hover:ring-[var(--kb-gold-dark)]/20"
           >
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10 group-hover:bg-[var(--kb-accent-gold)]/10 group-hover:ring-[var(--kb-accent-gold)]/20 transition-all duration-300">
-              <Icon className="h-6 w-6 text-[var(--kb-accent-gold)]" />
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10 group-hover:bg-[var(--kb-gold-dark)]/10 group-hover:ring-[var(--kb-gold-dark)]/20 transition-all duration-300">
+              <Icon className="h-6 w-6 text-[var(--kb-gold-dark)]" />
             </div>
             <h3 className="mt-4 text-base font-semibold">{title}</h3>
             <p className="mt-2 text-sm text-foreground/70 leading-relaxed">{desc}</p>

@@ -15,7 +15,7 @@ export default function ProductMeta({ product }: { product: ProductDetail }) {
           by {product.vendor.name}
         </Link>
         <span className="inline-flex items-center gap-1">
-          <Star className="h-4 w-4 text-[var(--kb-accent-gold)]" />
+          <Star className="h-4 w-4 text-[var(--kb-gold-dark)]" />
           <span className="font-medium text-foreground/90">{product.avgRating.toFixed(1)}</span>
           <span>({product.reviewCount} reviews)</span>
         </span>

@@ -62,12 +62,12 @@ export default async function BookAStylistPage() {
     .order('display_order');
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-3 py-5 sm:px-4 md:py-8">
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Book a Stylist</h1>
-          <p className="mt-1 text-sm text-foreground/70">
-            Discover top stylists and book appointments instantly.
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Book a stylist</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Pick a salon branch, choose a stylist and book your appointment in a few taps.
           </p>
         </div>
       </div>

@@ -8,6 +8,14 @@ import { createClient } from '@/lib/supabase/client';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import RatingModal from '@/components/booking/RatingModal';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 /**
  * MyBookingsClient - Customer Booking History Component
@@ -60,11 +68,11 @@ interface Booking {
 type FilterType = 'all' | 'upcoming' | 'past' | 'cancelled';
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-[var(--kb-accent-gold)]/15 dark:text-[var(--kb-accent-gold)] dark:ring-[var(--kb-accent-gold)]/30',
+  pending: 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-[var(--kb-gold-dark)]/15 dark:text-[var(--kb-gold-dark)] dark:ring-[var(--kb-gold-dark)]/30',
   confirmed: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
-  in_progress: 'bg-[var(--kb-primary-brand)]/15 text-[var(--kb-primary-brand)] ring-[var(--kb-primary-brand)]/30',
+  in_progress: 'bg-[var(--kb-brand-blue)]/15 text-[var(--kb-brand-blue)] ring-[var(--kb-brand-blue)]/30',
   completed: 'bg-green-500/15 text-green-300 ring-green-500/30',
-  cancelled: 'bg-[var(--kb-accent-red)]/15 text-[var(--kb-accent-red)] ring-[var(--kb-accent-red)]/30',
+  cancelled: 'bg-[var(--kb-sale)]/15 text-[var(--kb-sale)] ring-[var(--kb-sale)]/30',
   no_show: 'bg-gray-500/15 text-gray-300 ring-gray-500/30',
 };
 
@@ -82,6 +90,8 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
   const [ratingModalOpen, setRatingModalOpen] = useState(false);
   const [bookingToRate, setBookingToRate] = useState<Booking | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  // W-21: the native confirm() is replaced by this dialog (set when the customer taps Cancel).
+  const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
   
   const router = useRouter();
   const supabase = createClient();
@@ -218,12 +228,12 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
       return;
     }
 
-    // Confirm cancellation
-    const confirmed = confirm(
-      `Cancel your booking for ${booking.service?.name} on ${format(parseISO(booking.startTime), 'MMM d, yyyy at h:mm a')}?\n\nYour stylist will be notified.`
-    );
+    // Ask first - the dialog below calls performCancel() on "Yes, cancel it".
+    setCancelTarget(booking);
+  };
 
-    if (!confirmed) return;
+  const performCancel = async (booking: Booking) => {
+    setCancelTarget(null);
 
     // Show loading state (NO optimistic update)
     setCancellingId(booking.id);
@@ -315,7 +325,7 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
           placeholder="Search by service or stylist..."
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--kb-primary-brand)] placeholder:text-muted-foreground"
+          className="w-full pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)] placeholder:text-muted-foreground"
         />
       </div>
 
@@ -416,7 +426,7 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
                                 setRatingModalOpen(true);
                               }}
                               size="sm"
-                              className="bg-[var(--kb-accent-gold)] text-black hover:brightness-110"
+                              className="bg-[var(--kb-gold-dark)] text-black hover:brightness-110"
                               
                             >
                               <Star className="h-4 w-4 mr-1" />
@@ -569,7 +579,7 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
                     }}
                     variant="outline"
                     disabled={cancellingId === selectedBooking.id}
-                    className="border-[var(--kb-accent-red)]/30 text-[var(--kb-accent-red)] hover:bg-[var(--kb-accent-red)]/10"
+                    className="border-[var(--kb-sale)]/30 text-[var(--kb-sale)] hover:bg-[var(--kb-sale)]/10"
                   >
                     {cancellingId === selectedBooking.id ? (
                       <>
@@ -587,6 +597,36 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
           </div>
         </div>
       )}
+
+      {/* Cancel confirmation (replaces window.confirm) */}
+      <Dialog open={!!cancelTarget} onOpenChange={(o) => !o && setCancelTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel this booking?</DialogTitle>
+            <DialogDescription>
+              {cancelTarget
+                ? `${cancelTarget.service?.name || 'Your appointment'} on ${format(parseISO(cancelTarget.startTime), 'MMM d, yyyy \'at\' h:mm a')}. Your stylist will be notified.`
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setCancelTarget(null)}
+              className="inline-flex min-h-12 items-center justify-center rounded-[10px] border border-border bg-white px-5 text-sm font-semibold text-foreground hover:bg-muted"
+            >
+              Keep booking
+            </button>
+            <button
+              type="button"
+              onClick={() => cancelTarget && performCancel(cancelTarget)}
+              className="inline-flex min-h-12 items-center justify-center rounded-[10px] bg-sale px-5 text-sm font-semibold text-white hover:bg-sale/90"
+            >
+              Yes, cancel it
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Rating Modal */}
       {bookingToRate && (

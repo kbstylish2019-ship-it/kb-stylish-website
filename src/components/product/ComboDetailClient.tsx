@@ -1,4 +1,5 @@
 'use client';
+import toast from 'react-hot-toast';
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
@@ -99,11 +100,11 @@ export default function ComboDetailClient({ combo, constituents }: ComboDetailCl
       } else {
         console.error('Failed to add combo to cart:', result.error);
         // Show user-friendly error message
-        alert(result.error || 'Failed to add combo to cart. Please try again.');
+        toast.error(result.error || 'Failed to add combo to cart. Please try again.');
       }
     } catch (error) {
       console.error('Failed to add combo to cart:', error);
-      alert('Failed to add combo to cart. Please try again.');
+      toast.error('Failed to add combo to cart. Please try again.');
     } finally {
       setIsAddingToCart(false);
     }
@@ -124,14 +125,14 @@ export default function ComboDetailClient({ combo, constituents }: ComboDetailCl
         .map((c) => c.product!.images![0]);
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5]">
+    <div className="min-h-screen bg-background">
       {/* Breadcrumb */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <nav className="flex items-center gap-2 text-sm text-gray-500">
-            <Link href="/" className="hover:text-[#1976D2]">Home</Link>
+            <Link href="/" className="hover:text-brand-blue">Home</Link>
             <ChevronRight className="h-4 w-4" />
-            <Link href="/shop" className="hover:text-[#1976D2]">Shop</Link>
+            <Link href="/shop" className="hover:text-brand-blue">Shop</Link>
             <ChevronRight className="h-4 w-4" />
             <span className="text-gray-800 font-medium line-clamp-1">{combo.name}</span>
           </nav>
@@ -333,7 +334,7 @@ export default function ComboDetailClient({ combo, constituents }: ComboDetailCl
                 <div className="text-center p-3 bg-gray-50 rounded-lg">
                   <Truck className="h-6 w-6 mx-auto text-purple-500 mb-1" />
                   <p className="text-xs font-medium text-gray-700">Free Delivery</p>
-                  <p className="text-[10px] text-gray-500">Above Rs. 2000</p>
+                  <p className="text-[10px] text-gray-500">Inside Kathmandu Valley</p>
                 </div>
                 <div className="text-center p-3 bg-gray-50 rounded-lg">
                   <Shield className="h-6 w-6 mx-auto text-purple-500 mb-1" />

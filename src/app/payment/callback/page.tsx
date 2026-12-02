@@ -284,19 +284,19 @@ function PaymentCallbackContent() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-900 to-black">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
           <div className="relative">
             {/* Animated spinner */}
-            <div className="w-24 h-24 border-4 border-white/10 border-t-[var(--kb-primary-brand)] rounded-full animate-spin mx-auto"></div>
+            <div className="w-24 h-24 border-4 border-border border-t-[var(--kb-brand-blue)] rounded-full animate-spin mx-auto"></div>
             {/* Inner pulsing circle */}
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-[var(--kb-primary-brand)]/20 rounded-full animate-pulse"></div>
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-[var(--kb-brand-blue)]/20 rounded-full animate-pulse"></div>
           </div>
-          <h1 className="mt-8 text-2xl font-bold text-white">Verifying Your Payment</h1>
-          <p className="mt-3 text-gray-400 max-w-md">
+          <h1 className="mt-8 text-2xl font-bold text-foreground">Verifying Your Payment</h1>
+          <p className="mt-3 text-muted-foreground max-w-md">
             Please wait while we confirm your transaction with the payment gateway...
           </p>
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-muted-foreground">
             This usually takes just a few seconds
           </p>
         </div>
@@ -306,19 +306,19 @@ function PaymentCallbackContent() {
 
   if (status === 'finalizing') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-900 to-black">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
           <div className="relative">
             {/* Animated spinner */}
-            <div className="w-24 h-24 border-4 border-white/10 border-t-[var(--kb-primary-brand)] rounded-full animate-spin mx-auto"></div>
+            <div className="w-24 h-24 border-4 border-border border-t-[var(--kb-brand-blue)] rounded-full animate-spin mx-auto"></div>
             {/* Inner pulsing circle */}
             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-green-500/20 rounded-full animate-pulse"></div>
           </div>
-          <h1 className="mt-8 text-2xl font-bold text-white">Finalizing Your Order</h1>
-          <p className="mt-3 text-gray-400 max-w-md">
+          <h1 className="mt-8 text-2xl font-bold text-foreground">Finalizing Your Order</h1>
+          <p className="mt-3 text-muted-foreground max-w-md">
             Payment confirmed! Creating your order...
           </p>
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-muted-foreground">
             This will just take a moment
           </p>
         </div>
@@ -328,7 +328,7 @@ function PaymentCallbackContent() {
 
   if (status === 'success') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-900 to-black px-4">
+      <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <div className="text-center max-w-lg">
           {/* Success checkmark animation */}
           <div className="relative mx-auto w-24 h-24 mb-6">
@@ -343,25 +343,25 @@ function PaymentCallbackContent() {
             </svg>
           </div>
 
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-3">
+          <h1 className="text-3xl font-bold text-foreground mb-3">
             Payment Successful!
           </h1>
           
-          <div className="mb-6 p-4 bg-white/5 border border-white/10 rounded-lg">
-            <p className="text-sm text-gray-400 mb-1">Order Number</p>
-            <p className="text-[var(--kb-primary-brand)] font-mono text-lg font-semibold">
+          <div className="mb-6 p-4 bg-muted/50 border border-border rounded-lg">
+            <p className="text-sm text-muted-foreground mb-1">Order Number</p>
+            <p className="text-brand-blue font-mono text-lg font-semibold">
               {orderNumber || `#${paymentIntentId.slice(-12).toUpperCase()}`}
             </p>
           </div>
 
           <div className="mb-6">
-            <p className="text-sm text-gray-400 mb-1">Amount Paid</p>
-            <p className="text-3xl font-bold text-[var(--kb-accent-gold)]">
+            <p className="text-sm text-muted-foreground mb-1">Amount Paid</p>
+            <p className="text-3xl font-bold text-[var(--kb-gold-dark)]">
               NPR {(amountCents / 100).toLocaleString('en-NP', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
           </div>
 
-          <div className="space-y-3 text-gray-300">
+          <div className="space-y-3 text-foreground/80">
             <div className="flex items-center justify-center gap-2">
               <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
@@ -382,8 +382,8 @@ function PaymentCallbackContent() {
             </div>
           </div>
 
-          <div className="mt-8 p-4 bg-blue-900/20 border border-blue-500/30 rounded-lg">
-            <p className="text-sm text-blue-200 animate-pulse">
+          <div className="mt-8 p-4 bg-secondary border border-brand-blue/30 rounded-lg">
+            <p className="text-sm text-primary animate-pulse">
               Redirecting to order details...
             </p>
           </div>
@@ -394,7 +394,7 @@ function PaymentCallbackContent() {
 
   // Error state
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-900 to-black px-4">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="text-center max-w-lg">
         {/* Error icon */}
         <div className="relative mx-auto w-24 h-24 mb-6">
@@ -409,7 +409,7 @@ function PaymentCallbackContent() {
           </svg>
         </div>
 
-        <h1 className="text-3xl font-bold text-white mb-3">
+        <h1 className="text-3xl font-bold text-foreground mb-3">
           Payment Verification Failed
         </h1>
         
@@ -419,7 +419,7 @@ function PaymentCallbackContent() {
           </p>
         </div>
 
-        <div className="space-y-3 text-gray-400 text-sm mb-8">
+        <div className="space-y-3 text-muted-foreground text-sm mb-8">
           <p>Your payment may still be processing. Please check:</p>
           <ul className="list-disc list-inside text-left max-w-md mx-auto space-y-1">
             <li>Your payment gateway account for transaction status</li>
@@ -431,19 +431,19 @@ function PaymentCallbackContent() {
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={() => router.push('/checkout')}
-            className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-lg font-medium transition-colors"
+            className="px-6 py-3 bg-white border border-border hover:bg-muted text-foreground rounded-lg font-medium transition-colors"
           >
             Return to Checkout
           </button>
           <button
             onClick={() => router.push('/')}
-            className="px-6 py-3 bg-[var(--kb-primary-brand)] hover:bg-[var(--kb-primary-brand)]/80 text-white rounded-lg font-medium transition-colors"
+            className="px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-medium transition-colors"
           >
             Go to Home
           </button>
         </div>
 
-        <p className="mt-8 text-xs text-gray-500">
+        <p className="mt-8 text-xs text-muted-foreground">
           If you believe this is an error, please contact our support team with your transaction details.
         </p>
       </div>
@@ -454,10 +454,10 @@ function PaymentCallbackContent() {
 export default function PaymentCallbackPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-900 to-black">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="w-24 h-24 border-4 border-white/10 border-t-[var(--kb-primary-brand)] rounded-full animate-spin mx-auto"></div>
-          <p className="mt-4 text-gray-400">Loading...</p>
+          <div className="w-24 h-24 border-4 border-border border-t-[var(--kb-brand-blue)] rounded-full animate-spin mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">Loading...</p>
         </div>
       </div>
     }>

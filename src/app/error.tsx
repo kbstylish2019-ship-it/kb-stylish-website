@@ -36,13 +36,13 @@ export default function Error({
           <button
             type="button"
             onClick={() => reset()}
-            className="rounded-lg bg-[#1976D2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1565C0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1976D2] focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center rounded-[10px] bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             Retry
           </button>
           <Link
             href="/"
-            className="rounded-lg border border-[#1976D2] px-5 py-2.5 text-sm font-semibold text-[#1976D2] transition-colors hover:bg-blue-50"
+            className="inline-flex min-h-11 items-center rounded-[10px] border-2 border-primary px-5 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
           >
             Back to home
           </Link>

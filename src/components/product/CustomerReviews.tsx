@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Star, Loader2 } from "lucide-react";
 import { useInView } from 'react-intersection-observer';
 import { reviewAPI } from '@/lib/api/reviewClient';
+import toast from 'react-hot-toast';
 import ReviewSubmissionForm from "./ReviewSubmissionForm";
 import ReviewCard from "./ReviewCard";
 import ReviewFilters from "./ReviewFilters";
@@ -280,7 +281,7 @@ export default function CustomerReviews({
   // Handle vote casting with optimistic updates
   const handleVote = async (reviewId: string, voteType: 'helpful' | 'unhelpful') => {
     if (!isAuthenticated) {
-      alert('Please sign in to vote on reviews');
+      toast.error('Please sign in to vote on reviews');
       return;
     }
     
@@ -350,11 +351,11 @@ export default function CustomerReviews({
       
       // Show error to user
       if (error instanceof Error && error.message.includes('self-voting')) {
-        alert('You cannot vote on your own review');
+        toast.error('You cannot vote on your own review');
       } else if (error instanceof Error && error.message.includes('rate limit')) {
-        alert('Too many votes. Please try again later.');
+        toast.error('Too many votes. Please try again later.');
       } else {
-        alert('Failed to record your vote. Please try again.');
+        toast.error('Failed to record your vote. Please try again.');
       }
       
       throw error; // Re-throw for ReviewCard to handle
@@ -410,7 +411,7 @@ export default function CustomerReviews({
       {/* Loading state */}
       {loading && reviews.length === 0 ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-[var(--kb-primary-brand)]" />
+          <Loader2 className="h-8 w-8 animate-spin text-[var(--kb-brand-blue)]" />
         </div>
       ) : reviews.length === 0 ? (
         <div className="rounded-xl border border-white/10 bg-white/5 p-8 text-center">
@@ -442,13 +443,13 @@ export default function CustomerReviews({
             >
               {loadingMore ? (
                 <div className="flex items-center gap-2">
-                  <Loader2 className="h-5 w-5 animate-spin text-[var(--kb-primary-brand)]" />
+                  <Loader2 className="h-5 w-5 animate-spin text-[var(--kb-brand-blue)]" />
                   <span className="text-sm text-foreground/60">Loading more reviews...</span>
                 </div>
               ) : (
                 <button
                   onClick={loadMoreReviews}
-                  className="px-4 py-2 text-sm text-[var(--kb-primary-brand)] hover:bg-white/5 rounded-lg transition-colors"
+                  className="px-4 py-2 text-sm text-[var(--kb-brand-blue)] hover:bg-white/5 rounded-lg transition-colors"
                 >
                   Load More Reviews
                 </button>

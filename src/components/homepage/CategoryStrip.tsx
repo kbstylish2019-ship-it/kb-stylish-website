@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { 
   Sparkles, 
   Scissors, 
@@ -17,7 +18,7 @@ import {
   ShieldCheck,
   Sofa,
   Package,
-  Loader2,
+  LayoutGrid,
   type LucideIcon
 } from "lucide-react";
 
@@ -90,54 +91,59 @@ export default function CategoryStrip() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-28">
-        <Loader2 className="h-6 w-6 animate-spin text-[#1976D2]" />
+      <div className="flex gap-4 overflow-hidden" aria-hidden="true">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="flex w-[76px] shrink-0 flex-col items-center gap-2 sm:w-[96px]">
+            <Skeleton className="h-16 w-16 rounded-full sm:h-20 sm:w-20" />
+            <Skeleton className="h-3 w-14" />
+          </div>
+        ))}
       </div>
     );
   }
 
+  // Category rail (Daraz pattern): one swipeable row of round icons; 64px circles on phones, 80px from sm up.
+  // The whole tile (circle + label) is the link, so the tap target is well over 44px.
+  const tile = "group flex min-h-11 w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-xl sm:w-[96px]";
+  const circle =
+    "flex h-16 w-16 items-center justify-center overflow-hidden rounded-full transition-transform group-hover:scale-105 sm:h-20 sm:w-20";
+
   return (
-    // No card chrome: the strip sits directly on the page background so the
-    // circles read as the section itself rather than content padded inside a box.
-    <div>
-      <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto scrollbar-hide">
-        {categories.slice(0, 10).map((cat) => {
+    <nav aria-label="Shop by category">
+      <ul className="snap-rail gap-1 pb-1 sm:gap-3">
+        <li>
+          <Link href="/shop" className={tile}>
+            <span className={`${circle} bg-primary text-white`}>
+              <LayoutGrid className="h-7 w-7 sm:h-8 sm:w-8" />
+            </span>
+            <span className="text-center text-xs font-medium leading-tight text-foreground sm:text-sm">All</span>
+          </Link>
+        </li>
+        {categories.slice(0, 12).map((cat) => {
           const config = categoryConfig[cat.slug] || defaultConfig;
           const IconComponent = config.icon;
           const hasImage = cat.image_url && !cat.image_url.includes('unsplash'); // Skip placeholder unsplash images
-          
+
           return (
-            <Link
-              key={cat.id}
-              href={`/shop?category=${cat.slug}`}
-              // Tight image-to-label gap on purpose: less air between the circle and
-              // its name makes the tile read as one larger object.
-              className="flex flex-col items-center gap-1 w-[104px] sm:w-[124px] shrink-0 rounded-lg transition-colors group"
-            >
-              {hasImage ? (
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-gray-100 group-hover:border-[#1976D2] group-hover:scale-110 transition-all">
-                  <Image
-                    src={cat.image_url!}
-                    alt={cat.name}
-                    width={112}
-                    height={112}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ) : (
-                <div className={`w-24 h-24 sm:w-28 sm:h-28 rounded-full ${config.color} flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                  <IconComponent className="h-11 w-11 sm:h-12 sm:w-12" />
-                </div>
-              )}
-              {/* Labels wrap to 2 lines instead of nowrap — at this larger type size
-                  long names like "Beauty & Spa Equipment" would collide with the next tile. */}
-              <span className="text-[15px] sm:text-base font-medium leading-tight text-gray-800 text-center">
-                {cat.name}
-              </span>
-            </Link>
+            <li key={cat.id}>
+              <Link href={`/shop?category=${cat.slug}`} className={tile}>
+                {hasImage ? (
+                  <span className={`${circle} border-2 border-border group-hover:border-brand-blue`}>
+                    <Image src={cat.image_url!} alt="" width={80} height={80} className="h-full w-full object-cover" />
+                  </span>
+                ) : (
+                  <span className={`${circle} ${config.color}`}>
+                    <IconComponent className="h-7 w-7 sm:h-8 sm:w-8" />
+                  </span>
+                )}
+                <span className="line-clamp-2 text-center text-xs font-medium leading-tight text-foreground sm:text-sm">
+                  {cat.name}
+                </span>
+              </Link>
+            </li>
           );
         })}
-      </div>
-    </div>
+      </ul>
+    </nav>
   );
 }

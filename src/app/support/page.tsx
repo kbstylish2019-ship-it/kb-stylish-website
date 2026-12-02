@@ -61,29 +61,29 @@ export default async function SupportPage() {
   const supportCategories: SupportCategory[] = categories || [];
   
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8">
+    <main className="mx-auto max-w-7xl px-3 py-5 md:px-4 md:py-8">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-4">
-            <MessageCircle className="h-8 w-8 text-[var(--kb-accent-gold)]" />
-            <h1 className="text-3xl font-bold text-foreground">
+            <MessageCircle className="h-8 w-8 text-gold-dark" />
+            <h1 className="text-2xl font-bold text-foreground md:text-3xl">
               Help & Support
             </h1>
           </div>
-          <p className="text-lg text-foreground/80 max-w-2xl mx-auto">
+          <p className="text-base text-muted-foreground max-w-2xl mx-auto md:text-lg">
             Need help with an order, have a question, or want to suggest a product? We're here for you! Submit your request and our team will respond within 24 hours.
           </p>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-3">
+        <div className="grid gap-5 md:gap-8 lg:grid-cols-3">
           {/* Support Form */}
           <div className="lg:col-span-2">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+            <div className="rounded-2xl border border-border bg-white p-4 shadow-sm md:p-6">
               <h2 className="text-xl font-semibold text-foreground mb-2">
                 How Can We Help You?
               </h2>
-              <p className="text-sm text-foreground/60 mb-6">
+              <p className="text-sm text-muted-foreground mb-6">
                 Whether it's a support issue, general inquiry, or product suggestion - we're all ears!
               </p>
               <SupportForm categories={supportCategories} user={user} />
@@ -93,9 +93,9 @@ export default async function SupportPage() {
           {/* Support Information */}
           <div className="space-y-6">
             {/* Response Time */}
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+            <div className="rounded-2xl border border-border bg-white p-4 shadow-sm md:p-6">
               <div className="flex items-center gap-3 mb-4">
-                <Clock className="h-5 w-5 text-[var(--kb-accent-gold)]" />
+                <Clock className="h-5 w-5 text-gold-dark" />
                 <h3 className="text-lg font-semibold text-foreground">Response Time</h3>
               </div>
               <div className="space-y-3 text-sm">
@@ -115,9 +115,9 @@ export default async function SupportPage() {
             </div>
 
             {/* Support Categories */}
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+            <div className="rounded-2xl border border-border bg-white p-4 shadow-sm md:p-6">
               <div className="flex items-center gap-3 mb-4">
-                <AlertTriangle className="h-5 w-5 text-[var(--kb-accent-gold)]" />
+                <AlertTriangle className="h-5 w-5 text-gold-dark" />
                 <h3 className="text-lg font-semibold text-foreground">Common Issues</h3>
               </div>
               <div className="space-y-2 text-sm">
@@ -134,32 +134,32 @@ export default async function SupportPage() {
             </div>
 
             {/* Contact Alternatives */}
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+            <div className="rounded-2xl border border-border bg-white p-4 shadow-sm md:p-6">
               <div className="flex items-center gap-3 mb-4">
-                <CheckCircle className="h-5 w-5 text-[var(--kb-accent-gold)]" />
+                <CheckCircle className="h-5 w-5 text-gold-dark" />
                 <h3 className="text-lg font-semibold text-foreground">Other Ways to Reach Us</h3>
               </div>
               <div className="space-y-3 text-sm">
                 <div>
-                  <div className="text-foreground/60">Email</div>
+                  <div className="text-muted-foreground">Email</div>
                   <a 
                     href="mailto:kbstylish2019@gmail.com" 
-                    className="text-[var(--kb-accent-gold)] hover:underline"
+                    className="font-medium text-brand-blue hover:underline"
                   >
                     kbstylish2019@gmail.com
                   </a>
                 </div>
                 <div>
-                  <div className="text-foreground/60">Phone</div>
+                  <div className="text-muted-foreground">Phone</div>
                   <a 
                     href="tel:+9779801227448" 
-                    className="text-[var(--kb-accent-gold)] hover:underline"
+                    className="font-medium text-brand-blue hover:underline"
                   >
                     +977 9801227448
                   </a>
                 </div>
                 <div>
-                  <div className="text-foreground/60">Hours</div>
+                  <div className="text-muted-foreground">Hours</div>
                   <div className="text-foreground/80">Mon-Fri: 9 AM - 6 PM NPT</div>
                 </div>
               </div>

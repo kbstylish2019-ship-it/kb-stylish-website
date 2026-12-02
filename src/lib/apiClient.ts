@@ -206,6 +206,8 @@ export async function fetchProducts(params: FetchProductsParams = {}): Promise<P
         combo_savings_cents,
         combo_quantity_limit,
         combo_quantity_sold,
+        average_rating,
+        review_count,
         created_at,
         updated_at,
         categories(
@@ -216,6 +218,7 @@ export async function fetchProducts(params: FetchProductsParams = {}): Promise<P
         product_variants(
           id,
           price,
+          compare_at_price,
           inventory(
             quantity_available
           )
@@ -249,6 +252,11 @@ export async function fetchProducts(params: FetchProductsParams = {}): Promise<P
       if (categoryData && categoryData.length > 0) {
         const categoryIds = categoryData.map((c: any) => c.id);
         query = query.in('category_id', categoryIds);
+      } else {
+        // QA W-15 (2026-11-30): an unknown category slug used to be silently ignored, so
+        // /shop?category=nonexistent showed ALL 21 products under a made-up heading. A filter that matches
+        // nothing must return nothing (the shop page then shows its empty state).
+        return { data: [], nextCursor: undefined, totalCount: 0, hasMore: false };
       }
     }
 
@@ -357,12 +365,24 @@ export async function fetchProducts(params: FetchProductsParams = {}): Promise<P
       // Get vendor info from user_profiles
       const vendor = rawProduct.user_profiles?.[0];
 
+      // Strike-through price: the lowest compare_at_price that is actually above the selling price.
+      // (Combos derive theirs from combo_savings_cents in the grid.)
+      const compareAtPrices: number[] = rawProduct.is_combo
+        ? []
+        : (rawProduct.product_variants || [])
+            .map((v: any) => Number(v.compare_at_price))
+            .filter((c: number) => Number.isFinite(c) && c > minPrice);
+      const compareAtPrice = compareAtPrices.length > 0 ? Math.min(...compareAtPrices) : undefined;
+
       return {
         id: rawProduct.id,
         name: rawProduct.name,
         slug: rawProduct.slug,
         description: rawProduct.description,
         price: minPrice,
+        compareAtPrice,
+        rating: Number(rawProduct.average_rating) > 0 ? Number(rawProduct.average_rating) : undefined,
+        reviewCount: Number(rawProduct.review_count) > 0 ? Number(rawProduct.review_count) : undefined,
         maxPrice: maxPrice !== minPrice ? maxPrice : undefined,
         imageUrl: primaryImage,
         category: rawProduct.categories?.[0]?.name || 'Uncategorized',

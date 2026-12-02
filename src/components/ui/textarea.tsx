@@ -1,14 +1,18 @@
-import React, { TextareaHTMLAttributes } from 'react';
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
-interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
-  className?: string;
-}
-
-export function Textarea({ className = '', ...props }: TextareaProps) {
-  return (
+const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
+  ({ className, ...props }, ref) => (
     <textarea
-      className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none ${className}`}
+      ref={ref}
+      className={cn(
+        "flex min-h-24 w-full rounded-[10px] border border-input bg-white px-3 py-2 text-base text-foreground shadow-xs transition-colors placeholder:text-muted-foreground/80 focus-visible:border-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/25 disabled:cursor-not-allowed disabled:opacity-50 resize-none md:text-sm",
+        className
+      )}
       {...props}
     />
-  );
-}
+  )
+);
+Textarea.displayName = "Textarea";
+
+export { Textarea };

@@ -1,5 +1,5 @@
 import { devLog } from '@/lib/devLog';
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import dynamic from "next/dynamic";
@@ -7,33 +7,50 @@ import { cookies, headers } from "next/headers";
 import { CartInitializer } from "@/components/CartInitializer";
 import { AuthSessionManager } from "@/components/AuthSessionManager";
 import ToastProvider from "@/components/ui/ToastProvider";
+import BottomNav from "@/components/layout/BottomNav";
 import { createServerClient } from '@supabase/ssr';
 import type { UserCapability } from "@/lib/types";
 
 // Defer Header to reduce initial JS; render a lightweight skeleton during loading
 const Header = dynamic(() => import("@/components/layout/Header"), {
   loading: () => (
-    <div className="sticky top-0 z-50 bg-[#1976D2] h-[120px]" aria-label="Loading header" />
+    // White skeleton the same height as the real header (phone: bar + search row; desktop: strip + bar) so nothing jumps.
+    <div className="sticky top-0 z-50 h-[104px] bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.06)] md:h-[104px]" aria-label="Loading header" />
   ),
 });
 
 // Lazy load Footer as it's below the fold
 const Footer = dynamic(() => import("@/components/layout/Footer"), {
-  loading: () => <div className="h-64 mt-10 animate-pulse bg-gray-100" />,
+  loading: () => <div className="h-64 mt-10 animate-pulse bg-primary/90" />,
 });
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
-  preload: false, // Reduce initial load
 });
+
+// Phone browser chrome takes the brand navy; width=device-width is what makes every responsive rule below apply.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0B2A5B",
+};
 
 export const metadata: Metadata = {
   // QA W-07 (2026-11-30): every page used to be just "KB Stylish"; children set a short title
   // and the template appends the brand.
   title: { default: "KB Stylish", template: "%s | KB Stylish" },
   description: "KB Stylish — Nepal's premier multi-vendor fashion and style marketplace.",
+  openGraph: {
+    siteName: "KB Stylish",
+    title: "KB Stylish",
+    description: "Hair, beauty and style products and salon bookings in Nepal.",
+    type: "website",
+    // Square brand mark (the white-KB wordmark is invisible on the light cards social apps draw).
+    images: [{ url: "/brand/kb-mark.png", width: 580, height: 580, alt: "KB Stylish" }],
+  },
+  twitter: { card: "summary", title: "KB Stylish", images: ["/brand/kb-mark.png"] },
   icons: {
     // Square icons only - browser shortcut tiles ignore non-square images
     // (the wide wordmark logo was why tiles fell back to the grey globe).
@@ -152,7 +169,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body className={`${inter.variable} antialiased bg-[#F5F5F5]`}>
+      <body className={`${inter.variable} antialiased bg-background text-foreground`}>
         {/* Initialize client-side cart store with server data */}
         <CartInitializer
           initialCart={initialCart}
@@ -168,6 +185,9 @@ export default async function RootLayout({
         {children}
 
         <Footer />
+
+        {/* Phone-only sticky bottom nav (hidden on PDP/checkout/auth/dashboards - see BottomNav.tsx) */}
+        <BottomNav isAuthed={isAuthenticated} />
 
         {/* Without this, every toast.success/toast.error call in the app is a no-op. */}
         <ToastProvider />

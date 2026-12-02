@@ -28,7 +28,7 @@ export default function QuickCategories({ categories }: QuickCategoriesProps) {
         <h2 className="text-lg font-semibold">Shop by Category</h2>
         <Link
           href="/shop"
-          className="text-sm text-[var(--kb-primary-brand)] hover:underline"
+          className="text-sm text-[var(--kb-brand-blue)] hover:underline"
         >
           View all →
         </Link>

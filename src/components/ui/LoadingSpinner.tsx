@@ -18,8 +18,8 @@ const sizeClasses = {
 };
 
 const variantClasses = {
-  primary: "text-[var(--kb-primary-brand)]",
-  accent: "text-[var(--kb-accent-gold)]", 
+  primary: "text-[var(--kb-brand-blue)]",
+  accent: "text-[var(--kb-gold-dark)]", 
   white: "text-white",
 };
 
@@ -142,7 +142,7 @@ export function ProductDetailSkeleton() {
           
           {/* Actions */}
           <div className="space-y-3">
-            <div className="h-12 bg-[var(--kb-primary-brand)]/20 rounded-xl w-full" />
+            <div className="h-12 bg-[var(--kb-brand-blue)]/20 rounded-xl w-full" />
             <div className="h-10 bg-white/5 rounded-lg w-40" />
           </div>
           
@@ -150,7 +150,7 @@ export function ProductDetailSkeleton() {
           <div className="flex items-center gap-4 pt-4 border-t border-white/10">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="flex items-center gap-2">
-                <div className="w-5 h-5 bg-[var(--kb-accent-gold)]/20 rounded" />
+                <div className="w-5 h-5 bg-[var(--kb-gold-dark)]/20 rounded" />
                 <div className="h-4 bg-white/5 rounded w-20" />
               </div>
             ))}

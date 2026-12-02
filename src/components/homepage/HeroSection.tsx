@@ -6,15 +6,15 @@ export default function HeroSection() {
     <section className="relative overflow-hidden">
       {/* Background accents */}
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[var(--kb-primary-brand)]/15 blur-3xl" />
-        <div className="absolute -bottom-32 -right-24 h-80 w-80 rounded-full bg-[var(--kb-accent-gold)]/20 blur-3xl" />
+        <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[var(--kb-brand-blue)]/15 blur-3xl" />
+        <div className="absolute -bottom-32 -right-24 h-80 w-80 rounded-full bg-[var(--kb-gold-dark)]/20 blur-3xl" />
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20 lg:py-28">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs font-medium ring-1 ring-white/10">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--kb-accent-gold)]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--kb-gold-dark)]" />
               Nepal&apos;s premier style marketplace
             </span>
             <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
@@ -28,7 +28,7 @@ export default function HeroSection() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/shop"
-                className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-foreground shadow-sm ring-1 ring-white/10 transition bg-gradient-to-r from-[color-mix(in_oklab,var(--kb-primary-brand)_75%,black)] to-[var(--kb-primary-brand)] hover:from-[var(--kb-primary-brand)] hover:to-[var(--kb-primary-brand)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kb-accent-gold)]"
+                className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-foreground shadow-sm ring-1 ring-white/10 transition bg-gradient-to-r from-[color-mix(in_oklab,var(--kb-brand-blue)_75%,black)] to-[var(--kb-brand-blue)] hover:from-[var(--kb-brand-blue)] hover:to-[var(--kb-brand-blue)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kb-gold-dark)]"
               >
                 Shop Now
               </Link>
@@ -40,9 +40,9 @@ export default function HeroSection() {
               </Link>
             </div>
             <div className="mt-6 flex items-center gap-6 text-sm text-foreground/70">
-              <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[var(--kb-accent-gold)]" /> Verified brands</div>
-              <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[var(--kb-primary-brand)]" /> Secure payments</div>
-              <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[var(--kb-accent-red)]" /> Premium quality</div>
+              <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[var(--kb-gold-dark)]" /> Verified brands</div>
+              <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[var(--kb-brand-blue)]" /> Secure payments</div>
+              <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[var(--kb-sale)]" /> Premium quality</div>
             </div>
           </div>
 

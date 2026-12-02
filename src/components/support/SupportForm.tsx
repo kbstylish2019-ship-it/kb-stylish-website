@@ -159,7 +159,7 @@ export default function SupportForm({ categories, user }: SupportFormProps) {
         </p>
         <div className="bg-white/5 border border-white/10 rounded-lg p-4 mb-6">
           <div className="text-sm text-foreground/60">Ticket ID</div>
-          <div className="font-mono text-[var(--kb-accent-gold)]">{ticketId}</div>
+          <div className="font-mono text-[var(--kb-gold-dark)]">{ticketId}</div>
         </div>
         <div className="flex gap-3 justify-center">
           <Button
@@ -171,7 +171,7 @@ export default function SupportForm({ categories, user }: SupportFormProps) {
           </Button>
           <Button
             onClick={() => router.push('/support/tickets')}
-            className="bg-[var(--kb-primary-brand)] hover:bg-[var(--kb-primary-brand)]/90"
+            className="bg-[var(--kb-brand-blue)] hover:bg-[var(--kb-brand-blue)]/90"
           >
             View My Tickets
           </Button>
@@ -249,7 +249,7 @@ export default function SupportForm({ categories, user }: SupportFormProps) {
         <select
           value={formData.category_id}
           onChange={(e) => handleInputChange('category_id', e.target.value)}
-          className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--kb-primary-brand)] [&>option]:bg-[#1a1a1a] [&>option]:text-foreground"
+          className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)] [&>option]:bg-[#1a1a1a] [&>option]:text-foreground"
         >
           <option value="">Select a category</option>
           {categories.map((category) => (
@@ -268,7 +268,7 @@ export default function SupportForm({ categories, user }: SupportFormProps) {
         <select
           value={formData.priority}
           onChange={(e) => handleInputChange('priority', e.target.value as 'low' | 'medium' | 'high' | 'urgent')}
-          className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--kb-primary-brand)] [&>option]:bg-[#1a1a1a] [&>option]:text-foreground"
+          className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)] [&>option]:bg-[#1a1a1a] [&>option]:text-foreground"
         >
           <option value="low">Low</option>
           <option value="medium">Medium</option>
@@ -335,7 +335,7 @@ export default function SupportForm({ categories, user }: SupportFormProps) {
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="w-full bg-[var(--kb-primary-brand)] hover:bg-[var(--kb-primary-brand)]/90 text-white"
+        className="w-full bg-[var(--kb-brand-blue)] hover:bg-[var(--kb-brand-blue)]/90 text-white"
       >
         {isSubmitting ? (
           <>

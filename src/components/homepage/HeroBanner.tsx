@@ -1,14 +1,14 @@
 'use client';
 
-import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { Carousel } from "@/components/ui/carousel";
 
 // Campaign slides show the client's designed poster WHOLE (object-contain, right side)
-// on a matching brand gradient — never as a cropped/faded background, so the poster's
+// on a matching brand gradient - never as a cropped/faded background, so the poster's
 // own text stays readable on every screen size.
-// EVERY slide must carry a client poster. Stock-photo slides were removed 2026-07-31 —
+// EVERY slide must carry a client poster. Stock-photo slides were removed 2026-07-31 -
 // if a new slide has no artwork, don't add it, add the artwork first.
 const banners = [
   {
@@ -49,101 +49,51 @@ const banners = [
   },
 ];
 
+/**
+ * Home hero: swipeable banner carousel (CSS scroll-snap, autoplay 5s, pauses on touch/hover).
+ * Phone: 200px tall, poster at the right, copy at the left; the CTA is a 44px+ pill.
+ */
 export default function HeroBanner() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % banners.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const goToSlide = (index: number) => {
-    setCurrentSlide(index);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + banners.length) % banners.length);
-  };
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % banners.length);
-  };
-
-  const banner = banners[currentSlide];
-  const hasPoster = 'poster' in banner && !!banner.poster;
-
   return (
-    <div className="relative h-[240px] sm:h-[260px] lg:h-[280px] rounded-lg overflow-hidden group">
-      {/* Background Gradient */}
-      <div className={`absolute inset-0 bg-gradient-to-r ${banner.bgColor}`} />
+    <Carousel autoplayMs={5000} label="Current offers" className="overflow-hidden rounded-2xl">
+      {banners.map((banner, i) => (
+        <div
+          key={banner.id}
+          className={`relative h-[200px] bg-gradient-to-r sm:h-[260px] lg:h-[320px] ${banner.bgColor}`}
+        >
+          <div className="absolute inset-y-2 right-2 sm:right-6 lg:right-10">
+            <div className="relative h-full w-[130px] sm:w-[190px] lg:w-[230px]">
+              <Image
+                src={banner.poster}
+                alt={`${banner.title} offer poster`}
+                fill
+                className="rounded object-contain object-right drop-shadow-xl"
+                priority={i === 0}
+                sizes="(max-width: 640px) 130px, 230px"
+              />
+            </div>
+          </div>
 
-      {/* Campaign poster (shown whole, right side) */}
-      {hasPoster && (
-        <div className="absolute right-1 sm:right-4 lg:right-8 inset-y-2">
-          <div className="relative h-full w-[160px] sm:w-[180px] lg:w-[200px]">
-            <Image
-              src={banner.poster}
-              alt={banner.title}
-              fill
-              className="object-contain object-right drop-shadow-xl rounded"
-              priority
-            />
+          <div className="relative flex h-full items-center px-4 pb-6 pr-[145px] sm:px-10 sm:pr-[220px] lg:px-14 lg:pr-[280px]">
+            <div className="max-w-lg">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-gold sm:text-xs">KB Stylish offer</p>
+              <h2 className="mb-1.5 text-lg font-bold leading-tight text-white sm:mb-3 sm:text-3xl lg:text-4xl">
+                {banner.title}
+              </h2>
+              <p className="mb-3 line-clamp-3 text-xs leading-snug text-white/90 sm:mb-5 sm:text-base lg:text-lg">
+                {banner.subtitle}
+              </p>
+              <Link
+                href={banner.href}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gold px-5 text-sm font-semibold text-[#2b2200] shadow transition hover:bg-[#ffd633] sm:px-6 sm:text-base"
+              >
+                {banner.cta}
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
         </div>
-      )}
-
-      {/* Content */}
-      <div className={`relative h-full flex items-center ${hasPoster ? 'px-4 sm:px-8 lg:px-12 pr-[170px] sm:pr-[200px] lg:pr-[230px]' : 'px-8 lg:px-12'}`}>
-        <div className="max-w-lg">
-          <h2 className={`${hasPoster ? 'text-lg sm:text-3xl lg:text-4xl mb-1.5 sm:mb-3' : 'text-3xl sm:text-4xl lg:text-5xl mb-3'} font-bold text-white`}>
-            {banner.title}
-          </h2>
-          <p className={`${hasPoster ? 'text-xs sm:text-base lg:text-lg mb-3 sm:mb-5' : 'text-lg sm:text-xl mb-6'} text-white/90`}>
-            {banner.subtitle}
-          </p>
-          <Link
-            href={banner.href}
-            className={`inline-flex items-center gap-2 ${hasPoster ? 'px-4 py-2 text-sm sm:px-6 sm:py-3 sm:text-base' : 'px-6 py-3'} rounded-full font-semibold transition-all hover:scale-105 bg-[#FFD400] text-gray-800 hover:bg-yellow-300`}
-          >
-            {banner.cta}
-            <ChevronRight className="h-5 w-5" />
-          </Link>
-        </div>
-      </div>
-
-      {/* Navigation Arrows */}
-      <button
-        onClick={prevSlide}
-        className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 hover:bg-white/40 rounded-full flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity"
-        aria-label="Previous slide"
-      >
-        <ChevronLeft className="h-6 w-6" />
-      </button>
-      <button
-        onClick={nextSlide}
-        className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/20 hover:bg-white/40 rounded-full flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity"
-        aria-label="Next slide"
-      >
-        <ChevronRight className="h-6 w-6" />
-      </button>
-
-      {/* Dots Indicator */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-        {banners.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => goToSlide(index)}
-            className={`w-2.5 h-2.5 rounded-full transition-all ${
-              index === currentSlide
-                ? 'bg-white w-6'
-                : 'bg-white/50 hover:bg-white/70'
-            }`}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
-      </div>
-    </div>
+      ))}
+    </Carousel>
   );
 }

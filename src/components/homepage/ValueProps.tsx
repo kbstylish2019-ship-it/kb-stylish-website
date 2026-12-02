@@ -14,7 +14,7 @@ export default function ValueProps() {
         {items.map(({ id, title, desc, Icon }) => (
           <div key={id} className="rounded-2xl border border-white/10 bg-white/5 p-4 ring-1 ring-white/10">
             <div className="inline-flex rounded-xl bg-white/5 p-3 ring-1 ring-white/10">
-              <Icon className="h-5 w-5 text-[var(--kb-accent-gold)]" />
+              <Icon className="h-5 w-5 text-[var(--kb-gold-dark)]" />
             </div>
             <h3 className="mt-3 text-base font-semibold">{title}</h3>
             <p className="mt-1 text-sm text-foreground/70">{desc}</p>

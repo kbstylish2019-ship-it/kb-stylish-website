@@ -92,7 +92,7 @@ export default function BookingPageClient({
   return (
     <>
       {/* Filter bar */}
-      <div className="mt-6 space-y-4">
+      <div className="mt-5 space-y-4 rounded-xl border border-border bg-white p-3 shadow-sm md:p-4">
         {/* Branch filter - Primary filter */}
         <BranchFilter
           branches={branches}
@@ -110,7 +110,7 @@ export default function BookingPageClient({
       </div>
 
       {/* Stylist grid */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {filteredStylists.map((stylist) => {
           // Create a stylist profile compatible with StylistCard
           const stylistProfile = {
@@ -142,8 +142,8 @@ export default function BookingPageClient({
           );
         })}
         {filteredStylists.length === 0 && (
-          <div className="col-span-full rounded-xl border border-white/10 bg-white/5 p-8 text-center text-foreground/70">
-            No stylists found for this category.
+          <div className="col-span-full rounded-xl border border-border bg-white p-8 text-center text-muted-foreground">
+            No stylists found for this filter. Try another branch or category.
           </div>
         )}
       </div>

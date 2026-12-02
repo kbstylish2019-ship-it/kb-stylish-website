@@ -62,7 +62,7 @@ export default function BrandCarousel({ brands }: BrandCarouselProps) {
             href={`/shop?brand=${brand.brand_slug}`}
             className="flex-shrink-0 group"
           >
-            <div className="w-24 h-24 rounded-full border-2 border-gray-200 bg-white flex items-center justify-center overflow-hidden group-hover:border-[#1976D2] group-hover:shadow-lg transition-all">
+            <div className="w-24 h-24 rounded-full border-2 border-gray-200 bg-white flex items-center justify-center overflow-hidden group-hover:border-primary group-hover:shadow-lg transition-all">
               {brand.logo_url ? (
                 <Image
                   src={brand.logo_url}
@@ -77,7 +77,7 @@ export default function BrandCarousel({ brands }: BrandCarouselProps) {
                 </span>
               )}
             </div>
-            <p className="text-xs text-center text-gray-600 mt-2 font-medium group-hover:text-[#1976D2] transition-colors">
+            <p className="text-xs text-center text-gray-600 mt-2 font-medium group-hover:text-brand-blue transition-colors">
               {brand.brand_name}
             </p>
           </Link>

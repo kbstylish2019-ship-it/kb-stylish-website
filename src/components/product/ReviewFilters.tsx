@@ -80,7 +80,7 @@ export default function ReviewFilters({
                   key={star}
                   className={`h-5 w-5 ${
                     star <= Math.round(stats?.average || 0)
-                      ? 'fill-[var(--kb-accent-gold)] text-[var(--kb-accent-gold)]'
+                      ? 'fill-[var(--kb-gold-dark)] text-[var(--kb-gold-dark)]'
                       : 'text-gray-400'
                   }`}
                 />
@@ -100,7 +100,7 @@ export default function ReviewFilters({
               onClick={() => handleSortChange('recent')}
               className={`rounded-lg transition-colors px-2 py-1 text-xs sm:px-3 sm:py-1 sm:text-sm ${
                 filters.sortBy === 'recent'
-                  ? 'bg-[var(--kb-primary-brand)] text-white'
+                  ? 'bg-[var(--kb-brand-blue)] text-white'
                   : 'bg-white/10 text-foreground/70 hover:bg-white/20'
               }`}
             >
@@ -111,7 +111,7 @@ export default function ReviewFilters({
               onClick={() => handleSortChange('helpful')}
               className={`rounded-lg transition-colors px-2 py-1 text-xs sm:px-3 sm:py-1 sm:text-sm ${
                 filters.sortBy === 'helpful'
-                  ? 'bg-[var(--kb-primary-brand)] text-white'
+                  ? 'bg-[var(--kb-brand-blue)] text-white'
                   : 'bg-white/10 text-foreground/70 hover:bg-white/20'
               }`}
             >
@@ -131,19 +131,19 @@ export default function ReviewFilters({
               onClick={() => handleRatingToggle(rating)}
               className={`w-full flex items-center gap-3 p-2 rounded-lg transition-all ${
                 filters.rating?.includes(rating)
-                  ? 'bg-[var(--kb-primary-brand)]/20 border border-[var(--kb-primary-brand)]'
+                  ? 'bg-[var(--kb-brand-blue)]/20 border border-[var(--kb-brand-blue)]'
                   : 'hover:bg-white/5'
               }`}
             >
               <div className="flex items-center gap-1 min-w-[80px]">
                 <span className="text-sm">{rating}</span>
-                <Star className="h-3.5 w-3.5 fill-[var(--kb-accent-gold)] text-[var(--kb-accent-gold)]" />
+                <Star className="h-3.5 w-3.5 fill-[var(--kb-gold-dark)] text-[var(--kb-gold-dark)]" />
               </div>
               
               {/* Progress bar */}
               <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[var(--kb-accent-gold)] transition-all"
+                  className="h-full bg-[var(--kb-gold-dark)] transition-all"
                   style={{ width: `${getRatingPercentage(rating)}%` }}
                 />
               </div>
@@ -173,7 +173,7 @@ export default function ReviewFilters({
             onClick={() => handleToggleFilter('hasReply', !filters.hasReply)}
             className={`px-3 py-1.5 text-sm rounded-lg transition-colors flex items-center gap-1.5 ${
               filters.hasReply
-                ? 'bg-[var(--kb-primary-brand)]/20 text-[var(--kb-primary-brand)] border border-[var(--kb-primary-brand)]'
+                ? 'bg-[var(--kb-brand-blue)]/20 text-[var(--kb-brand-blue)] border border-[var(--kb-brand-blue)]'
                 : 'bg-white/10 text-foreground/70 hover:bg-white/20'
             }`}
           >

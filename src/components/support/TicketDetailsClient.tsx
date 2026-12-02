@@ -103,7 +103,7 @@ export default function TicketDetailsClient({ ticket: initialTicket, messages: i
       {/* Ticket Header */}
       <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
         <div className="flex items-start gap-3 mb-4">
-          <MessageCircle className="h-6 w-6 text-[var(--kb-accent-gold)] mt-1" />
+          <MessageCircle className="h-6 w-6 text-[var(--kb-gold-dark)] mt-1" />
           <div className="flex-1">
             <h1 className="text-2xl font-bold text-foreground mb-3">{initialTicket.subject}</h1>
             <div className="flex flex-wrap items-center gap-3">
@@ -225,14 +225,14 @@ export default function TicketDetailsClient({ ticket: initialTicket, messages: i
               onChange={(e) => setNewMessage(e.target.value)}
               placeholder="Type your message here..."
               rows={5}
-              className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--kb-primary-brand)] resize-none"
+              className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)] resize-none"
               disabled={sending}
             />
             <div className="flex justify-end">
               <button
                 type="submit"
                 disabled={sending || !newMessage.trim()}
-                className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--kb-primary-brand)] to-[color-mix(in_oklab,var(--kb-primary-brand)_80%,black)] px-6 py-3 text-sm font-semibold text-white transition hover:from-[var(--kb-primary-brand)] hover:to-[var(--kb-primary-brand)] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--kb-brand-blue)] to-[color-mix(in_oklab,var(--kb-brand-blue)_80%,black)] px-6 py-3 text-sm font-semibold text-white transition hover:from-[var(--kb-brand-blue)] hover:to-[var(--kb-brand-blue)] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {sending ? (
                   <>
@@ -255,7 +255,7 @@ export default function TicketDetailsClient({ ticket: initialTicket, messages: i
         <div className="rounded-2xl border border-gray-500/20 bg-gray-500/10 p-6 text-center">
           <p className="text-foreground/60">
             This ticket is closed. If you need further assistance, please{' '}
-            <a href="/support" className="text-[var(--kb-primary-brand)] hover:underline">
+            <a href="/support" className="text-[var(--kb-brand-blue)] hover:underline">
               submit a new ticket
             </a>
             .

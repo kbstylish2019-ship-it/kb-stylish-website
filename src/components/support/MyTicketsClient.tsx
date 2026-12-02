@@ -68,7 +68,7 @@ export default function MyTicketsClient({ initialTickets, totalCount }: MyTicket
         </p>
         <Link
           href="/support"
-          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--kb-primary-brand)] to-[color-mix(in_oklab,var(--kb-primary-brand)_80%,black)] px-6 py-3 text-sm font-semibold text-white transition hover:from-[var(--kb-primary-brand)] hover:to-[var(--kb-primary-brand)]"
+          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--kb-brand-blue)] to-[color-mix(in_oklab,var(--kb-brand-blue)_80%,black)] px-6 py-3 text-sm font-semibold text-white transition hover:from-[var(--kb-brand-blue)] hover:to-[var(--kb-brand-blue)]"
         >
           <MessageCircle className="h-4 w-4" />
           Submit a Ticket
@@ -149,7 +149,7 @@ export default function MyTicketsClient({ initialTickets, totalCount }: MyTicket
               
               <Link
                 href={`/support/tickets/${ticket.id}`}
-                className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium bg-[var(--kb-primary-brand)]/20 text-[var(--kb-primary-brand)] hover:bg-[var(--kb-primary-brand)]/30 transition-colors"
+                className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium bg-[var(--kb-brand-blue)]/20 text-[var(--kb-brand-blue)] hover:bg-[var(--kb-brand-blue)]/30 transition-colors"
               >
                 <Eye className="h-4 w-4" />
                 View Details
@@ -164,7 +164,7 @@ export default function MyTicketsClient({ initialTickets, totalCount }: MyTicket
         <p className="text-foreground/70 mb-4">Need more help?</p>
         <Link
           href="/support"
-          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--kb-primary-brand)] to-[color-mix(in_oklab,var(--kb-primary-brand)_80%,black)] px-6 py-3 text-sm font-semibold text-white transition hover:from-[var(--kb-primary-brand)] hover:to-[var(--kb-primary-brand)]"
+          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--kb-brand-blue)] to-[color-mix(in_oklab,var(--kb-brand-blue)_80%,black)] px-6 py-3 text-sm font-semibold text-white transition hover:from-[var(--kb-brand-blue)] hover:to-[var(--kb-brand-blue)]"
         >
           <MessageCircle className="h-4 w-4" />
           Submit New Ticket

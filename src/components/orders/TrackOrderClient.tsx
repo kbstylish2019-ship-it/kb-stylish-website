@@ -124,13 +124,13 @@ export default function TrackOrderClient() {
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 placeholder="e.g., ORD-2025-001234"
-                className="flex-1 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-foreground placeholder:text-foreground/40 focus:outline-none focus:ring-2 focus:ring-[var(--kb-primary-brand)]"
+                className="flex-1 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-foreground placeholder:text-foreground/40 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]"
                 disabled={isSearching}
               />
               <button
                 type="submit"
                 disabled={isSearching}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--kb-primary-brand)] to-[color-mix(in_oklab,var(--kb-primary-brand)_70%,black)] px-6 py-3 font-semibold text-foreground ring-1 ring-white/10 hover:from-[var(--kb-primary-brand)] hover:to-[var(--kb-primary-brand)] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--kb-brand-blue)] to-[color-mix(in_oklab,var(--kb-brand-blue)_70%,black)] px-6 py-3 font-semibold text-foreground ring-1 ring-white/10 hover:from-[var(--kb-brand-blue)] hover:to-[var(--kb-brand-blue)] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
               >
                 {isSearching ? (
                   <>

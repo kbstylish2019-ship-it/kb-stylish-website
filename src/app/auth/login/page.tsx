@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
 import { Eye, EyeOff, Mail, Lock, ArrowLeft, Loader2 } from 'lucide-react';
 import { friendlyAuthError, safeRedirectPath } from '@/lib/auth-errors';
+import Logo from '@/components/brand/Logo';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,7 +21,10 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(
+    // The phone menu's Register button links to /auth/login?mode=register
+    searchParams.get('mode') === 'register' ? 'signup' : 'login'
+  );
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -123,30 +127,31 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F5F5] flex items-center justify-center p-4">
+    <main className="flex min-h-[calc(100dvh-104px)] items-center justify-center bg-background px-4 py-6">
       <div className="w-full max-w-md">
         {/* Back to Home */}
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-gray-600 hover:text-[#1976D2] mb-6 transition-colors"
+          className="mb-4 inline-flex min-h-11 items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Home
         </Link>
 
         {/* Card */}
-        <div className="bg-white rounded-xl shadow-lg p-8">
+        <div className="rounded-2xl border border-border bg-white p-6 shadow-lg sm:p-8">
           {/* Logo */}
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-[#1976D2] rounded-xl flex items-center justify-center mx-auto mb-4">
-              <span className="text-white font-bold text-2xl">KB</span>
+            {/* Navy-KB logo on the white card (the white-KB file would be invisible here) */}
+            <div className="mx-auto mb-5 flex justify-center">
+              <Logo tone="light" height={44} priority />
             </div>
-            <h1 className="text-2xl font-bold text-gray-800">
+            <h1 className="text-2xl font-bold text-foreground">
               {mode === 'login' && 'Welcome Back'}
               {mode === 'signup' && 'Create Account'}
               {mode === 'forgot' && 'Reset Password'}
             </h1>
-            <p className="text-gray-500 mt-1">
+            <p className="mt-1 text-sm text-muted-foreground">
               {mode === 'login' && (redirectTo === '/checkout' ? 'Sign in to complete your order' : 'Sign in to your KB Stylish account')}
               {mode === 'signup' && (redirectTo === '/checkout' ? 'Create account to complete your order' : 'Join KB Stylish today')}
               {mode === 'forgot' && 'Enter your email to reset password'}
@@ -155,14 +160,14 @@ export default function LoginPage() {
 
           {/* Error Message */}
           {error && (
-            <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+            <div role="alert" className="mb-4 rounded-[10px] border border-red-200 bg-red-50 p-3 text-sm text-red-700">
               {error}
             </div>
           )}
 
           {/* Inline success / info message (replaces browser alert()) */}
           {notice && !error && (
-            <div role="status" className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+            <div role="status" className="mb-4 rounded-[10px] border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
               {notice}
             </div>
           )}
@@ -171,11 +176,11 @@ export default function LoginPage() {
           <form onSubmit={mode === 'login' ? handleLogin : mode === 'signup' ? handleSignup : handleForgotPassword}>
             {/* Email */}
             <div className="mb-4">
-              <label htmlFor="auth-email" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="auth-email" className="mb-1 block text-sm font-medium text-foreground">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <input
                   id="auth-email"
                   name="email"
@@ -185,7 +190,7 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1976D2] focus:border-transparent"
+                  className="min-h-12 w-full rounded-[10px] border border-input bg-white pl-10 pr-4 text-base text-foreground focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
                 />
               </div>
             </div>
@@ -193,11 +198,11 @@ export default function LoginPage() {
             {/* Password (not shown for forgot mode) */}
             {mode !== 'forgot' && (
               <div className="mb-6">
-                <label htmlFor="auth-password" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="auth-password" className="mb-1 block text-sm font-medium text-foreground">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                   <input
                     id="auth-password"
                     name="password"
@@ -208,14 +213,14 @@ export default function LoginPage() {
                     placeholder="••••••••"
                     required
                     minLength={mode === 'signup' ? 8 : undefined} // 8 = mobile rule (QA A-07); never enforced on sign-in, old accounts may be shorter
-                    className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1976D2] focus:border-transparent"
+                    className="min-h-12 w-full rounded-[10px] border border-input bg-white pl-10 pr-12 text-base text-foreground focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
@@ -229,7 +234,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => { setMode('forgot'); setError(null); setNotice(null); }}
-                  className="text-sm text-[#1976D2] hover:underline"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-brand-blue hover:underline"
                 >
                   Forgot password?
                 </button>
@@ -240,7 +245,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-[#1976D2] text-white font-semibold rounded-lg hover:bg-[#1565C0] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-primary text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
               {mode === 'login' && (isLoading ? 'Signing in...' : 'Sign In')}
@@ -250,13 +255,13 @@ export default function LoginPage() {
           </form>
 
           {/* Mode Switcher */}
-          <div className="mt-6 text-center text-sm text-gray-600">
+          <div className="mt-5 text-center text-sm text-muted-foreground">
             {mode === 'login' && (
               <>
                 Don&apos;t have an account?{' '}
                 <button
                   onClick={() => { setMode('signup'); setError(null); setNotice(null); }}
-                  className="text-[#1976D2] font-medium hover:underline"
+                  className="inline-flex min-h-11 items-center px-1 font-semibold text-brand-blue hover:underline"
                 >
                   Sign up
                 </button>
@@ -267,7 +272,7 @@ export default function LoginPage() {
                 Already have an account?{' '}
                 <button
                   onClick={() => { setMode('login'); setError(null); setNotice(null); }}
-                  className="text-[#1976D2] font-medium hover:underline"
+                  className="inline-flex min-h-11 items-center px-1 font-semibold text-brand-blue hover:underline"
                 >
                   Sign in
                 </button>
@@ -276,7 +281,7 @@ export default function LoginPage() {
             {mode === 'forgot' && (
               <button
                 onClick={() => { setMode('login'); setError(null); setNotice(null); }}
-                className="text-[#1976D2] font-medium hover:underline"
+                className="inline-flex min-h-11 items-center px-1 font-semibold text-brand-blue hover:underline"
               >
                 Back to sign in
               </button>
@@ -285,13 +290,13 @@ export default function LoginPage() {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-xs text-gray-500 mt-6">
+        <p className="mt-5 text-center text-xs text-muted-foreground">
           By continuing, you agree to our{' '}
-          <Link href="/legal/terms" className="text-[#1976D2] hover:underline">
+          <Link href="/legal/terms" className="text-brand-blue hover:underline">
             Terms of Service
           </Link>{' '}
           and{' '}
-          <Link href="/legal/privacy" className="text-[#1976D2] hover:underline">
+          <Link href="/legal/privacy" className="text-brand-blue hover:underline">
             Privacy Policy
           </Link>
         </p>

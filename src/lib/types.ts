@@ -31,6 +31,9 @@ export interface Product {
   name: string;
   slug?: string; // URL-friendly identifier
   price: number; // in NPR
+  compareAtPrice?: number; // strike-through price in NPR (only set when above `price`)
+  rating?: number; // products.average_rating (only set when > 0)
+  reviewCount?: number; // products.review_count (only set when > 0)
   imageUrl?: string; // optional until CDN configured
   badge?: string; // e.g., "New", "Trending"
   category?: string; // e.g., 'ethnic' | 'streetwear' | 'formal' | 'casual'
@@ -79,7 +82,7 @@ export interface Review {
 
 export interface ShippingInfo {
   estimated: string; // e.g., "2-4 days in KTM | 3-6 days nationwide"
-  cost: string; // e.g., "Free over NPR 2,000 | NPR 99 standard"
+  cost: string; // the single delivery rule: see src/lib/constants/delivery.ts
   codAvailable?: boolean;
 }
 

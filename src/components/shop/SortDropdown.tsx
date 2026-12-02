@@ -20,12 +20,13 @@ export default function SortDropdown({ currentSort }: SortDropdownProps) {
     <select
       value={currentSort}
       onChange={handleSortChange}
-      className="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1976D2] focus:border-transparent"
+      aria-label="Sort products"
+      className="min-h-11 rounded-[10px] border border-input bg-white px-3 text-base focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25 md:text-sm"
     >
       <option value="popularity">Popularity</option>
-      <option value="newest">Newest First</option>
-      <option value="price_low">Price: Low to High</option>
-      <option value="price_high">Price: High to Low</option>
+      <option value="newest">Newest first</option>
+      <option value="price_low">Price: low to high</option>
+      <option value="price_high">Price: high to low</option>
       <option value="name_asc">Name: A to Z</option>
       <option value="name_desc">Name: Z to A</option>
     </select>

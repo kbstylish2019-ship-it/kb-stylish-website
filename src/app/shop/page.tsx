@@ -3,11 +3,12 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { fetchProducts, getProductCategories } from "@/lib/apiClient";
 import type { ProductFilters, ProductSort, CategoryFilterItem } from "@/lib/apiClient";
-import { ChevronRight, SlidersHorizontal, X } from "lucide-react";
+import { ChevronRight, PackageSearch, X, WifiOff } from "lucide-react";
 import SortDropdown from "@/components/shop/SortDropdown";
 import RetryButton from "@/components/shop/RetryButton";
+import MobileFilters from "@/components/shop/MobileFilters";
+import { Skeleton } from "@/components/ui/skeleton";
 
-// Use virtualized grid for better performance with large product lists
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
 
 import type { Metadata } from "next";
@@ -20,19 +21,20 @@ export const metadata: Metadata = {
 const MarketplaceProductGrid = dynamic(
   () => import("@/components/shop/MarketplaceProductGrid"),
   {
-    loading: () => <div className="h-96 animate-pulse bg-gray-100 rounded-lg" />,
+    loading: () => <Skeleton className="h-96" />,
     ssr: true,
   }
 );
 
 // Dynamically import the filter sidebar to reduce initial bundle size
 const FilterSidebar = dynamic(() => import("@/components/shop/FilterSidebar"), {
-  loading: () => <div className="h-96 animate-pulse bg-white rounded-lg" />,
+  loading: () => <Skeleton className="h-96 bg-white" />,
 });
 
 interface ShopPageProps {
   searchParams: Promise<{
-    search?: string;
+    q?: string; // canonical search param (header search goes to /shop?q=)
+    search?: string; // legacy alias, still honoured
     categories?: string;
     category?: string;
     brand?: string;
@@ -70,8 +72,9 @@ function mapSortParam(sortParam?: string): ProductSort {
 function parseFilters(searchParams: Record<string, string | undefined>): ProductFilters {
   const filters: ProductFilters = {};
 
-  if (searchParams.search) {
-    filters.search = searchParams.search;
+  const term = (searchParams.q ?? searchParams.search)?.trim();
+  if (term) {
+    filters.search = term;
   }
 
   // Support both 'categories' (comma-separated) and 'category' (single)
@@ -97,6 +100,8 @@ function parseFilters(searchParams: Record<string, string | undefined>): Product
 
   return filters;
 }
+
+const titleCase = (slug: string) => slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const params = await searchParams;
@@ -141,12 +146,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     const usp = new URLSearchParams(params as any);
     remover(usp);
     usp.delete('cursor');
-    if (!usp.get('search')) usp.delete('search');
-    if (!usp.get('categories')) usp.delete('categories');
-    if (!usp.get('category')) usp.delete('category');
-    if (!usp.get('brand')) usp.delete('brand');
-    if (!usp.get('minPrice')) usp.delete('minPrice');
-    if (!usp.get('maxPrice')) usp.delete('maxPrice');
+    for (const key of ['q', 'search', 'categories', 'category', 'brand', 'minPrice', 'maxPrice']) {
+      if (!usp.get(key)) usp.delete(key);
+    }
     if (!usp.get('sort') || usp.get('sort') === 'popularity') usp.delete('sort');
     const qs = usp.toString();
     return `/shop${qs ? `?${qs}` : ''}`;
@@ -157,94 +159,123 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     filters.search || params.minPrice || params.maxPrice || params.brand
   );
 
-  // Get page title based on filters
+  const activeFilterCount =
+    (filters.categories?.length || 0) +
+    (filters.search ? 1 : 0) +
+    (params.minPrice ? 1 : 0) +
+    (params.maxPrice ? 1 : 0) +
+    (params.brand ? 1 : 0);
+
+  // QA W-15 (2026-11-30): an unknown category slug used to show every product under a made-up heading. Resolve the
+  // heading from the real category list; a slug that is not in it is reported as such (fetchProducts also returns
+  // nothing for it), never invented from the URL.
+  const requestedCategories = filters.categories || [];
+  const knownCategory = (slug: string) => categories.find((c) => c.slug === slug);
+  const unknownCategory =
+    !fetchError && categories.length > 0 && requestedCategories.some((slug) => !knownCategory(slug));
+
   const getPageTitle = () => {
-    if (params.category) {
-      return params.category.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    if (requestedCategories.length === 1) {
+      const known = knownCategory(requestedCategories[0]);
+      if (known) return known.name;
+      if (!fetchError && categories.length > 0) return "Category not found";
+      return titleCase(requestedCategories[0]);
     }
-    if (params.brand) {
-      return params.brand.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-    }
-    if (params.search) {
-      return `Search: "${params.search}"`;
-    }
+    if (requestedCategories.length > 1) return "Selected categories";
+    if (params.brand) return titleCase(params.brand);
+    if (filters.search) return `Search: "${filters.search}"`;
     return 'All Products';
   };
 
+  const pageTitle = getPageTitle();
+
+  const filterProps = {
+    availableCategories: categories,
+    currentFilters: {
+      search: filters.search || "",
+      selectedCategories: requestedCategories,
+      minPrice: params.minPrice || "",
+      maxPrice: params.maxPrice || "",
+      sort: params.sort || "popularity",
+    },
+  };
+
+  const chipClass =
+    "inline-flex min-h-9 items-center gap-1 rounded-full bg-secondary px-3 text-sm font-medium text-primary transition-colors hover:bg-secondary/70";
+
   return (
-    <main className="min-h-screen bg-[#F5F5F5]">
+    <main className="min-h-screen bg-background">
       {/* Breadcrumb */}
-      <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 py-3">
-          <nav className="flex items-center gap-2 text-sm text-gray-500">
-            <Link href="/" className="hover:text-[#1976D2]">Home</Link>
+      <div className="border-b border-border bg-white">
+        <div className="mx-auto max-w-7xl px-3 py-2 sm:px-4">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Link href="/" className="inline-flex min-h-9 items-center hover:text-primary">Home</Link>
             <ChevronRight className="h-4 w-4" />
-            <span className="text-gray-800 font-medium">{getPageTitle()}</span>
+            <span className="truncate font-medium text-foreground">{pageTitle}</span>
           </nav>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-          {/* Filter Sidebar */}
-          <aside className="hidden lg:block">
+      <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 md:py-6">
+        <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
+          {/* Filter sidebar (desktop). Phones get the Filters drawer button below. */}
+          <aside className="hidden lg:block" aria-label="Filters">
             <ErrorBoundary
               fallback={
-                <div className="bg-white rounded-lg p-4 shadow-sm">
-                  <p className="text-sm text-gray-500">Filters unavailable</p>
+                <div className="rounded-xl bg-white p-4 shadow-sm">
+                  <p className="text-sm text-muted-foreground">Filters unavailable</p>
                 </div>
               }
             >
-              <Suspense fallback={<div className="h-96 animate-pulse bg-white rounded-lg" />}>
-                <FilterSidebar
-                  availableCategories={categories}
-                  currentFilters={{
-                    search: params.search || "",
-                    selectedCategories: filters.categories || [],
-                    minPrice: params.minPrice || "",
-                    maxPrice: params.maxPrice || "",
-                    sort: params.sort || "popularity",
-                  }}
-                />
+              <Suspense fallback={<Skeleton className="h-96 bg-white" />}>
+                <FilterSidebar {...filterProps} />
               </Suspense>
             </ErrorBoundary>
           </aside>
 
           {/* Main Content */}
-          <section>
-            {/* Header with title and sort */}
-            <div className="bg-white rounded-lg shadow-sm p-4 mb-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <h1 className="text-xl font-bold text-gray-800">{getPageTitle()}</h1>
-                  <p className="text-sm text-gray-500 mt-1">
-                    {fetchError ? 'Error loading products' : `${totalCount} products found`}
+          <section className="min-w-0">
+            <div className="mb-3 rounded-xl border border-border bg-white p-3 shadow-sm md:p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <h1 className="truncate text-xl font-bold text-foreground">{pageTitle}</h1>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {fetchError
+                      ? 'Error loading products'
+                      : unknownCategory
+                        ? "We couldn't find that category"
+                        : `${totalCount} ${totalCount === 1 ? 'product' : 'products'} found`}
                   </p>
                 </div>
 
-                {/* Sort Dropdown - Client Component */}
-                <div className="flex items-center gap-3">
-                  <label className="text-sm text-gray-600">Sort by:</label>
+                <div className="flex items-center gap-2">
+                  {/* Phone / tablet filter drawer (QA W-09) */}
+                  <div className="lg:hidden">
+                    <Suspense fallback={null}>
+                      <MobileFilters {...filterProps} activeCount={activeFilterCount} />
+                    </Suspense>
+                  </div>
                   <SortDropdown currentSort={params.sort || "popularity"} />
                 </div>
               </div>
 
-              {/* Active Filters */}
+              {/* Active filters */}
               {hasActiveFilters && (
-                <div className="mt-4 pt-4 border-t flex flex-wrap items-center gap-2">
-                  <span className="text-sm text-gray-500">Active filters:</span>
-                  
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                  <span className="text-sm text-muted-foreground">Active filters:</span>
+
                   {filters.search && (
                     <Link
-                      href={buildUrl(u => u.delete('search'))}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-[#1976D2] text-sm rounded-full hover:bg-blue-100 transition-colors"
+                      href={buildUrl(u => { u.delete('q'); u.delete('search'); })}
+                      className={chipClass}
+                      aria-label={`Remove search filter ${filters.search}`}
                     >
                       Search: &quot;{filters.search}&quot;
-                      <X className="h-3 w-3" />
+                      <X className="h-3.5 w-3.5" />
                     </Link>
                   )}
 
-                  {(filters.categories || []).map(cat => (
+                  {requestedCategories.map(cat => (
                     <Link
                       key={`chip-${cat}`}
                       href={buildUrl(u => {
@@ -256,97 +287,88 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                         if (list.length) u.set('categories', list.join(','));
                         else u.delete('categories');
                       })}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-[#1976D2] text-sm rounded-full hover:bg-blue-100 transition-colors capitalize"
+                      className={`${chipClass} capitalize`}
+                      aria-label={`Remove category filter ${cat}`}
                     >
-                      {cat.replace(/-/g, ' ')}
-                      <X className="h-3 w-3" />
+                      {knownCategory(cat)?.name || cat.replace(/-/g, ' ')}
+                      <X className="h-3.5 w-3.5" />
                     </Link>
                   ))}
 
                   {params.brand && (
-                    <Link
-                      href={buildUrl(u => u.delete('brand'))}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-[#1976D2] text-sm rounded-full hover:bg-blue-100 transition-colors capitalize"
-                    >
+                    <Link href={buildUrl(u => u.delete('brand'))} className={`${chipClass} capitalize`}>
                       Brand: {params.brand.replace(/-/g, ' ')}
-                      <X className="h-3 w-3" />
+                      <X className="h-3.5 w-3.5" />
                     </Link>
                   )}
 
                   {params.minPrice && (
-                    <Link
-                      href={buildUrl(u => u.delete('minPrice'))}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-[#1976D2] text-sm rounded-full hover:bg-blue-100 transition-colors"
-                    >
+                    <Link href={buildUrl(u => u.delete('minPrice'))} className={chipClass}>
                       Min: Rs. {params.minPrice}
-                      <X className="h-3 w-3" />
+                      <X className="h-3.5 w-3.5" />
                     </Link>
                   )}
 
                   {params.maxPrice && (
-                    <Link
-                      href={buildUrl(u => u.delete('maxPrice'))}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-[#1976D2] text-sm rounded-full hover:bg-blue-100 transition-colors"
-                    >
+                    <Link href={buildUrl(u => u.delete('maxPrice'))} className={chipClass}>
                       Max: Rs. {params.maxPrice}
-                      <X className="h-3 w-3" />
+                      <X className="h-3.5 w-3.5" />
                     </Link>
                   )}
 
-                  <Link
-                    href="/shop"
-                    className="text-sm text-red-500 hover:text-red-600 ml-auto"
-                  >
+                  <Link href="/shop" className="ml-auto inline-flex min-h-9 items-center text-sm font-medium text-sale hover:underline">
                     Clear all
                   </Link>
                 </div>
               )}
             </div>
 
-            {/* Products Grid */}
-            <div className="bg-white rounded-lg shadow-sm p-4">
-              {fetchError ? (
-                <div className="text-center py-12">
-                  <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <X className="h-8 w-8 text-red-500" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-800">Connection Error</h3>
-                  <p className="text-sm text-gray-500 mt-1">{fetchError}</p>
-                  <RetryButton />
+            {/* Products grid / states */}
+            {fetchError ? (
+              <div className="rounded-xl border border-border bg-white px-4 py-12 text-center shadow-sm">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
+                  <WifiOff className="h-8 w-8 text-sale" />
                 </div>
-              ) : products.length === 0 ? (
-                <div className="text-center py-12">
-                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <SlidersHorizontal className="h-8 w-8 text-gray-400" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-800">No products found</h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    {hasActiveFilters
+                <h2 className="text-lg font-semibold text-foreground">Connection error</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{fetchError}</p>
+                <RetryButton />
+              </div>
+            ) : products.length === 0 ? (
+              <div className="rounded-xl border border-border bg-white px-4 py-12 text-center shadow-sm">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+                  <PackageSearch className="h-8 w-8 text-muted-foreground" />
+                </div>
+                <h2 className="text-lg font-semibold text-foreground">
+                  {unknownCategory ? "We couldn't find that category" : 'No products found'}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {unknownCategory
+                    ? 'That category does not exist (or has been renamed). Browse everything instead.'
+                    : hasActiveFilters
                       ? 'Try adjusting your filters or search terms.'
                       : 'Products will appear here once they are added.'}
-                  </p>
-                  {hasActiveFilters && (
-                    <Link
-                      href="/shop"
-                      className="mt-4 inline-block px-6 py-2 bg-[#1976D2] text-white rounded-lg hover:bg-[#1565C0] transition-colors"
-                    >
-                      Clear Filters
-                    </Link>
-                  )}
-                </div>
-              ) : (
-                <ErrorBoundary
-                  fallback={
-                    <div className="text-center py-12">
-                      <h3 className="text-lg font-semibold text-gray-800">Couldn&apos;t load products</h3>
-                      <p className="text-sm text-gray-500 mt-1">Please refresh the page.</p>
-                    </div>
-                  }
-                >
-                  <MarketplaceProductGrid products={products} />
-                </ErrorBoundary>
-              )}
-            </div>
+                </p>
+                {hasActiveFilters && (
+                  <Link
+                    href="/shop"
+                    className="mt-4 inline-flex min-h-11 items-center rounded-[10px] bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                  >
+                    {unknownCategory ? 'Browse all products' : 'Clear filters'}
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <ErrorBoundary
+                fallback={
+                  <div className="rounded-xl bg-white py-12 text-center shadow-sm">
+                    <h2 className="text-lg font-semibold text-foreground">Couldn&apos;t load products</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Please refresh the page.</p>
+                  </div>
+                }
+              >
+                <MarketplaceProductGrid products={products} />
+              </ErrorBoundary>
+            )}
 
             {/* Load More */}
             {hasMore && !fetchError && (
@@ -356,9 +378,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                     ...params,
                     cursor: nextCursor || "",
                   }).toString()}`}
-                  className="inline-flex items-center px-8 py-3 bg-[#1976D2] text-white font-medium rounded-lg hover:bg-[#1565C0] transition-colors"
+                  className="inline-flex min-h-12 items-center rounded-[10px] bg-primary px-8 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                  Load More Products
+                  Load more products
                 </Link>
               </div>
             )}

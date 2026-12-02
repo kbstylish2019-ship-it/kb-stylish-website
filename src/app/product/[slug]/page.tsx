@@ -5,6 +5,7 @@ import { fetchProductBySlug, fetchProductReviews, fetchProductRecommendations, t
 import CustomerReviews from "@/components/product/CustomerReviews";
 import CompleteTheLook from "@/components/product/CompleteTheLook";
 import type { ComboProduct, ComboItem } from "@/types/combo";
+import { DELIVERY_ETA, DELIVERY_POLICY } from "@/lib/constants/delivery";
 
 // Import loading skeleton
 import { ProductDetailSkeleton } from "@/components/ui/LoadingSpinner";
@@ -114,9 +115,11 @@ function transformToProductDetail(data: ProductWithVariants): ProductDetail {
     reviewCount: raw.review_count || 0,
     reviews,
     stockStatus,
+    // One delivery rule everywhere (QA W-23 / S-05, DESIGN-SYSTEM.md copy rules). The old text here said
+    // "Free over NPR 2,000 | NPR 99 standard", contradicting the cart and checkout.
     shipping: {
-      estimated: "2-4 days in KTM | 3-6 days nationwide",
-      cost: "Free over NPR 2,000 | NPR 99 standard",
+      estimated: DELIVERY_ETA,
+      cost: DELIVERY_POLICY,
       codAvailable: true
     },
     returns: {
@@ -189,7 +192,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
     }));
     
     return (
-      <main className="bg-[#F5F5F5]">
+      <main className="bg-background">
         <ComboDetailClient combo={combo} constituents={constituents} />
       </main>
     );
@@ -221,10 +224,10 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
   // 5. User hasn't already reviewed this product
 
   return (
-    <main className="bg-[#F5F5F5]">
+    <main className="bg-background">
       <ProductDetailClient product={product} />
-      <div className="max-w-7xl mx-auto px-4 pb-8">
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+      <div className="mx-auto max-w-7xl space-y-4 px-3 pb-28 sm:px-4 md:pb-8">
+        <div className="rounded-xl border border-border bg-white p-4 shadow-sm md:p-6">
           <CustomerReviews 
             productId={product.id}
             avgRating={reviewStats.average} 
@@ -233,7 +236,7 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
             stats={reviewStats}
           />
         </div>
-        <div className="bg-white rounded-lg shadow-sm p-6">
+        <div className="rounded-xl border border-border bg-white p-4 shadow-sm md:p-6">
           <CompleteTheLook 
             recommendations={recommendations}
             sourceProductId={product.id}

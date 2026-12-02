@@ -17,7 +17,7 @@ export const COMPANY = {
   effectiveDate: "1 November 2026",
 };
 
-const linkClass = "text-[#1976D2] hover:underline";
+const linkClass = "font-medium text-brand-blue hover:underline";
 
 export function LegalPage({
   title,
@@ -29,14 +29,14 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-[var(--kb-bg-dark)] py-12 px-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-8 ring-1 ring-white/10">
-          <h1 className="text-3xl font-bold mb-2">{title}</h1>
-          <p className="text-sm text-foreground/60 mb-8">
+    <main className="min-h-screen bg-background px-3 py-6 md:px-4 md:py-12">
+      <div className="mx-auto max-w-4xl">
+        <div className="rounded-2xl border border-border bg-white p-5 shadow-sm md:p-8">
+          <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl">{title}</h1>
+          <p className="mb-8 text-sm text-muted-foreground">
             Effective {COMPANY.effectiveDate} · {COMPANY.legalName}
           </p>
-          <div className="prose prose-invert max-w-none space-y-6 text-foreground/80">
+          <div className="max-w-none space-y-6 leading-relaxed text-foreground/80">
             {intro && (
               <section>
                 <p>{intro}</p>
@@ -44,7 +44,7 @@ export function LegalPage({
             )}
             {children}
             <ContactBlock />
-            <p className="text-sm text-foreground/60">
+            <p className="text-sm text-muted-foreground">
               See all policies on our <Link href="/legal" className={linkClass}>Legal page</Link>.
             </p>
           </div>

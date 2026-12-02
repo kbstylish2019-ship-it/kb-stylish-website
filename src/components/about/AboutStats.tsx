@@ -31,7 +31,7 @@ export default function AboutStats() {
   return (
     <section className="mx-auto max-w-7xl px-4">
       <div className="text-center mb-8">
-        <span className="inline-flex items-center gap-2 rounded-full bg-[var(--kb-accent-gold)]/10 px-3 py-1 text-xs font-medium text-[var(--kb-accent-gold)] ring-1 ring-[var(--kb-accent-gold)]/20">
+        <span className="inline-flex items-center gap-2 rounded-full bg-[var(--kb-gold-dark)]/10 px-3 py-1 text-xs font-medium text-[var(--kb-gold-dark)] ring-1 ring-[var(--kb-gold-dark)]/20">
           Our Objectives (2082-2084)
         </span>
         <h2 className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">
@@ -45,10 +45,10 @@ export default function AboutStats() {
         {objectives.map((s) => (
           <div 
             key={s.label} 
-            className="group rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-4 text-center transition-all duration-300 hover:border-[var(--kb-accent-gold)]/30"
+            className="group rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-4 text-center transition-all duration-300 hover:border-[var(--kb-gold-dark)]/30"
           >
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10 mb-3 group-hover:bg-[var(--kb-accent-gold)]/10 transition-colors">
-              <s.icon className="h-5 w-5 text-[var(--kb-accent-gold)]" />
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10 mb-3 group-hover:bg-[var(--kb-gold-dark)]/10 transition-colors">
+              <s.icon className="h-5 w-5 text-[var(--kb-gold-dark)]" />
             </div>
             <div className="text-2xl font-bold sm:text-3xl bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">
               {s.value}

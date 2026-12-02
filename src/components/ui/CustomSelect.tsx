@@ -81,7 +81,7 @@ export default function CustomSelect({
         disabled={disabled}
         className={cn(
           "w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-left flex items-center justify-between",
-          "focus:outline-none focus:ring-2 focus:ring-[#1976D2] focus:border-[#1976D2]",
+          "focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue",
           "disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50",
           !selectedOption ? "text-gray-400" : "text-gray-900"
         )}
@@ -113,7 +113,7 @@ export default function CustomSelect({
             >
               <span>{option.label}</span>
               {option.value === value && (
-                <Check className="h-4 w-4 text-[#1976D2]" />
+                <Check className="h-4 w-4 text-brand-blue" />
               )}
             </button>
           ))}

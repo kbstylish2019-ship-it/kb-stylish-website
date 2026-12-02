@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
 import { Eye, EyeOff, Lock, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { friendlyAuthError } from '@/lib/auth-errors';
+import Logo from '@/components/brand/Logo';
 
 const MIN_LENGTH = 8;
 
@@ -82,39 +83,39 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F5F5] flex items-center justify-center p-4">
+    <main className="flex min-h-[calc(100dvh-104px)] items-center justify-center bg-background px-4 py-6">
       <div className="w-full max-w-md">
         <Link
           href="/auth/login"
-          className="inline-flex items-center gap-2 text-gray-600 hover:text-[#1976D2] mb-6 transition-colors"
+          className="mb-4 inline-flex min-h-11 items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to sign in
         </Link>
 
-        <div className="bg-white rounded-xl shadow-lg p-8">
+        <div className="rounded-2xl border border-border bg-white p-6 shadow-lg sm:p-8">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-[#1976D2] rounded-xl flex items-center justify-center mx-auto mb-4">
-              <span className="text-white font-bold text-2xl">KB</span>
+            <div className="mx-auto mb-5 flex justify-center">
+              <Logo tone="light" height={44} priority />
             </div>
-            <h1 className="text-2xl font-bold text-gray-800">Set a New Password</h1>
-            <p className="text-gray-500 mt-1">Choose a new password for your KB Stylish account</p>
+            <h1 className="text-2xl font-bold text-foreground">Set a new password</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Choose a new password for your KB Stylish account</p>
           </div>
 
           {session === 'checking' && (
             <div className="flex justify-center py-6" role="status" aria-label="Checking your reset link">
-              <Loader2 className="h-6 w-6 animate-spin text-[#1976D2]" />
+              <Loader2 className="h-6 w-6 animate-spin text-brand-blue" />
             </div>
           )}
 
           {session === 'missing' && !done && (
             <div role="alert" className="text-center">
-              <p className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm mb-4">
+              <p className="mb-4 rounded-[10px] border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                 This password reset link is invalid or has expired. Request a new one from the sign-in page.
               </p>
               <Link
                 href="/auth/login"
-                className="inline-block w-full py-3 bg-[#1976D2] text-white font-semibold rounded-lg hover:bg-[#1565C0] transition-colors"
+                className="flex min-h-12 w-full items-center justify-center rounded-[10px] bg-primary text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Go to sign in
               </Link>
@@ -123,13 +124,13 @@ export default function ResetPasswordPage() {
 
           {done && (
             <div role="status" className="text-center">
-              <CheckCircle2 className="h-12 w-12 text-green-600 mx-auto mb-3" />
-              <p className="p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm mb-4">
+              <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-emerald-600" />
+              <p className="mb-4 rounded-[10px] border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
                 Your password has been updated. You can now sign in with your new password.
               </p>
               <Link
                 href="/auth/login"
-                className="inline-block w-full py-3 bg-[#1976D2] text-white font-semibold rounded-lg hover:bg-[#1565C0] transition-colors"
+                className="flex min-h-12 w-full items-center justify-center rounded-[10px] bg-primary text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Continue to sign in
               </Link>
@@ -139,17 +140,17 @@ export default function ResetPasswordPage() {
           {session === 'ready' && !done && (
             <form onSubmit={handleSubmit} noValidate>
               {error && (
-                <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+                <div role="alert" className="mb-4 rounded-[10px] border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                   {error}
                 </div>
               )}
 
               <div className="mb-4">
-                <label htmlFor="new-password" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="new-password" className="mb-1 block text-sm font-medium text-foreground">
                   New password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                   <input
                     id="new-password"
                     name="new-password"
@@ -160,14 +161,14 @@ export default function ResetPasswordPage() {
                     placeholder="At least 8 characters"
                     required
                     minLength={MIN_LENGTH}
-                    className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1976D2] focus:border-transparent"
+                    className="min-h-12 w-full rounded-[10px] border border-input bg-white pl-10 pr-12 text-base text-foreground focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
@@ -175,11 +176,11 @@ export default function ResetPasswordPage() {
               </div>
 
               <div className="mb-6">
-                <label htmlFor="confirm-password" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="confirm-password" className="mb-1 block text-sm font-medium text-foreground">
                   Confirm new password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                   <input
                     id="confirm-password"
                     name="confirm-password"
@@ -190,7 +191,7 @@ export default function ResetPasswordPage() {
                     placeholder="Type it again"
                     required
                     minLength={MIN_LENGTH}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1976D2] focus:border-transparent"
+                    className="min-h-12 w-full rounded-[10px] border border-input bg-white pl-10 pr-4 text-base text-foreground focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
                   />
                 </div>
               </div>
@@ -198,10 +199,10 @@ export default function ResetPasswordPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 bg-[#1976D2] text-white font-semibold rounded-lg hover:bg-[#1565C0] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-primary text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
-                {isLoading ? 'Saving...' : 'Update Password'}
+                {isLoading ? 'Saving...' : 'Update password'}
               </button>
             </form>
           )}

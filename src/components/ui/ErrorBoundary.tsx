@@ -68,7 +68,7 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
         aria-live="assertive"
         className="mx-auto my-10 max-w-2xl rounded-2xl border border-white/10 bg-white/5 p-8 text-center ring-1 ring-white/10"
       >
-        <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-[var(--kb-accent-red)]/10 text-[var(--kb-accent-red)] ring-1 ring-[var(--kb-accent-red)]/20 flex items-center justify-center">
+        <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-[var(--kb-sale)]/10 text-[var(--kb-sale)] ring-1 ring-[var(--kb-sale)]/20 flex items-center justify-center">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M12 9v4m0 4h.01M12 3a9 9 0 100 18 9 9 0 000-18z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -84,13 +84,13 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
           <button
             type="button"
             onClick={this.reset}
-            className="rounded-full bg-[var(--kb-primary-brand)] px-4 py-2 text-sm font-semibold text-white hover:bg-[color-mix(in_oklab,var(--kb-primary-brand)_90%,black)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kb-accent-gold)]"
+            className="rounded-full bg-[var(--kb-brand-blue)] px-4 py-2 text-sm font-semibold text-white hover:bg-[color-mix(in_oklab,var(--kb-brand-blue)_90%,black)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kb-gold-dark)]"
           >
             Try again
           </button>
           <Link
             href="/"
-            className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition bg-[var(--kb-primary-brand)] text-white hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kb-accent-gold)]"
+            className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition bg-[var(--kb-brand-blue)] text-white hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kb-gold-dark)]"
           >
             Return to Homepage
           </Link>

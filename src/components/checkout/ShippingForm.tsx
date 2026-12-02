@@ -9,24 +9,28 @@ import {
   type AddressErrors,
 } from "@/lib/checkout/address";
 
+// 16px text on phones (no iOS focus-zoom), 44px tall, brand focus ring.
 const inputBase =
-  "w-full rounded-lg border bg-white px-3 py-2 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1";
-const ok = "border-gray-300 focus:border-[#1976D2] focus:ring-[#1976D2]";
-const bad = "border-red-400 focus:border-red-500 focus:ring-red-500";
+  "min-h-11 w-full rounded-[10px] border bg-white px-3 text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 md:text-sm";
+const ok = "border-input focus:border-brand-blue focus:ring-brand-blue/25";
+const bad = "border-sale focus:border-sale focus:ring-sale/25";
 
 function Req() {
-  return <span className="text-red-600" aria-hidden="true"> *</span>;
+  return <span className="text-sale" aria-hidden="true"> *</span>;
 }
 
 export default function ShippingForm({
   address,
   onChange,
   showAllErrors = false,
+  title = "Delivery address",
 }: {
   address: Address;
   onChange: (a: Address) => void;
   /** Set once the customer has attempted to submit, to reveal every problem at once. */
   showAllErrors?: boolean;
+  /** Heading. Mixed carts say "Delivery address (for your products)". */
+  title?: string;
 }) {
   const [touched, setTouched] = React.useState<Record<string, boolean>>({});
   const errors: AddressErrors = validateAddressFields(address);
@@ -37,7 +41,7 @@ export default function ShippingForm({
 
   const Err = ({ f }: { f: keyof Address }) =>
     show(f) ? (
-      <p id={`${f}-error`} role="alert" className="mt-1 text-xs text-red-700">
+      <p id={`${f}-error`} role="alert" className="mt-1 text-xs text-sale">
         {errors[f]}
       </p>
     ) : null;
@@ -45,17 +49,17 @@ export default function ShippingForm({
   const districts = districtsFor(address.region);
 
   return (
-    <section aria-labelledby="shipping-info" className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-      <h2 id="shipping-info" className="mb-1 text-lg font-semibold tracking-tight text-gray-900">
-        Delivery Address
+    <section aria-labelledby="shipping-info" className="rounded-xl border border-border bg-white p-4 shadow-sm md:p-5">
+      <h2 id="shipping-info" className="mb-1 text-lg font-semibold tracking-tight text-foreground">
+        {title}
       </h2>
-      <p className="mb-3 text-xs text-gray-500">
-        Fields marked <span className="text-red-600">*</span> are required. We only use this to deliver your order.
+      <p className="mb-4 text-xs text-muted-foreground">
+        Fields marked <span className="text-sale">*</span> are required. We only use this to deliver your order.
       </p>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-sm text-gray-600" htmlFor="fullName">
+          <label className="mb-1 block text-sm font-medium text-foreground" htmlFor="fullName">
             Full Name<Req />
           </label>
           <input
@@ -73,7 +77,7 @@ export default function ShippingForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-gray-600" htmlFor="phone">
+          <label className="mb-1 block text-sm font-medium text-foreground" htmlFor="phone">
             Mobile Number<Req />
           </label>
           {/* type=tel + inputMode=numeric opens the number pad on a phone. The old
@@ -98,12 +102,12 @@ export default function ShippingForm({
             autoComplete="tel"
           />
           {show("phone") ? <Err f="phone" /> : (
-            <p id="phone-hint" className="mt-1 text-xs text-gray-500">The rider will call you on this number.</p>
+            <p id="phone-hint" className="mt-1 text-xs text-muted-foreground">The rider will call you on this number.</p>
           )}
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-gray-600" htmlFor="region">
+          <label className="mb-1 block text-sm font-medium text-foreground" htmlFor="region">
             Province<Req />
           </label>
           <select
@@ -121,7 +125,7 @@ export default function ShippingForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-gray-600" htmlFor="district">
+          <label className="mb-1 block text-sm font-medium text-foreground" htmlFor="district">
             District<Req />
           </label>
           <select
@@ -131,7 +135,7 @@ export default function ShippingForm({
             onBlur={blur("district")}
             disabled={!address.region}
             aria-invalid={show("district")}
-            className={`${mark("district")} disabled:bg-gray-50 disabled:text-gray-400 [&>option]:bg-white [&>option]:text-gray-900`}
+            className={`${mark("district")} disabled:bg-muted disabled:text-muted-foreground [&>option]:bg-white [&>option]:text-gray-900`}
           >
             <option value="">{address.region ? "Select district" : "Choose a province first"}</option>
             {districts.map(d => <option key={d} value={d}>{d}</option>)}
@@ -140,7 +144,7 @@ export default function ShippingForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-gray-600" htmlFor="city">
+          <label className="mb-1 block text-sm font-medium text-foreground" htmlFor="city">
             Municipality / Area<Req />
           </label>
           <input
@@ -156,7 +160,7 @@ export default function ShippingForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-gray-600" htmlFor="area">
+          <label className="mb-1 block text-sm font-medium text-foreground" htmlFor="area">
             Tole / Street<Req />
           </label>
           <input
@@ -172,7 +176,7 @@ export default function ShippingForm({
         </div>
 
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-sm text-gray-600" htmlFor="landmark">
+          <label className="mb-1 block text-sm font-medium text-foreground" htmlFor="landmark">
             Nearest Landmark<Req />
           </label>
           {/* Promoted out of the optional "Delivery Notes" textarea. In Nepal this is
@@ -188,14 +192,14 @@ export default function ShippingForm({
             placeholder="e.g. near Bagbazar Chowk, opposite Nabil Bank"
           />
           {show("landmark") ? <Err f="landmark" /> : (
-            <p id="landmark-hint" className="mt-1 text-xs text-gray-500">
+            <p id="landmark-hint" className="mt-1 text-xs text-muted-foreground">
               So the rider can find you without calling.
             </p>
           )}
         </div>
 
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-sm text-gray-600" htmlFor="notes">
+          <label className="mb-1 block text-sm font-medium text-foreground" htmlFor="notes">
             Delivery Notes (Optional)
           </label>
           <textarea

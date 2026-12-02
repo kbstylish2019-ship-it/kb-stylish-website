@@ -24,13 +24,13 @@ function OrderConfirmationContent() {
 
   if (!paymentIntentId) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-900 to-black px-4">
+      <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-white mb-4">Order Not Found</h1>
-          <p className="text-gray-400 mb-6">We couldn't find your order details.</p>
+          <h1 className="text-2xl font-bold text-foreground mb-4">Order Not Found</h1>
+          <p className="text-muted-foreground mb-6">We couldn't find your order details.</p>
           <Link 
             href="/" 
-            className="px-6 py-3 bg-[var(--kb-primary-brand)] hover:bg-[var(--kb-primary-brand)]/80 text-white rounded-lg font-medium transition-colors inline-block"
+            className="px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-medium transition-colors inline-block"
           >
             Return to Home
           </Link>
@@ -40,7 +40,7 @@ function OrderConfirmationContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black">
+    <div className="min-h-screen bg-background">
       <div className="max-w-3xl mx-auto px-4 py-12">
         {/* Success Header */}
         <div className="text-center mb-12">
@@ -49,38 +49,38 @@ function OrderConfirmationContent() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-3">
+          <h1 className="text-4xl font-bold text-foreground mb-3">
             {isBookingOnly ? 'Appointment Booked!' : 'Order Confirmed!'}
           </h1>
-          <p className="text-gray-400 text-lg">
+          <p className="text-muted-foreground text-lg">
             {isBookingOnly ? 'Your appointment is reserved' : 'Thank you for your purchase'}
           </p>
         </div>
 
         {/* Order Details Card */}
-        <div className="bg-gray-800 border border-gray-700 rounded-xl p-8 mb-6">
-          <div className="flex items-center justify-between mb-6 pb-6 border-b border-white/10">
+        <div className="bg-white border border-border shadow-sm rounded-xl p-8 mb-6">
+          <div className="flex items-center justify-between mb-6 pb-6 border-b border-border">
             <div>
-              <p className="text-sm text-gray-400 mb-1">Order Number</p>
-              <p className="text-xl font-mono font-bold text-[var(--kb-primary-brand)]">
+              <p className="text-sm text-muted-foreground mb-1">Order Number</p>
+              <p className="text-xl font-mono font-bold text-brand-blue">
                 #{displayNumber}
               </p>
               {trackable ? (
                 <Link
                   href={`/track-order?order_number=${encodeURIComponent(orderNumber!)}`}
-                  className="text-xs text-[var(--kb-primary-brand)] underline mt-1 inline-block"
+                  className="text-xs text-brand-blue underline mt-1 inline-block"
                 >
                   Save this number — tap to track your order
                 </Link>
               ) : (
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Your order is still being created. Call 9801227448 if you need it right away.
                 </p>
               )}
             </div>
             <div className="text-right">
-              <p className="text-sm text-gray-400 mb-1">Order Date</p>
-              <p className="text-white font-medium">
+              <p className="text-sm text-muted-foreground mb-1">Order Date</p>
+              <p className="text-foreground font-medium">
                 {new Date().toLocaleDateString('en-US', {
                   month: 'long',
                   day: 'numeric',
@@ -92,10 +92,10 @@ function OrderConfirmationContent() {
 
           {/* Status Timeline */}
           <div className="space-y-4 mb-8">
-            <h3 className="text-lg font-semibold text-white mb-4">Order Status</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-4">Order Status</h3>
             <div className="relative">
               {/* Timeline line */}
-              <div className="absolute left-4 top-8 bottom-8 w-0.5 bg-gray-600"></div>
+              <div className="absolute left-4 top-8 bottom-8 w-0.5 bg-border"></div>
 
               {/* Status items. A booking is an appointment (nothing is delivered); a
                   COD product is a parcel paid at the door; a prepaid product is paid. */}
@@ -124,7 +124,7 @@ function OrderConfirmationContent() {
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center z-10 ${
                     status.completed 
                       ? 'bg-gradient-to-br from-green-500 to-green-600' 
-                      : 'bg-gray-700 border-2 border-gray-500'
+                      : 'bg-muted border-2 border-border'
                   }`}>
                     {status.completed && (
                       <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -133,10 +133,10 @@ function OrderConfirmationContent() {
                     )}
                   </div>
                   <div className="flex-1 pt-1">
-                    <p className={`font-medium ${status.completed ? 'text-white' : 'text-gray-500'}`}>
+                    <p className={`font-medium ${status.completed ? 'text-foreground' : 'text-muted-foreground'}`}>
                       {status.label}
                     </p>
-                    <p className="text-sm text-gray-500">{status.time}</p>
+                    <p className="text-sm text-muted-foreground">{status.time}</p>
                   </div>
                 </div>
               ))}
@@ -144,14 +144,14 @@ function OrderConfirmationContent() {
           </div>
 
           {/* Important Information */}
-          <div className="bg-blue-900/20 border border-blue-500/30 rounded-lg p-4">
+          <div className="bg-secondary border border-brand-blue/30 rounded-lg p-4">
             <div className="flex gap-3">
-              <svg className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-5 h-5 text-brand-blue mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <div>
-                <p className="text-blue-200 font-medium mb-1">What's Next?</p>
-                <ul className="text-sm text-blue-200/80 space-y-1">
+                <p className="text-primary font-medium mb-1">What's Next?</p>
+                <ul className="text-sm text-foreground/80 space-y-1">
                   <li>• Save your order number for tracking</li>
                   <li>• Track your order at <span className="font-medium">Track Order</span> page</li>
                   <li>• Questions? Call <span className="font-medium">+977 9801227448</span></li>
@@ -165,13 +165,13 @@ function OrderConfirmationContent() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/"
-            className="px-8 py-3 bg-[var(--kb-primary-brand)] hover:bg-[var(--kb-primary-brand)]/80 text-white rounded-lg font-medium transition-colors text-center"
+            className="px-8 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-medium transition-colors text-center"
           >
             Continue Shopping
           </Link>
           <Link
             href="/shop"
-            className="px-8 py-3 bg-white/10 hover:bg-white/20 text-white rounded-lg font-medium transition-colors text-center"
+            className="px-8 py-3 bg-white border border-border hover:bg-muted text-foreground rounded-lg font-medium transition-colors text-center"
           >
             Browse Products
           </Link>
@@ -179,12 +179,12 @@ function OrderConfirmationContent() {
 
         {/* Support Info */}
         <div className="mt-12 text-center">
-          <p className="text-sm text-gray-400 mb-2">
+          <p className="text-sm text-muted-foreground mb-2">
             Need help with your order?
           </p>
           <Link 
             href="/support" 
-            className="text-[var(--kb-primary-brand)] hover:underline text-sm font-medium"
+            className="text-brand-blue hover:underline text-sm font-medium"
           >
             Contact Support
           </Link>
@@ -197,10 +197,10 @@ function OrderConfirmationContent() {
 export default function OrderConfirmationPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-900 to-black">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-white/10 border-t-[var(--kb-primary-brand)] rounded-full animate-spin mx-auto"></div>
-          <p className="mt-4 text-gray-400">Loading order details...</p>
+          <div className="w-16 h-16 border-4 border-border border-t-[var(--kb-brand-blue)] rounded-full animate-spin mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">Loading order details...</p>
         </div>
       </div>
     }>

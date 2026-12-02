@@ -2,8 +2,15 @@
 
 import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import { AlertCircle, Check, Loader2, PackageSearch } from 'lucide-react';
 
+/**
+ * Track an order by its ORD-... number (guest-friendly, no login).
+ *
+ * QA W-17 (2026-11-30): this page used a different dark theme from the rest of the site, hardcoded "Copyright (c) 2025"
+ * and rendered a SECOND footer under the real one. It now uses the site tokens, and has no footer of its own - the
+ * root layout's Footer (with the current year) is the only one.
+ */
 function TrackOrderContent() {
   const searchParams = useSearchParams();
   const orderNumberParam = searchParams.get('order_number');
@@ -21,7 +28,7 @@ function TrackOrderContent() {
     setStatus(null);
 
     try {
-      const response = await fetch(`/api/orders/track?order_number=${orderNumber.trim()}`);
+      const response = await fetch(`/api/orders/track?order_number=${encodeURIComponent(orderNumber.trim())}`);
       const data = await response.json();
 
       if (data.success) {
@@ -40,140 +47,124 @@ function TrackOrderContent() {
     if (orderNumberParam) {
       handleTrack();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderNumberParam]);
 
+  const steps = status
+    ? [
+        { label: 'Order placed', date: status.created_at, completed: true },
+        { label: 'Confirmed', date: status.confirmed_at, completed: !!status.confirmed_at },
+        { label: 'Shipped', date: status.shipped_at, completed: !!status.shipped_at },
+        { label: 'Delivered', date: status.delivered_at, completed: !!status.delivered_at },
+      ]
+    : [];
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="text-center mb-10">
-        <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl mb-4">
-          Track Your Order
-        </h1>
-        <p className="text-lg text-gray-400">
-          Enter your order number to check its current status
-        </p>
+    <div className="mx-auto max-w-2xl px-3 py-6 sm:px-6 md:py-10">
+      <div className="mb-6 text-center">
+        <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-secondary text-primary">
+          <PackageSearch className="h-7 w-7" />
+        </span>
+        <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Track your order</h1>
+        <p className="text-muted-foreground">Enter your order number to check its current status.</p>
       </div>
 
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl">
-        <form onSubmit={handleTrack} className="flex flex-col sm:flex-row gap-3 mb-8">
-          <div className="flex-1 relative">
-            <input
-              type="text"
-              placeholder="e.g. ORD-20251018-12345"
-              value={orderNumber}
-              onChange={(e) => setOrderNumber(e.target.value)}
-              className="w-full pl-4 pr-4 py-3 bg-gray-800 border border-gray-600 rounded-xl text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--kb-primary-brand)] transition-all"
-              required
-            />
-          </div>
+      <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-6">
+        <form onSubmit={handleTrack} className="mb-2 flex flex-col gap-3 sm:flex-row">
+          <label htmlFor="order-number" className="sr-only">
+            Order number
+          </label>
+          <input
+            id="order-number"
+            type="text"
+            placeholder="e.g. ORD-20251018-12345"
+            value={orderNumber}
+            onChange={(e) => setOrderNumber(e.target.value)}
+            autoComplete="off"
+            className="min-h-12 w-full flex-1 rounded-[10px] border border-input bg-white px-4 text-base text-foreground placeholder:text-muted-foreground/70 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
+            required
+          />
           <button
             type="submit"
             disabled={loading}
-            className="px-8 py-3 bg-[var(--kb-primary-brand)] hover:bg-[var(--kb-primary-brand)]/80 text-white rounded-xl font-bold transition-all disabled:opacity-50 flex items-center justify-center min-w-[140px]"
+            className="flex min-h-12 min-w-[140px] items-center justify-center rounded-[10px] bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
           >
-            {loading ? (
-              <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
-            ) : (
-              'Track Order'
-            )}
+            {loading ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Searching" /> : 'Track order'}
           </button>
         </form>
 
         {error && (
-          <div className="p-4 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl text-red-800 dark:text-red-400 text-sm mb-6">
-            <p className="flex items-center gap-2">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              {error}
-            </p>
+          <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+            {error}
           </div>
         )}
 
         {status && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex items-center justify-between p-4 bg-gray-800 rounded-xl border border-gray-600">
+          <div className="mt-6 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="flex items-center justify-between rounded-xl border border-border bg-muted/50 p-4">
               <div>
-                <p className="text-xs text-gray-400 mb-1 uppercase tracking-wider">Current Status</p>
-                <p className="text-lg font-bold text-white capitalize">{status.status}</p>
+                <p className="mb-1 text-xs uppercase tracking-wider text-muted-foreground">Current status</p>
+                <p className="text-lg font-bold capitalize text-primary">{status.status}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-gray-400 mb-1 uppercase tracking-wider">Order Date</p>
-                <p className="text-white font-medium">{new Date(status.created_at).toLocaleDateString()}</p>
+                <p className="mb-1 text-xs uppercase tracking-wider text-muted-foreground">Order date</p>
+                <p className="font-medium text-foreground">{new Date(status.created_at).toLocaleDateString()}</p>
               </div>
             </div>
 
-            <div className="relative pt-4 px-2">
-              <div className="absolute left-6 top-8 bottom-8 w-0.5 bg-white/10"></div>
-
-              <div className="space-y-8">
-                {[
-                  { label: 'Order Placed', date: status.created_at, completed: true },
-                  { label: 'Confirmed', date: status.confirmed_at, completed: !!status.confirmed_at },
-                  { label: 'Shipped', date: status.shipped_at, completed: !!status.shipped_at },
-                  { label: 'Delivered', date: status.delivered_at, completed: !!status.delivered_at }
-                ].map((step, i) => (
-                  <div key={i} className="relative flex items-start gap-6">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center z-10 ${step.completed
-                        ? 'bg-gradient-to-br from-green-500 to-green-600 shadow-lg shadow-green-500/20'
-                        : 'bg-white/5 border border-white/10'
-                      }`}>
-                      {step.completed ? (
-                        <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                        </svg>
-                      ) : (
-                        <div className="w-1.5 h-1.5 bg-white/20 rounded-full"></div>
-                      )}
-                    </div>
-                    <div>
-                      <p className={`font-semibold ${step.completed ? 'text-white' : 'text-gray-300'}`}>
-                        {step.label}
-                      </p>
-                      {step.date ? (
-                        <p className="text-xs text-gray-300">
-                          {new Date(step.date).toLocaleString()}
-                        </p>
-                      ) : (
-                        <p className="text-xs text-gray-400">Pending</p>
-                      )}
-                    </div>
+            <ol className="relative space-y-6 pl-1">
+              <span aria-hidden="true" className="absolute bottom-4 left-[17px] top-4 w-0.5 bg-border" />
+              {steps.map((step) => (
+                <li key={step.label} className="relative flex items-start gap-4">
+                  <span
+                    className={`z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                      step.completed ? 'bg-emerald-500 text-white shadow' : 'border border-border bg-white'
+                    }`}
+                  >
+                    {step.completed ? <Check className="h-4 w-4" /> : <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />}
+                  </span>
+                  <div className="pt-1">
+                    <p className={`font-semibold ${step.completed ? 'text-foreground' : 'text-muted-foreground'}`}>{step.label}</p>
+                    <p className="text-xs text-muted-foreground">{step.date ? new Date(step.date).toLocaleString() : 'Pending'}</p>
                   </div>
-                ))}
-              </div>
-            </div>
+                </li>
+              ))}
+            </ol>
 
             {status.tracking_number && (
-              <div className="p-4 bg-[var(--kb-primary-brand)]/10 border border-[var(--kb-primary-brand)]/20 rounded-xl">
-                <p className="text-sm text-[var(--kb-primary-brand)] font-semibold mb-1">Tracking Information</p>
-                <p className="text-white font-mono">{status.tracking_number}</p>
+              <div className="rounded-xl border border-brand-blue/30 bg-secondary p-4">
+                <p className="mb-1 text-sm font-semibold text-primary">Tracking information</p>
+                <p className="font-mono text-foreground">{status.tracking_number}</p>
               </div>
             )}
           </div>
         )}
       </div>
 
-      <div className="mt-12 text-center text-sm text-gray-500">
-        <p>Copyright © 2025 KB-Stylish. All rights reserved.</p>
-        <div className="flex justify-center gap-4 mt-2">
-          <Link href="/support" className="hover:text-white transition-colors">Support</Link>
-          <Link href="/shop" className="hover:text-white transition-colors">Shop</Link>
-          <Link href="/legal/terms" className="hover:text-white transition-colors">Terms</Link>
-        </div>
-      </div>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        Can&apos;t find your order number? Call us on{' '}
+        <a href="tel:+9779801227448" className="font-medium text-brand-blue hover:underline">
+          9801227448
+        </a>
+        .
+      </p>
     </div>
   );
 }
 
 export default function TrackOrderPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black">
-      <Suspense fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="w-12 h-12 border-4 border-white/10 border-t-[var(--kb-primary-brand)] rounded-full animate-spin"></div>
-        </div>
-      }>
+    <main className="min-h-[60vh] bg-background">
+      <Suspense
+        fallback={
+          <div className="flex min-h-[40vh] items-center justify-center">
+            <Loader2 className="h-10 w-10 animate-spin text-primary" aria-label="Loading" />
+          </div>
+        }
+      >
         <TrackOrderContent />
       </Suspense>
-    </div>
+    </main>
   );
 }

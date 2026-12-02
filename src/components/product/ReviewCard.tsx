@@ -1,5 +1,6 @@
 'use client';
 
+import toast from 'react-hot-toast';
 import { useState } from 'react';
 import { Star, ThumbsUp, ThumbsDown, Store } from 'lucide-react';
 import VendorReplyForm from './VendorReplyForm';
@@ -65,7 +66,7 @@ export default function ReviewCard({
   // Handle vote click
   const handleVoteClick = async (voteType: 'helpful' | 'unhelpful') => {
     if (!isAuthenticated) {
-      alert('Please sign in to vote on reviews');
+      toast.error('Please sign in to vote on reviews');
       return;
     }
     
@@ -126,7 +127,7 @@ export default function ReviewCard({
       setLocalUserVote(previousVote);
       setLocalHelpfulVotes(previousHelpful);
       setLocalUnhelpfulVotes(previousUnhelpful);
-      alert('Failed to record your vote. Please try again.');
+      toast.error('Failed to record your vote. Please try again.');
     } finally {
       setIsVoting(false);
     }
@@ -177,7 +178,7 @@ export default function ReviewCard({
               key={i}
               className={`h-3 w-3 ${
                 i < review.rating
-                  ? 'fill-[var(--kb-accent-gold)] text-[var(--kb-accent-gold)]'
+                  ? 'fill-[var(--kb-gold-dark)] text-[var(--kb-gold-dark)]'
                   : 'text-gray-400'
               }`}
             />

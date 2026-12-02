@@ -7,8 +7,8 @@ export default function AboutCompany() {
         {/* Company Summary */}
         <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 backdrop-blur-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--kb-accent-gold)]/10 ring-1 ring-[var(--kb-accent-gold)]/20">
-              <Building className="h-6 w-6 text-[var(--kb-accent-gold)]" />
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--kb-gold-dark)]/10 ring-1 ring-[var(--kb-gold-dark)]/20">
+              <Building className="h-6 w-6 text-[var(--kb-gold-dark)]" />
             </div>
             <h3 className="text-lg font-semibold">Company Summary</h3>
           </div>
@@ -23,8 +23,8 @@ export default function AboutCompany() {
         {/* Company Ownership */}
         <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 backdrop-blur-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--kb-primary-brand)]/10 ring-1 ring-[var(--kb-primary-brand)]/20">
-              <User className="h-6 w-6 text-[var(--kb-primary-brand)]" />
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--kb-brand-blue)]/10 ring-1 ring-[var(--kb-brand-blue)]/20">
+              <User className="h-6 w-6 text-[var(--kb-brand-blue)]" />
             </div>
             <h3 className="text-lg font-semibold">Company Ownership</h3>
           </div>
@@ -41,7 +41,7 @@ export default function AboutCompany() {
         <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 backdrop-blur-sm">
           <div className="flex items-center gap-3 mb-4">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10">
-              <Rocket className="h-6 w-6 text-[var(--kb-accent-gold)]" />
+              <Rocket className="h-6 w-6 text-[var(--kb-gold-dark)]" />
             </div>
             <h3 className="text-lg font-semibold">Start-up Summary</h3>
           </div>

@@ -19,17 +19,18 @@ export default function BranchFilter({
 }: BranchFilterProps) {
   return (
     <div className={`space-y-2 ${className}`}>
-      <label className="flex items-center gap-2 text-sm font-medium text-foreground">
-        <MapPin className="h-4 w-4" />
-        Branch Location
+      <label htmlFor="branch-filter" className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <MapPin className="h-4 w-4 text-brand-blue" />
+        Salon branch
       </label>
-      
+
       <select
+        id="branch-filter"
         value={selectedBranch || ''}
         onChange={(e) => onBranchChange(e.target.value || null)}
-        className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm ring-1 ring-white/10 transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[var(--kb-primary-brand)] focus:border-transparent"
+        className="min-h-11 w-full rounded-[10px] border border-input bg-white px-3 text-base text-foreground transition-colors focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25 md:text-sm"
       >
-        <option value="">All Locations</option>
+        <option value="">All locations</option>
         {branches.map((branch) => (
           <option key={branch.id} value={branch.id}>
             {branch.name}
@@ -39,7 +40,7 @@ export default function BranchFilter({
       </select>
       
       {selectedBranch && (
-        <div className="text-xs text-foreground/60">
+        <div className="text-xs text-muted-foreground">
           {(() => {
             const branch = branches.find(b => b.id === selectedBranch);
             return branch ? `Showing stylists from ${branch.name}` : '';

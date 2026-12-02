@@ -57,6 +57,13 @@ export interface CartBookingItem {
   customer_email?: string;
   customer_notes?: string;
   expires_at: string;
+  /**
+   * Salon branch the booking happens at (set by BookingModal from the stylist's branch). Used by checkout to show the
+   * "Service location" instead of asking for a shipping address (2 Dec 2026). Optional: bookings re-synced from the
+   * server carry no branch, and checkout then falls back to the active-branch list.
+   */
+  branch_name?: string;
+  branch_address?: string;
 }
 
 // ============ Store State Interface ============

@@ -26,7 +26,7 @@ function ProductCard({ product, onClick }: ProductCardProps) {
       {/* Image */}
       <div className="relative aspect-square bg-gray-100">
         {product.badge && (
-          <span className="absolute top-2 left-2 z-10 bg-[#E31B23] text-white text-[10px] font-bold px-2 py-1 rounded">
+          <span className="absolute top-2 left-2 z-10 bg-sale text-white text-[10px] font-bold px-2 py-1 rounded">
             {product.badge}
           </span>
         )}
@@ -55,10 +55,10 @@ function ProductCard({ product, onClick }: ProductCardProps) {
 
       {/* Info */}
       <div className="p-3">
-        <h3 className="text-sm text-gray-800 font-medium line-clamp-2 min-h-[40px] group-hover:text-[#1976D2] transition-colors">
+        <h3 className="text-sm text-gray-800 font-medium line-clamp-2 min-h-[40px] group-hover:text-brand-blue transition-colors">
           {product.name}
         </h3>
-        <p className="text-lg font-bold text-[#E31B23] mt-2">
+        <p className="text-lg font-bold text-sale mt-2">
           {formatPrice(product.price)}
         </p>
         {product.is_combo && product.combo_savings_cents && product.combo_savings_cents > 0 && (

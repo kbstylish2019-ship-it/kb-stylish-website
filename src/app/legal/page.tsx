@@ -39,26 +39,26 @@ export default function LegalIndexPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[var(--kb-bg-dark)] py-12 px-4">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold mb-2">Legal</h1>
-        <p className="text-foreground/60 mb-8">Customer policies and terms of service, effective 1 November 2026</p>
+    <main className="min-h-screen bg-background px-3 py-6 md:px-4 md:py-12">
+      <div className="mx-auto max-w-4xl">
+        <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl">Legal</h1>
+        <p className="mb-6 text-muted-foreground md:mb-8">Customer policies and terms of service, effective 1 November 2026</p>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {legalPages.map((page) => (
             <Link
               key={page.href}
               href={page.href}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6 ring-1 ring-white/10 hover:bg-white/10 transition-colors"
+              className="min-h-11 rounded-2xl border border-border bg-white p-4 shadow-sm transition-shadow hover:shadow-md md:p-6"
             >
-              <page.icon className="h-8 w-8 text-[var(--kb-primary-brand)] mb-3" />
-              <h2 className="text-lg font-semibold mb-1">{page.title}</h2>
-              <p className="text-sm text-foreground/60">{page.description}</p>
+              <page.icon className="mb-3 h-8 w-8 text-brand-blue" />
+              <h2 className="mb-1 text-lg font-semibold text-foreground">{page.title}</h2>
+              <p className="text-sm text-muted-foreground">{page.description}</p>
             </Link>
           ))}
         </div>
 
-        <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-8 ring-1 ring-white/10 text-foreground/80">
+        <div className="mt-8 rounded-2xl border border-border bg-white p-5 text-foreground/80 shadow-sm md:p-8">
           <ContactBlock />
         </div>
       </div>

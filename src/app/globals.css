@@ -37,6 +37,16 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* KB brand tokens (DESIGN-SYSTEM.md, 2 Dec 2026): use these names on web and app. */
+  --color-brand: var(--kb-brand);
+  --color-brand-blue: var(--kb-brand-blue);
+  --color-gold: var(--kb-gold);
+  --color-gold-dark: var(--kb-gold-dark);
+  --color-sale: var(--kb-sale);
+  --color-surface: var(--kb-surface);
+  --color-page: var(--kb-page);
+  --color-ink: var(--kb-ink);
+  --color-ink-muted: var(--kb-ink-muted);
   /* Use Inter as our sans font */
   --font-sans: var(--font-inter);
   /* Keep mono mapped for any code blocks */
@@ -77,57 +87,61 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  /* Brand Variables */
-  --kb-primary-brand: #1976D2;
-  /* KB Blue */
-  --kb-accent-gold: #FFD400;
-  /* KB Yellow */
-  --kb-accent-client-blue: #007BFF;
-  /* Use sparingly */
-  --kb-accent-red: #E31B23;
-  /* KB Red */
-  --kb-background: #111827;
-  /* Near Black */
-  --kb-surface-dark: #1a1f2e;
-  /* Dark surface for modals/cards */
-  --kb-text-primary: #F9FAFB;
-  /* Off-White */
-  --kb-text-secondary: #9CA3AF;
-  /* Gray */
+  /* 2 Dec 2026 redesign: radius 12px cards, 10px inputs/buttons (DESIGN-SYSTEM.md). */
+  --radius: 0.75rem;
+  /* ---- KB brand tokens (DESIGN-SYSTEM.md) ---- */
+  --kb-brand: #0B2A5B;        /* navy, from the "KB" word: headers, primary buttons, links */
+  --kb-brand-blue: #1E73BE;   /* scissors blue: secondary accents, selected states */
+  --kb-gold: #F2C200;         /* gold on dark */
+  --kb-gold-dark: #C49400;    /* gold on light: loyalty, points, badges */
+  --kb-sale: #E53935;         /* logo red dot: discounts, price-off, errors */
+  --kb-surface: #FFFFFF;
+  --kb-page: #F5F6F8;         /* page background: white cards on light grey */
+  --kb-ink: #111827;
+  --kb-ink-muted: #6B7280;
 
-  /* Light tokens (fallback) */
-  --background: #ffffff;
-  --foreground: #111827;
-  --card: #ffffff;
-  --card-foreground: #111827;
-  --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: var(--kb-primary-brand);
-  --primary-foreground: #1f1330;
-  --secondary: #F3F4F6;
-  --secondary-foreground: #111827;
+  /* Legacy brand variables still referenced by older pages (admin/vendor/stylist). */
+  --kb-primary-brand: #1976D2;
+  --kb-accent-gold: #F2C200;
+  --kb-accent-client-blue: #007BFF;
+  --kb-accent-red: #E53935;
+  --kb-background: #111827;
+  --kb-surface-dark: #1a1f2e;
+  --kb-text-primary: #F9FAFB;
+  --kb-text-secondary: #9CA3AF;
+
+  /* shadcn semantic tokens */
+  --background: var(--kb-page);
+  --foreground: var(--kb-ink);
+  --card: var(--kb-surface);
+  --card-foreground: var(--kb-ink);
+  --popover: var(--kb-surface);
+  --popover-foreground: var(--kb-ink);
+  --primary: var(--kb-brand);
+  --primary-foreground: #ffffff;
+  --secondary: #EEF2F8;
+  --secondary-foreground: var(--kb-brand);
   --muted: #F3F4F6;
-  --muted-foreground: #6B7280;
-  --accent: var(--kb-accent-gold);
+  --muted-foreground: var(--kb-ink-muted);
+  --accent: var(--kb-gold);
   --accent-foreground: #1F2937;
-  --destructive: var(--kb-accent-red);
+  --destructive: var(--kb-sale);
   --border: #E5E7EB;
-  --input: #E5E7EB;
-  --ring: var(--kb-primary-brand);
+  --input: #D1D5DB;
+  --ring: var(--kb-brand-blue);
   --chart-1: #F59E0B;
   --chart-2: #3B82F6;
   --chart-3: #10B981;
   --chart-4: #8B5CF6;
   --chart-5: #EC4899;
   --sidebar: #FFFFFF;
-  --sidebar-foreground: #111827;
-  --sidebar-primary: var(--kb-primary-brand);
-  --sidebar-primary-foreground: #1f1330;
+  --sidebar-foreground: var(--kb-ink);
+  --sidebar-primary: var(--kb-brand);
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #F3F4F6;
-  --sidebar-accent-foreground: #111827;
+  --sidebar-accent-foreground: var(--kb-ink);
   --sidebar-border: #E5E7EB;
-  --sidebar-ring: var(--kb-primary-brand);
+  --sidebar-ring: var(--kb-brand-blue);
 }
 
 .dark {
@@ -172,8 +186,39 @@
 
   body {
     @apply bg-background text-foreground font-sans;
+    /* W-22: nothing may push the page sideways at 360-1440 px. `clip` (not hidden) keeps sticky working. */
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Prices are bold tabular-nums everywhere (DESIGN-SYSTEM.md "type"). */
+  .price {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
   }
 }
+
+/* Phone: leave room for the sticky bottom nav so it never covers page content / the footer. */
+@media (max-width: 767.98px) {
+  body.has-bottom-nav {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Utility: horizontal rails (category rail, carousels) with scroll-snap and hidden scrollbar. */
+.snap-rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.snap-rail::-webkit-scrollbar { display: none; }
+.snap-rail > * { scroll-snap-align: start; flex-shrink: 0; }
 
 /* ============================================
    LIGHT MODE OVERRIDES
@@ -408,9 +453,9 @@ main input:focus,
 main textarea:focus,
 aside input:focus,
 aside textarea:focus {
-  border-color: #1976D2 !important;
+  border-color: #1E73BE !important;
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2) !important;
+  box-shadow: 0 0 0 2px rgba(30, 115, 190, 0.2) !important;
 }
 
 /* ============================================
@@ -435,13 +480,13 @@ aside button[aria-checked="true"] {
 /* Radio buttons */
 main input[type="radio"],
 aside input[type="radio"] {
-  accent-color: #1976D2 !important;
+  accent-color: #0B2A5B !important;
 }
 
 /* Checkboxes */
 main input[type="checkbox"],
 aside input[type="checkbox"] {
-  accent-color: #1976D2 !important;
+  accent-color: #0B2A5B !important;
 }
 
 /* ============================================

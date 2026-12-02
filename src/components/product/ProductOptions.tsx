@@ -62,7 +62,7 @@ export default function ProductOptions({
                   className={cn(
                     "rounded-full px-3 py-1.5 text-sm ring-1 transition",
                     selected === value
-                      ? "bg-[var(--kb-primary-brand)]/20 ring-[var(--kb-primary-brand)] text-foreground"
+                      ? "bg-[var(--kb-brand-blue)]/20 ring-[var(--kb-brand-blue)] text-foreground"
                       : "ring-white/10 hover:bg-white/5",
                     !available && "opacity-40 cursor-not-allowed"
                   )}

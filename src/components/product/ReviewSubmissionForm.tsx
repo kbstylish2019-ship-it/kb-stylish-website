@@ -1,5 +1,6 @@
 'use client';
 
+import toast from 'react-hot-toast';
 import { useState } from 'react';
 import { Star } from 'lucide-react';
 import { reviewAPI } from '@/lib/api/reviewClient';
@@ -76,8 +77,7 @@ export default function ReviewSubmissionForm({
           ? '✅ Your review has been published!'
           : '✅ Thank you! Your review will appear after moderation.';
         
-        // Alert user (Phase 5: Replace with toast notification)
-        alert(successMessage);
+        toast.success(successMessage.replace('✅ ', ''));
         
         // Create optimistic review object for immediate UI update
         const optimisticReview = {
@@ -145,7 +145,7 @@ export default function ReviewSubmissionForm({
       <div className="my-6">
         <button
           onClick={() => setIsExpanded(true)}
-          className="px-5 py-2.5 bg-[var(--kb-primary-brand)] text-white rounded-lg hover:opacity-90 transition-opacity font-medium text-sm"
+          className="px-5 py-2.5 bg-[var(--kb-brand-blue)] text-white rounded-lg hover:opacity-90 transition-opacity font-medium text-sm"
         >
           ✍️ Write a Review
         </button>
@@ -192,7 +192,7 @@ export default function ReviewSubmissionForm({
                 <Star
                   className={`h-7 w-7 transition-colors ${
                     star <= (hoveredRating || rating)
-                      ? 'fill-[var(--kb-accent-gold)] text-[var(--kb-accent-gold)]'
+                      ? 'fill-[var(--kb-gold-dark)] text-[var(--kb-gold-dark)]'
                       : 'text-gray-400 hover:text-gray-300'
                   }`}
                 />
@@ -222,7 +222,7 @@ export default function ReviewSubmissionForm({
             onChange={(e) => setTitle(e.target.value)}
             maxLength={200}
             disabled={isSubmitting}
-            className="w-full px-3 py-2 bg-white/10 rounded-lg border border-white/20 focus:border-[var(--kb-primary-brand)] focus:outline-none focus:ring-1 focus:ring-[var(--kb-primary-brand)] disabled:opacity-50"
+            className="w-full px-3 py-2 bg-white/10 rounded-lg border border-white/20 focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)] disabled:opacity-50"
             placeholder="Sum up your experience in a few words"
           />
           <div className="mt-1 text-xs text-foreground/60">
@@ -242,7 +242,7 @@ export default function ReviewSubmissionForm({
             rows={4}
             maxLength={5000}
             disabled={isSubmitting}
-            className="w-full px-3 py-2 bg-white/10 rounded-lg border border-white/20 focus:border-[var(--kb-primary-brand)] focus:outline-none focus:ring-1 focus:ring-[var(--kb-primary-brand)] disabled:opacity-50 resize-none"
+            className="w-full px-3 py-2 bg-white/10 rounded-lg border border-white/20 focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)] disabled:opacity-50 resize-none"
             placeholder="Share details about your experience with this product..."
           />
           <div className="mt-1 text-xs text-foreground/60">
@@ -268,7 +268,7 @@ export default function ReviewSubmissionForm({
           <button
             type="submit"
             disabled={isSubmitting || rating === 0}
-            className="px-5 py-2.5 bg-[var(--kb-primary-brand)] text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+            className="px-5 py-2.5 bg-[var(--kb-brand-blue)] text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Review'}
           </button>

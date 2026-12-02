@@ -36,17 +36,18 @@ export default function StylistFilter({ categories, specialtyTypes, value, onCha
 
   return (
     <div className="flex items-center gap-3">
-      {/* Category Pills (compact) */}
-      <div className="flex gap-2 overflow-x-auto whitespace-nowrap -mx-1 px-1 pb-1">
+      {/* Category pills: one swipeable row, 44px tall */}
+      <div className="snap-rail -mx-1 min-w-0 flex-1 gap-2 px-1 pb-1">
         {categories.map((category) => (
           <button
             key={category}
             onClick={() => onChange(category)}
+            aria-pressed={value === category}
             className={cn(
-              "rounded-full px-3 py-1.5 text-xs font-medium transition-colors shrink-0",
+              "min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors",
               value === category
-                ? "bg-[#1976D2] text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-white text-foreground/80 hover:border-primary/40"
             )}
           >
             {category === "All" ? "All" : category.charAt(0).toUpperCase() + category.slice(1)}
@@ -60,7 +61,7 @@ export default function StylistFilter({ categories, specialtyTypes, value, onCha
           <button
             onClick={() => setIsSpecialtyOpen(!isSpecialtyOpen)}
             className={cn(
-              "flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors",
+              "flex min-h-11 items-center gap-2 rounded-[10px] border px-4 text-sm font-medium transition-colors",
               specialtyTypes.some(st => st.id === value)
                 ? "border-emerald-500 bg-emerald-50 text-emerald-700"
                 : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"

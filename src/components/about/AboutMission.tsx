@@ -9,8 +9,8 @@ export default function AboutMission() {
           {/* Vision */}
           <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 backdrop-blur-sm">
             <div className="flex items-center gap-3 mb-3">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--kb-accent-gold)]/10 ring-1 ring-[var(--kb-accent-gold)]/20">
-                <Eye className="h-5 w-5 text-[var(--kb-accent-gold)]" />
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--kb-gold-dark)]/10 ring-1 ring-[var(--kb-gold-dark)]/20">
+                <Eye className="h-5 w-5 text-[var(--kb-gold-dark)]" />
               </div>
               <h3 className="text-lg font-semibold">Our Vision</h3>
             </div>
@@ -22,8 +22,8 @@ export default function AboutMission() {
           {/* Mission */}
           <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 backdrop-blur-sm">
             <div className="flex items-center gap-3 mb-3">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--kb-primary-brand)]/10 ring-1 ring-[var(--kb-primary-brand)]/20">
-                <Target className="h-5 w-5 text-[var(--kb-primary-brand)]" />
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--kb-brand-blue)]/10 ring-1 ring-[var(--kb-brand-blue)]/20">
+                <Target className="h-5 w-5 text-[var(--kb-brand-blue)]" />
               </div>
               <h3 className="text-lg font-semibold">Our Mission</h3>
             </div>
@@ -38,7 +38,7 @@ export default function AboutMission() {
           <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 backdrop-blur-sm">
             <div className="flex items-center gap-3 mb-3">
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10">
-                <Sparkles className="h-5 w-5 text-[var(--kb-accent-gold)]" />
+                <Sparkles className="h-5 w-5 text-[var(--kb-gold-dark)]" />
               </div>
               <h3 className="text-lg font-semibold">What Sets Us Apart</h3>
             </div>

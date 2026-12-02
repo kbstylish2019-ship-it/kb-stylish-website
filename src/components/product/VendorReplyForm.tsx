@@ -1,5 +1,6 @@
 'use client';
 
+import toast from 'react-hot-toast';
 import { useState } from 'react';
 import { MessageCircle, Send, X } from 'lucide-react';
 import { reviewAPI } from '@/lib/api/reviewClient';
@@ -74,8 +75,7 @@ export default function VendorReplyForm({
         // Notify parent component
         onSuccess(optimisticReply);
         
-        // Show success message (Phase 5: Replace with toast)
-        alert('✅ Your reply has been posted!');
+        toast.success('Your reply has been posted');
         
         // Reset form
         resetForm();
@@ -107,7 +107,7 @@ export default function VendorReplyForm({
       <div className="mt-3 pt-3 border-t border-white/10">
         <button
           onClick={() => setIsExpanded(true)}
-          className="flex items-center gap-2 px-3 py-1.5 bg-[var(--kb-primary-brand)] text-white text-sm rounded-lg hover:opacity-90 transition-opacity font-medium"
+          className="flex items-center gap-2 px-3 py-1.5 bg-[var(--kb-brand-blue)] text-white text-sm rounded-lg hover:opacity-90 transition-opacity font-medium"
         >
           <MessageCircle className="h-4 w-4" />
           Reply to Customer
@@ -143,7 +143,7 @@ export default function VendorReplyForm({
           rows={3}
           maxLength={2000}
           disabled={isSubmitting}
-          className="w-full px-3 py-2 bg-white/10 rounded-lg border border-white/20 focus:border-[var(--kb-primary-brand)] focus:outline-none focus:ring-1 focus:ring-[var(--kb-primary-brand)] disabled:opacity-50 resize-none text-sm"
+          className="w-full px-3 py-2 bg-white/10 rounded-lg border border-white/20 focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)] disabled:opacity-50 resize-none text-sm"
           placeholder="Thank you for your feedback! We appreciate..."
         />
         
@@ -167,7 +167,7 @@ export default function VendorReplyForm({
             <button
               type="submit"
               disabled={isSubmitting || comment.trim().length < 10}
-              className="flex items-center gap-2 px-3 py-1.5 bg-[var(--kb-primary-brand)] text-white text-sm rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+              className="flex items-center gap-2 px-3 py-1.5 bg-[var(--kb-brand-blue)] text-white text-sm rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
             >
               <Send className="h-3.5 w-3.5" />
               {isSubmitting ? 'Posting...' : 'Post Reply'}
@@ -184,7 +184,7 @@ export default function VendorReplyForm({
         
         {/* Vendor Badge */}
         <div className="flex items-center gap-2 text-xs text-foreground/60">
-          <span className="px-2 py-0.5 bg-[var(--kb-primary-brand)]/20 text-[var(--kb-primary-brand)] rounded-full">
+          <span className="px-2 py-0.5 bg-[var(--kb-brand-blue)]/20 text-[var(--kb-brand-blue)] rounded-full">
             Vendor Response
           </span>
           <span>• Your reply will be visible to all customers</span>

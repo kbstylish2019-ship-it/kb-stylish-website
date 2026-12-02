@@ -246,7 +246,7 @@ export default function ChangeAppointmentModal({
         <div className="sticky top-0 z-10 bg-slate-900 border-b border-white/10 p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[var(--kb-primary-brand)]">
+              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[var(--kb-brand-blue)]">
                 <Scissors className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -307,7 +307,7 @@ export default function ChangeAppointmentModal({
                     onClick={() => setSelectedService(service)}
                     className={`w-full text-left p-4 rounded-lg transition-all ${
                       selectedService?.id === service.id
-                        ? 'bg-[var(--kb-primary-brand)] text-white shadow-lg'
+                        ? 'bg-[var(--kb-brand-blue)] text-white shadow-lg'
                         : 'bg-white/5 hover:bg-white/10 text-foreground/90'
                     }`}
                   >
@@ -339,7 +339,7 @@ export default function ChangeAppointmentModal({
                       onClick={() => setSelectedDate(date)}
                       className={`p-2 text-center rounded-lg transition-all ${
                         isSelected
-                          ? 'bg-[var(--kb-primary-brand)] text-white'
+                          ? 'bg-[var(--kb-brand-blue)] text-white'
                           : isToday
                           ? 'bg-white/10 text-foreground/90'
                           : 'hover:bg-white/5 text-foreground/70'
@@ -358,7 +358,7 @@ export default function ChangeAppointmentModal({
               
               {isLoadingSlots ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="h-6 w-6 animate-spin text-[var(--kb-primary-brand)]" />
+                  <Loader2 className="h-6 w-6 animate-spin text-[var(--kb-brand-blue)]" />
                 </div>
               ) : availableSlots.length > 0 ? (
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-64 overflow-y-auto">
@@ -377,7 +377,7 @@ export default function ChangeAppointmentModal({
                         // chip is white-on-white here, because the checkout page renders
                         // light. Keep both files keyed to --foreground.
                         slotClassName += active
-                          ? "bg-[var(--kb-primary-brand)] text-white shadow-lg ring-2 ring-[var(--kb-primary-brand)]/50"
+                          ? "bg-[var(--kb-brand-blue)] text-white shadow-lg ring-2 ring-[var(--kb-brand-blue)]/50"
                           : "bg-foreground/[0.04] text-foreground hover:bg-foreground/10 ring-1 ring-foreground/15";
                         break;
                       case 'booked':
@@ -458,7 +458,7 @@ export default function ChangeAppointmentModal({
                 type="button"
                 onClick={handleConfirm}
                 disabled={!canConfirm}
-                className="inline-flex items-center justify-center rounded-lg bg-[var(--kb-primary-brand)] px-6 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 hover:bg-[var(--kb-primary-brand)]/90 transition-colors w-full sm:w-auto"
+                className="inline-flex items-center justify-center rounded-lg bg-[var(--kb-brand-blue)] px-6 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 hover:bg-[var(--kb-brand-blue)]/90 transition-colors w-full sm:w-auto"
               >
                 {isProcessing ? (
                   <>

@@ -1,3 +1,4 @@
+import { DELIVERY_ETA, DELIVERY_POLICY } from "@/lib/constants/delivery";
 import type { ProductDetail, Product, Review } from "@/lib/types";
 
 export function getMockProduct(slug: string): ProductDetail {
@@ -67,8 +68,8 @@ export function getMockProduct(slug: string): ProductDetail {
     reviews,
     stockStatus: "in_stock",
     shipping: {
-      estimated: "2-4 days in KTM | 3-6 days nationwide",
-      cost: "Free over NPR 2,000 | NPR 99 standard",
+      estimated: DELIVERY_ETA,
+      cost: DELIVERY_POLICY,
       codAvailable: true,
     },
     returns: {

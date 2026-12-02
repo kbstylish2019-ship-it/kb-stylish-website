@@ -2,23 +2,41 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingCart, Heart, Check, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ShoppingCart, Check, Loader2, Star, ImageOff } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useDecoupledCartStore } from "@/lib/store/decoupledCartStore";
+import { cn } from "@/lib/utils";
 
 interface MarketplaceProductCardProps {
   id: string;
   name: string;
   slug: string;
   price: number;
+  /** Strike-through price. Only rendered (with "% off") when it is above `price`. */
   originalPrice?: number | null;
   imageUrl?: string | null;
   badge?: string | null;
   rating?: number;
+  reviewCount?: number;
   soldCount?: number;
   variantId?: string; // Optional variant ID for direct add to cart
+  outOfStock?: boolean;
+  /** Pass true for the first row of cards above the fold so their images load eagerly. */
+  priority?: boolean;
 }
 
+const formatPrice = (amount: number) => `Rs. ${amount.toLocaleString('en-NP')}`;
+
+/**
+ * Product card (2 Dec 2026 redesign): square image, name clamped to 2 lines, bold tabular price,
+ * strike-through + "% off" when a compare price exists, rating when present, 44px+ ADD button.
+ *
+ * The old wishlist heart was removed (QA W-14): it only toggled local state that was never saved, was invisible on
+ * touch (opacity-0 until hover) and 32px. A control that does nothing is worse than none; bring it back when there
+ * is a wishlist API behind it.
+ */
 export default function MarketplaceProductCard({
   id,
   name,
@@ -28,179 +46,156 @@ export default function MarketplaceProductCard({
   imageUrl,
   badge,
   rating,
+  reviewCount,
   soldCount,
   variantId,
+  outOfStock,
+  priority,
 }: MarketplaceProductCardProps) {
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const router = useRouter();
   const [imageError, setImageError] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
-  
+
   const addProductItem = useDecoupledCartStore((state) => state.addProductItem);
 
-  const discount = originalPrice && originalPrice > price
-    ? Math.round(((originalPrice - price) / originalPrice) * 100)
-    : 0;
-
-  const savings = originalPrice && originalPrice > price
-    ? originalPrice - price
-    : 0;
-
-  const formatPrice = (amount: number) => {
-    return `Rs. ${amount.toLocaleString('en-NP')}`;
-  };
+  const hasDiscount = !!originalPrice && originalPrice > price;
+  const discount = hasDiscount ? Math.round(((originalPrice! - price) / originalPrice!) * 100) : 0;
+  const isOut = outOfStock || badge === 'Out of Stock';
+  // "Out of Stock" is conveyed by the overlay + disabled button, so don't also print it as a corner badge.
+  const cornerBadge = !hasDiscount && badge && badge !== 'Out of Stock' ? badge : null;
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
-    if (isAdding || justAdded) return;
-    
+
+    if (isAdding || justAdded || isOut) return;
     setIsAdding(true);
-    
+
     try {
-      // If we have a variantId, use it directly
-      // Otherwise, we need to fetch the default variant for this product
+      // If we have a variantId, use it directly; otherwise fetch the default variant for this product.
       let targetVariantId = variantId;
-      
+
       if (!targetVariantId) {
-        // Fetch the default variant for this product
         const response = await fetch(`/api/products/${slug}/default-variant`);
         if (response.ok) {
           const data = await response.json();
           targetVariantId = data.variantId;
         }
       }
-      
-      if (targetVariantId) {
-        const success = await addProductItem(targetVariantId, 1, {
-          product_id: id,
-          product_name: name,
-          price: price,
-          image_url: imageUrl || undefined,
-        });
-        
-        if (success) {
-          setJustAdded(true);
-          setTimeout(() => setJustAdded(false), 2000);
-        }
+
+      if (!targetVariantId) {
+        // No default variant (e.g. the customer must pick a size/shade): send them to the product page.
+        router.push(`/product/${slug}`);
+        return;
+      }
+
+      const success = await addProductItem(targetVariantId, 1, {
+        product_id: id,
+        product_name: name,
+        price: price,
+        image_url: imageUrl || undefined,
+      });
+
+      if (success) {
+        setJustAdded(true);
+        toast.success('Added to cart');
+        setTimeout(() => setJustAdded(false), 2000);
       } else {
-        // If no variant found, redirect to product page
-        window.location.href = `/product/${slug}`;
+        toast.error("Couldn't add this item. Please try again.");
       }
     } catch (error) {
       console.error('Failed to add to cart:', error);
-      // Redirect to product page on error
-      window.location.href = `/product/${slug}`;
+      toast.error("Couldn't add this item. Please try again.");
     } finally {
       setIsAdding(false);
     }
   };
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow group">
-      {/* Image Container */}
-      <Link href={`/product/${slug}`} className="block relative aspect-square bg-gray-100">
-        {/* Discount Badge */}
-        {discount > 0 && (
-          <div className="absolute top-2 left-2 z-10">
-            <span className="bg-[#E31B23] text-white text-[10px] font-bold px-2 py-1 rounded">
-              SAVE Rs.{savings.toLocaleString('en-NP')}
-            </span>
-          </div>
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-lg">
+      {/* Image: 1:1 */}
+      <Link href={`/product/${slug}`} className="relative block aspect-square bg-muted/40" aria-label={name}>
+        {hasDiscount && discount > 0 && (
+          <span className="absolute left-2 top-2 z-10 rounded-md bg-sale px-1.5 py-0.5 text-[11px] font-bold text-white">
+            -{discount}%
+          </span>
+        )}
+        {cornerBadge && (
+          <span className="absolute left-2 top-2 z-10 rounded-md bg-primary px-1.5 py-0.5 text-[11px] font-bold text-white">
+            {cornerBadge}
+          </span>
         )}
 
-        {/* Badge (New, Trending, etc.) */}
-        {badge && !discount && (
-          <div className="absolute top-2 left-2 z-10">
-            <span className="bg-[#1976D2] text-white text-[10px] font-bold px-2 py-1 rounded">
-              {badge}
-            </span>
-          </div>
-        )}
-
-        {/* Wishlist Button */}
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setIsWishlisted(!isWishlisted);
-          }}
-          className="absolute top-2 right-2 z-10 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-        >
-          <Heart
-            className={`h-4 w-4 ${isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-400'}`}
-          />
-        </button>
-
-        {/* Product Image */}
         {imageUrl && !imageError ? (
           <Image
             src={imageUrl}
             alt={name}
             fill
-            className="object-contain p-4 group-hover:scale-105 transition-transform duration-300"
+            priority={priority}
+            className={cn(
+              "object-contain p-2 transition-transform duration-300 group-hover:scale-105",
+              isOut && "opacity-50"
+            )}
             onError={() => setImageError(true)}
-            sizes="200px"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400">
-            <ShoppingCart className="h-12 w-12" />
+          <div className="flex h-full w-full items-center justify-center text-muted-foreground/50">
+            <ImageOff className="h-10 w-10" />
           </div>
+        )}
+
+        {isOut && (
+          <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center text-xs font-semibold text-white">
+            Out of stock
+          </span>
         )}
       </Link>
 
-      {/* Product Info */}
-      <div className="p-3">
-        {/* Product Name */}
+      {/* Info */}
+      <div className="flex flex-1 flex-col p-2.5 md:p-3">
         <Link href={`/product/${slug}`}>
-          <h3 className="text-sm text-gray-800 font-medium line-clamp-2 min-h-[40px] hover:text-[#1976D2] transition-colors">
+          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 text-foreground transition-colors hover:text-brand-blue">
             {name}
           </h3>
         </Link>
 
-        {/* Rating & Sold Count */}
-        {(rating || soldCount) && (
-          <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
-            {rating && (
-              <span className="flex items-center gap-1">
-                <span className="text-yellow-500">★</span>
-                {rating.toFixed(1)}
+        {(rating || soldCount) ? (
+          <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+            {rating ? (
+              <span className="flex items-center gap-0.5">
+                <Star className="h-3.5 w-3.5 fill-gold text-gold" aria-hidden="true" />
+                <span className="font-medium text-foreground">{rating.toFixed(1)}</span>
+                {reviewCount ? <span>({reviewCount})</span> : null}
               </span>
-            )}
-            {soldCount && <span>{soldCount}+ sold</span>}
+            ) : null}
+            {soldCount ? <span>{soldCount}+ sold</span> : null}
           </div>
-        )}
+        ) : null}
 
-        {/* Price Section */}
-        <div className="mt-2">
-          <div className="flex items-baseline gap-2">
-            <span className="text-lg font-bold text-[#E31B23]">
-              {formatPrice(price)}
-            </span>
-            {originalPrice && originalPrice > price && (
-              <span className="text-xs text-gray-400 line-through">
-                {formatPrice(originalPrice)}
-              </span>
-            )}
-          </div>
-          {discount > 0 && (
-            <span className="text-xs text-green-600 font-medium">
-              {discount}% OFF
-            </span>
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <span className="price text-base text-primary md:text-lg">{formatPrice(price)}</span>
+          {hasDiscount && (
+            <>
+              <span className="text-xs tabular-nums text-muted-foreground line-through">{formatPrice(originalPrice!)}</span>
+              <span className="text-xs font-semibold text-sale">{discount}% off</span>
+            </>
           )}
         </div>
 
-        {/* Add to Cart Button */}
         <button
+          type="button"
           onClick={handleAddToCart}
-          disabled={isAdding}
-          className={`w-full mt-3 py-2 border-2 text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
+          disabled={isAdding || isOut}
+          aria-label={isOut ? `${name} is out of stock` : `Add ${name} to cart`}
+          className={cn(
+            "mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] border-2 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50",
+            "mt-3",
             justAdded
-              ? 'border-green-500 bg-green-500 text-white'
-              : 'border-[#1976D2] text-[#1976D2] hover:bg-[#1976D2] hover:text-white'
-          } disabled:opacity-50 disabled:cursor-not-allowed`}
+              ? "border-emerald-600 bg-emerald-600 text-white"
+              : "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+          )}
         >
           {isAdding ? (
             <>
@@ -210,16 +205,16 @@ export default function MarketplaceProductCard({
           ) : justAdded ? (
             <>
               <Check className="h-4 w-4" />
-              Added!
+              Added
             </>
           ) : (
             <>
               <ShoppingCart className="h-4 w-4" />
-              ADD
+              {isOut ? 'Sold out' : 'ADD'}
             </>
           )}
         </button>
       </div>
-    </div>
+    </article>
   );
 }

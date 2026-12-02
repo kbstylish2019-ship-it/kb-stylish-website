@@ -10,6 +10,7 @@ import BookingDetails from "@/components/checkout/BookingDetails";
 import ProductList from "@/components/checkout/ProductList";
 import ComboGroup from "@/components/cart/ComboGroup";
 import ShippingForm from "@/components/checkout/ShippingForm";
+import ServiceDetailsForm, { serviceDetailsErrors, type ServiceLocation } from "@/components/checkout/ServiceDetailsForm";
 import OrderSummary from "@/components/checkout/OrderSummary";
 import ChangeAppointmentModal from "@/components/booking/ChangeAppointmentModal";
 import type { StylistWithServices } from "@/lib/apiClient";
@@ -255,17 +256,65 @@ export default function CheckoutClient() {
 
   // items.length guard added: the "Your cart is empty" panel used to render above a
   // fully live form, so the button read "Place Order • NPR 0.00" and was clickable.
-  const canPlaceOrder = validateAddress(address) && Boolean(payment) && items.length > 0;
+  // A cart with ONLY appointments is not a delivery: it asks for name + phone and shows the salon as the
+  // "Service location" (DESIGN-SYSTEM.md copy rules, 2 Dec 2026). Mixed carts keep the delivery address.
+  const servicesOnly = productItems.length === 0 && bookingItems.length > 0;
+
+  // Branches, for the "Service location" block. Bookings made in this browser already carry branch_name/address;
+  // bookings re-synced from the server do not, so fall back to the active-branch list.
+  const [activeBranches, setActiveBranches] = useState<ServiceLocation[]>([]);
+  useEffect(() => {
+    if (bookingItems.length === 0) return;
+    let cancelled = false;
+    fetch('/api/branches')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (cancelled || !d?.success) return;
+        setActiveBranches(
+          (d.branches || []).map((b: { name: string; address: string | null }) => ({
+            name: String(b.name || '').replace('KB Stylish_', 'KB Stylish '),
+            address: b.address || null,
+          }))
+        );
+      })
+      .catch(() => { /* location block degrades to generic wording */ });
+    return () => { cancelled = true; };
+  }, [bookingItems.length]);
+
+  const serviceLocations: ServiceLocation[] = React.useMemo(() => {
+    const fromItems = new Map<string, ServiceLocation>();
+    for (const b of bookingItems) {
+      if (b.branch_name) {
+        const name = b.branch_name.replace('KB Stylish_', 'KB Stylish ');
+        fromItems.set(name, { name, address: b.branch_address || null });
+      }
+    }
+    if (fromItems.size > 0) return [...fromItems.values()];
+    // Only name a branch when it is unambiguous (exactly one active branch).
+    return activeBranches.length === 1 ? activeBranches : [];
+  }, [bookingItems, activeBranches]);
+
+  const addressValid = servicesOnly
+    ? Object.keys(serviceDetailsErrors(address)).length === 0
+    : validateAddress(address);
+  const canPlaceOrder = addressValid && Boolean(payment) && items.length > 0;
 
   // Why the button is disabled, in words. Previously it just greyed out, with the
   // fields a long scroll away on mobile and nothing marked required.
   const blockedReason = React.useMemo(() => {
     if (items.length === 0) return 'Your cart is empty.';
-    const missing = describeMissing(address);
-    if (missing) return missing;
+    if (servicesOnly) {
+      const errs = serviceDetailsErrors(address);
+      if (errs.fullName && errs.phone) return 'Add your name and mobile number to continue.';
+      if (errs.fullName) return 'Add your name to continue.';
+      if (errs.phone) return 'Add a valid mobile number to continue.';
+    } else {
+      const missing = describeMissing(address);
+      if (missing) return missing;
+    }
     if (!payment) return 'Choose how you want to pay.';
     return null;
-  }, [items.length, address, payment]);
+  }, [items.length, address, payment, servicesOnly]);
 
   /**
    * Production-ready order placement with real payment gateway integration
@@ -309,7 +358,23 @@ export default function CheckoutClient() {
       devLog('[CheckoutClient] Creating order intent with payment method:', payment);
       const response = await cartAPI.createOrderIntent({
         payment_method: payment as 'esewa' | 'khalti' | 'npx' | 'cod',
-        shipping_address: {
+        // create-order-intent still takes a shipping_address object (server contract unchanged). For a
+        // service-only cart there is no delivery address, so the salon branch is sent as the address: branch
+        // name + address string in address_line1 and "Service booking - no delivery" in line 2. If the branch is
+        // unknown the line says so rather than inventing one.
+        shipping_address: servicesOnly ? {
+          name: address.fullName,
+          phone: address.phone,
+          address_line1: serviceLocations.length > 0
+            ? serviceLocations.map((l) => [l.name, l.address].filter(Boolean).join(', ')).join(' | ')
+            : 'Service booking at KB Stylish salon branch',
+          address_line2: 'Service booking - no delivery',
+          city: 'Kathmandu',
+          state: 'Bagmati Province',
+          postal_code: '',
+          country: 'Nepal',
+          notes: address.notes || undefined
+        } : {
           name: address.fullName,
           phone: address.phone,
           // Tole/street first, then the landmark -- the two lines a rider actually reads.
@@ -471,14 +536,14 @@ export default function CheckoutClient() {
   const isEmptyCart = items.length === 0 && !isProcessingOrder && !orderSuccess;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <h1 className="mb-4 text-2xl font-semibold tracking-tight">Checkout</h1>
+    <div className="mx-auto max-w-7xl px-3 py-4 pb-10 sm:px-6 md:py-6 lg:px-8">
+      <h1 className="mb-4 text-2xl font-bold tracking-tight text-foreground">Checkout</h1>
       {isEmptyCart ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-          <p className="text-gray-700 font-medium">Your cart is empty</p>
-          <p className="mt-1 text-sm text-gray-500">Add something to your cart to check out.</p>
-          <Link href="/shop" className="mt-4 inline-block rounded-lg bg-[#1976D2] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1565C0]">
-            Continue Shopping
+        <div className="rounded-xl border border-border bg-white p-8 text-center shadow-sm">
+          <p className="font-semibold text-foreground">Your cart is empty</p>
+          <p className="mt-1 text-sm text-muted-foreground">Add something to your cart to check out.</p>
+          <Link href="/shop" className="mt-4 inline-flex min-h-11 items-center rounded-[10px] bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+            Continue shopping
           </Link>
         </div>
       ) : (
@@ -486,10 +551,10 @@ export default function CheckoutClient() {
         <div className="lg:col-span-2 space-y-4">
           {/* Show All Bookings */}
           {bookings.length > 0 && (
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="rounded-xl border border-border bg-white p-4 shadow-sm md:p-5">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-gray-900">
-                  Your Appointment{bookings.length > 1 ? 's' : ''}
+                <h2 className="text-lg font-semibold text-foreground">
+                  Your appointment{bookings.length > 1 ? 's' : ''}
                 </h2>
               </div>
               <div className="space-y-4">
@@ -499,9 +564,9 @@ export default function CheckoutClient() {
                   // Use a unique key combining index and booking properties
                   const uniqueKey = booking.id || `booking-${index}-${booking.service}-${booking.date}`;
                   return (
-                    <div key={uniqueKey} className="flex flex-col sm:flex-row items-start gap-4 p-4 bg-gray-50 rounded-lg border border-gray-100">
+                    <div key={uniqueKey} className="flex flex-col sm:flex-row items-start gap-4 rounded-xl border border-border bg-muted/40 p-4">
                       <div className="flex-shrink-0">
-                        <div className="w-10 h-10 bg-[#1976D2] rounded-lg flex items-center justify-center">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-primary">
                           <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M10 2C5.58 2 2 5.58 2 10s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm3.5 6L10 10.5 6.5 8 8 6.5 10 8.5 12 6.5 13.5 8z" clipRule="evenodd" />
                           </svg>
@@ -531,9 +596,9 @@ export default function CheckoutClient() {
                       </div>
                       <div className="sm:text-right w-full sm:w-auto mt-3 sm:mt-0">
                         <div className="flex items-center justify-between sm:block">
-                          <p className="font-semibold text-gray-900">NPR {booking.price.toFixed(0)}</p>
+                          <p className="price text-foreground">NPR {booking.price.toLocaleString('en-NP')}</p>
                         </div>
-                        <div className="flex gap-3 mt-2 sm:justify-end">
+                        <div className="mt-1 flex gap-1 sm:justify-end">
                           <button
                             onClick={() => {
                               const bookingItem = bookingItems.find(b =>
@@ -545,7 +610,7 @@ export default function CheckoutClient() {
                                 setChangeModalOpen(true);
                               }
                             }}
-                            className="text-xs text-[#1976D2] hover:underline"
+                            className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-brand-blue hover:underline"
                           >
                             Change
                           </button>
@@ -568,7 +633,7 @@ export default function CheckoutClient() {
                                 console.error('[CheckoutClient] Could not find matching booking item!');
                               }
                             }}
-                            className="text-xs text-red-500 hover:text-red-600"
+                            className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-sale hover:underline"
                           >
                             Remove
                           </button>
@@ -630,11 +695,46 @@ export default function CheckoutClient() {
             />
           )}
 
-          <ShippingForm address={address} onChange={setAddress} showAllErrors={attemptedSubmit} />
+          {servicesOnly ? (
+            <ServiceDetailsForm
+              address={address}
+              onChange={setAddress}
+              locations={serviceLocations}
+              showAllErrors={attemptedSubmit}
+            />
+          ) : (
+            <>
+              <ShippingForm
+                address={address}
+                onChange={setAddress}
+                showAllErrors={attemptedSubmit}
+                title={bookings.length > 0 ? 'Delivery address (for your products)' : 'Delivery address'}
+              />
+              {/* Mixed cart: products part = delivery address, services part = the branch (DESIGN-SYSTEM.md). */}
+              {bookings.length > 0 && (
+                <div className="rounded-xl bg-secondary/70 p-4 text-sm">
+                  <p className="font-semibold text-primary">Service location (for your appointments)</p>
+                  {serviceLocations.length > 0 ? (
+                    <ul className="mt-1 space-y-1">
+                      {serviceLocations.map((l) => (
+                        <li key={l.name} className="text-foreground">
+                          {l.name}
+                          {l.address && <span className="text-muted-foreground"> - {l.address}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-muted-foreground">Your appointment is at the KB Stylish salon branch you chose.</p>
+                  )}
+                </div>
+              )}
+            </>
+          )}
         </div>
         <div className="lg:col-span-1">
-          <div className="lg:sticky lg:top-24">
+          <div className="lg:sticky lg:top-28">
             <OrderSummary
+              servicesOnly={servicesOnly}
               costs={costs}
               discountCode={discountCode}
               onDiscountCodeChange={setDiscountCode}
@@ -655,31 +755,30 @@ export default function CheckoutClient() {
 
       {/* Success Modal */}
       {orderSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
-          <div className="bg-gradient-to-b from-gray-900 to-gray-950 rounded-xl p-8 max-w-md mx-4 border border-white/10 shadow-2xl animate-in fade-in zoom-in duration-300">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                Order Placed Successfully!
-              </h2>
-              <p className="text-gray-400 mb-4">
-                Your order <span className="text-[var(--kb-primary-brand)] font-mono">#{paymentIntentId?.slice(-8)}</span> has been confirmed
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="order-success-title">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-2xl animate-in fade-in zoom-in duration-300">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 shadow-lg">
+              <svg className="h-8 w-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 id="order-success-title" className="mb-2 text-2xl font-bold text-foreground">
+              {orderKind === 'booking' ? 'Appointment booked!' : 'Order placed!'}
+            </h2>
+            <p className="mb-4 text-muted-foreground">
+              {orderKind === 'booking' ? 'Your appointment' : 'Your order'}{' '}
+              <span className="font-mono font-semibold text-primary">#{orderNumber || paymentIntentId?.slice(-8)}</span> has been confirmed.
+            </p>
+            <div className="space-y-1 text-sm text-muted-foreground">
+              <p>Save this number{orderKind === 'booking' ? '' : ' for tracking'}.</p>
+              <p className="text-xs">Questions? Call <a href="tel:+9779801227448" className="font-medium text-brand-blue">+977 9801227448</a></p>
+              <p className="mt-2 animate-pulse text-xs">Taking you to the details...</p>
+            </div>
+            <div className="mt-5 border-t border-border pt-4">
+              <p className="text-xs text-muted-foreground">Total amount</p>
+              <p className="price text-2xl text-gold-dark">
+                NPR {(orderTotal || costs.total).toLocaleString("en-NP")}
               </p>
-              <div className="text-sm text-gray-500 space-y-1">
-                <p>Save your order number for tracking.</p>
-                <p className="text-xs mt-2">Contact us at <span className="text-[var(--kb-primary-brand)]">+977 9801227448</span> for any queries.</p>
-                <p className="text-xs mt-2 animate-pulse">Redirecting to order details...</p>
-              </div>
-              <div className="mt-6 pt-4 border-t border-white/10">
-                <p className="text-xs text-gray-600">Total Amount</p>
-                <p className="text-xl font-bold text-[var(--kb-accent-gold)]">
-                  NPR {(orderTotal || costs.total).toLocaleString("en-NP")}
-                </p>
-              </div>
             </div>
           </div>
         </div>

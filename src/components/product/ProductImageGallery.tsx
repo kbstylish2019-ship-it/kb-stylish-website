@@ -53,7 +53,7 @@ export default function ProductImageGallery({ images }: { images: Media[] }) {
             aria-label={`View image ${i + 1}`}
             className={cn(
               "aspect-square overflow-hidden rounded-lg border bg-black/10",
-              i === index ? "ring-2 ring-[var(--kb-accent-gold)]" : "border-white/10"
+              i === index ? "ring-2 ring-[var(--kb-gold-dark)]" : "border-white/10"
             )}
           >
             <div className="relative h-full w-full">

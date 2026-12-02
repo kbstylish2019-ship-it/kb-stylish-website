@@ -72,9 +72,9 @@ export default function ProductActions({
         <div className={cn(
           "text-sm",
           stock === 0 
-            ? "text-[var(--kb-accent-red)] font-medium" 
+            ? "text-[var(--kb-sale)] font-medium" 
             : stock < 5 
-            ? "text-[var(--kb-accent-gold)]"
+            ? "text-[var(--kb-gold-dark)]"
             : "text-foreground/60"
         )}>
           {stock === 0 ? "Out of stock" : stock < 5 ? `Only ${stock} left!` : `${stock} in stock`}
@@ -108,14 +108,14 @@ export default function ProductActions({
             justAdded
               ? "bg-green-600 text-white ring-green-500/20"
               : canAdd
-              ? "bg-gradient-to-r from-[color-mix(in_oklab,var(--kb-primary-brand)_75%,black)] to-[var(--kb-primary-brand)] ring-white/10 hover:from-[var(--kb-primary-brand)] hover:to-[var(--kb-primary-brand)] hover:shadow-lg"
+              ? "bg-gradient-to-r from-[color-mix(in_oklab,var(--kb-brand-blue)_75%,black)] to-[var(--kb-brand-blue)] ring-white/10 hover:from-[var(--kb-brand-blue)] hover:to-[var(--kb-brand-blue)] hover:shadow-lg"
               : "bg-white/5 text-foreground/60 ring-white/10 cursor-not-allowed"
           )}
           aria-disabled={!canAdd}
         >
           {isAdding ? (
             <span className="flex items-center justify-center gap-2">
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-[var(--kb-accent-gold)]" />
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-[var(--kb-gold-dark)]" />
               Adding...
             </span>
           ) : justAdded ? (
@@ -131,21 +131,21 @@ export default function ProductActions({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 p-3 text-sm">
-          <Truck className="h-4 w-4 text-[var(--kb-accent-gold)]" />
+          <Truck className="h-4 w-4 text-[var(--kb-gold-dark)]" />
           <div>
             <div className="font-medium">Fast Delivery</div>
             <div className="text-foreground/70">{product.shipping.estimated}</div>
           </div>
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 p-3 text-sm">
-          <RotateCcw className="h-4 w-4 text-[var(--kb-accent-gold)]" />
+          <RotateCcw className="h-4 w-4 text-[var(--kb-gold-dark)]" />
           <div>
             <div className="font-medium">Easy Returns</div>
             <div className="text-foreground/70">{product.returns.summary}</div>
           </div>
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 p-3 text-sm">
-          <ShieldCheck className="h-4 w-4 text-[var(--kb-accent-gold)]" />
+          <ShieldCheck className="h-4 w-4 text-[var(--kb-gold-dark)]" />
           <div>
             <div className="font-medium">Secure Payment</div>
             <div className="text-foreground/70">COD {product.shipping.codAvailable ? "available" : "unavailable"}</div>
