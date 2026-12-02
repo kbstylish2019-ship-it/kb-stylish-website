@@ -218,6 +218,14 @@
   scrollbar-width: none;
 }
 .snap-rail::-webkit-scrollbar { display: none; }
+/* Scroll cue: fade the right edge so a cut-off chip reads as "swipe for more" (phones only). */
+@media (max-width: 767px) {
+  .rail-fade {
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+    padding-right: 2rem;
+  }
+}
 .snap-rail > * { scroll-snap-align: start; flex-shrink: 0; }
 
 /* ============================================

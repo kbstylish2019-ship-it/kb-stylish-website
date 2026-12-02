@@ -35,9 +35,9 @@ export default function StylistFilter({ categories, specialtyTypes, value, onCha
   };
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       {/* Category pills: one swipeable row, 44px tall */}
-      <div className="snap-rail -mx-1 min-w-0 flex-1 gap-2 px-1 pb-1">
+      <div className="snap-rail rail-fade -mx-1 min-w-0 flex-1 gap-2 px-1 pb-1">
         {categories.map((category) => (
           <button
             key={category}
@@ -57,11 +57,11 @@ export default function StylistFilter({ categories, specialtyTypes, value, onCha
 
       {/* Specialty Dropdown (clean) */}
       {specialtyTypes.length > 0 && (
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <button
             onClick={() => setIsSpecialtyOpen(!isSpecialtyOpen)}
             className={cn(
-              "flex min-h-11 items-center gap-2 rounded-[10px] border px-4 text-sm font-medium transition-colors",
+              "flex min-h-11 w-full items-center justify-between gap-2 sm:w-auto sm:justify-start rounded-[10px] border px-4 text-sm font-medium transition-colors",
               specialtyTypes.some(st => st.id === value)
                 ? "border-emerald-500 bg-emerald-50 text-emerald-700"
                 : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"

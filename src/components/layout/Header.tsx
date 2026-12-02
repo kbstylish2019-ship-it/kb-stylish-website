@@ -141,7 +141,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 w-full bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
       {/* Utility strip - desktop only (phones get the same links in the menu sheet) */}
-      <div className="hidden bg-primary text-xs text-white md:block">
+      <div className="hidden bg-primary text-[13px] text-white md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5">
           <div className="flex items-center gap-4">
             <a href="tel:+9779801227448" className="flex items-center gap-1.5 font-medium hover:text-gold">
@@ -182,7 +182,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
 
           <Link href="/" aria-label="KB Stylish home" className="flex shrink-0 items-center">
             <Logo tone="light" height={32} className="md:hidden" priority />
-            <Logo tone="light" height={40} className="hidden md:block" priority />
+            <Logo tone="light" height={46} className="hidden md:block" priority />
           </Link>
 
           {/* Desktop search (big, centre) */}

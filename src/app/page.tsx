@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoyaltyCard } from "@/components/loyalty/LoyaltyCard";
-import { DELIVERY_OUTSIDE, DELIVERY_SHORT } from "@/lib/constants/delivery";
+import { DELIVERY_TILE_DESC, DELIVERY_TILE_TITLE } from "@/lib/constants/delivery";
 
 import type { Metadata } from "next";
 
@@ -45,7 +45,7 @@ const ProductSection = dynamic(() => import("@/components/homepage/ProductSectio
 // Trust tiles. The delivery line comes from the ONE delivery constant (QA W-23 / S-05); the old
 // "Free delivery on orders above Rs. 2000" claim is gone.
 const valueProps = [
-  { icon: Truck, title: DELIVERY_SHORT, desc: DELIVERY_OUTSIDE },
+  { icon: Truck, title: DELIVERY_TILE_TITLE, desc: DELIVERY_TILE_DESC },
   { icon: ShieldCheck, title: "Genuine products", desc: "100% authentic brands" },
   { icon: Clock, title: "Cash on delivery", desc: "Pay when it arrives" },
   { icon: Headset, title: "We're here to help", desc: "Call or WhatsApp 9801227448" },

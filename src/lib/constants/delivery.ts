@@ -17,4 +17,8 @@ export const DELIVERY_SHORT = "Free delivery inside Kathmandu Valley";
 export const DELIVERY_OUTSIDE = "Outside the Valley we call you with the charge before dispatch";
 
 /** Estimated time shown next to the rule (cart/PDP). Kept here so it can change in one place too. */
+/** Short pair for small trust tiles (phone width). Same rule as DELIVERY_POLICY. */
+export const DELIVERY_TILE_TITLE = "Free Valley delivery";
+export const DELIVERY_TILE_DESC = "Outside the Valley we call first";
+
 export const DELIVERY_ETA = "2–4 days in Kathmandu Valley";

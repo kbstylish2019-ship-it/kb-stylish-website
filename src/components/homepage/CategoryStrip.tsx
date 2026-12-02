@@ -110,7 +110,7 @@ export default function CategoryStrip() {
 
   return (
     <nav aria-label="Shop by category">
-      <ul className="snap-rail gap-1 pb-1 sm:gap-3">
+      <ul className="snap-rail rail-fade gap-1 pb-1 sm:gap-3">
         <li>
           <Link href="/shop" className={tile}>
             <span className={`${circle} bg-primary text-white`}>
