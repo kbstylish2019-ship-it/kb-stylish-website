@@ -6,7 +6,7 @@ import {
   LayoutDashboard, 
   Calendar, 
   Clock, 
-  DollarSign, 
+  Briefcase, 
   User,
   Star
 } from 'lucide-react';
@@ -60,9 +60,9 @@ export default function StylistSidebar() {
     },
     { 
       id: 'earnings', 
-      label: 'My earnings', 
+      label: 'My work', 
       href: '/stylist/earnings',
-      icon: DollarSign 
+      icon: Briefcase 
     },
     { 
       id: 'profile', 

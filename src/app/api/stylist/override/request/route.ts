@@ -10,13 +10,16 @@ import { logError, logInfo } from '@/lib/logging';
  * Allows stylists to request schedule overrides
  * 
  * Security: Requires 'stylist' role
- * Budget: Enforced via RPC (10/month + 3 emergency)
- * Returns: Override ID + updated budget status
+ * Quota: none. Stylists are salaried; the old 10/month + 3 emergency limit was removed (Build C, 2 Dec 2026,
+ *   migration _MIGRATIONS/001_override_no_budget.sql). Until that migration is applied the database may still answer
+ *   BUDGET_EXHAUSTED; we show a plain 'ask your salon manager' message instead of the quota wording.
+ * Returns: Override ID
  */
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { targetDate, isClosed = true, reason, isEmergency = false } = body;
+    const { targetDate, isClosed = true, reason } = body;
+    const isEmergency = false; // no emergency tier any more; the RPC parameter is kept for signature compatibility
 
     // ========================================================================
     // VALIDATION
@@ -151,15 +154,18 @@ export async function POST(request: NextRequest) {
 
     // Handle RPC result (JSONB response)
     if (!result || !result.success) {
-      const statusCode = result?.code === 'BUDGET_EXHAUSTED' ? 429 : 
+      const statusCode = result?.code === 'BUDGET_EXHAUSTED' ? 503 : 
                         result?.code === 'INVALID_DATE' ? 400 : 500;
+      // Old database quota still active: never show quota wording to a salaried stylist.
+      const message = result?.code === 'BUDGET_EXHAUSTED'
+        ? "We couldn't save this day off right now. Please ask your salon manager."
+        : (result?.error || 'Override request failed');
       
       return NextResponse.json(
         { 
           success: false,
-          error: result?.error || 'Override request failed',
-          code: result?.code || 'UNKNOWN_ERROR',
-          budget: result?.budget || null
+          error: message,
+          code: result?.code || 'UNKNOWN_ERROR'
         },
         { status: statusCode }
       );
@@ -176,7 +182,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       overrideId: result.overrideId,
-      budget: result.budget,
       message: result.message,
       cached // Inform client if this was a cached response
     });

@@ -42,9 +42,13 @@ export async function POST(req: NextRequest) {
       );
     }
     
-    // Verify admin role
-    const userRoles = user.user_metadata?.user_roles || user.app_metadata?.user_roles || [];
-    if (!userRoles.includes('admin')) {
+    // Verify admin role from the database (Build C, 2 Dec 2026): user_metadata.user_roles can be stale or missing,
+    // which would lock a real admin out of deactivating a stylist who left.
+    const { data: isAdmin, error: roleError } = await supabase.rpc('user_has_role', {
+      user_uuid: user.id,
+      role_name: 'admin'
+    });
+    if (roleError || !isAdmin) {
       return NextResponse.json(
         { success: false, error: 'Forbidden: Admin access required' },
         { status: 403 }

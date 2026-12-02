@@ -68,6 +68,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { id: "branches", label: "Branch Locations", href: "/admin/branches" },
       { id: "services", label: "Services", href: "/admin/services" },
+      { id: "stylist-list", label: "All Stylists", href: "/admin/stylists" },
       { id: "onboard", label: "Onboard Stylist", href: "/admin/stylists/onboard" },
       { id: "schedules", label: "Manage Schedules", href: "/admin/schedules/manage" },
       { id: "overrides", label: "Schedule Overrides", href: "/admin/schedules/overrides" },
