@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
+import { logAuditEvent } from '@/lib/audit/logAuditEvent'
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url)
@@ -25,6 +26,9 @@ export async function GET(request: Request) {
 
     if (!error && data.user) {
       
+      // Item 13: sign-in through an email link or OAuth. Fail-soft. Sign-ins made in the browser are not logged here.
+      await logAuditEvent(supabase, { action: 'sign_in', category: 'security', details: { method: 'link_or_oauth' } })
+
       // Smart redirect based on user role
       const userRoles = data.user?.user_metadata?.user_roles || []
       let redirectPath = '/'

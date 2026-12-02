@@ -15,17 +15,26 @@ export default function BranchSelection({
 }: BranchSelectionProps) {
   const [branches, setBranches] = React.useState<KBBranch[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
+  // Item 9 (2 Dec 2026): a failed lookup used to look identical to "no branches exist" (red "No active branches found").
+  const [loadError, setLoadError] = React.useState(false);
 
   React.useEffect(() => {
     const loadBranches = async () => {
       try {
         const response = await fetch('/api/branches');
         const data = await response.json();
-        if (data.success) {
+        if (data.success && Array.isArray(data.branches)) {
           setBranches(data.branches);
+          // Sensible default: with a single branch there is nothing to decide, so pick it.
+          if (data.branches.length === 1 && !selectedBranch) {
+            onBranchChange(data.branches[0].id);
+          }
+        } else {
+          setLoadError(true);
         }
       } catch (error) {
         console.error('Failed to load branches:', error);
+        setLoadError(true);
       } finally {
         setIsLoading(false);
       }
@@ -51,10 +60,10 @@ export default function BranchSelection({
       <div>
         <h2 className="text-xl font-bold flex items-center gap-2">
           <MapPin className="h-5 w-5" />
-          Select Branch Location
+          Which branch will they work at?
         </h2>
-        <p className="text-sm text-foreground/60 mt-1">
-          Choose which KB Stylish branch this stylist will work at
+        <p className="text-sm text-foreground/80 mt-1">
+          Tap one branch.
         </p>
       </div>
 
@@ -62,8 +71,10 @@ export default function BranchSelection({
         {branches.map((branch) => (
           <button
             key={branch.id}
+            type="button"
+            aria-pressed={selectedBranch === branch.id}
             onClick={() => onBranchChange(branch.id)}
-            className={`w-full flex items-start gap-4 rounded-xl border-2 p-4 text-left transition-all hover:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-[var(--kb-primary-brand)] focus:ring-offset-2 focus:ring-offset-background ${
+            className={`min-h-14 w-full flex items-start gap-4 rounded-xl border-2 p-4 text-left transition-all hover:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-[var(--kb-primary-brand)] focus:ring-offset-2 focus:ring-offset-background ${
               selectedBranch === branch.id
                 ? 'border-[var(--kb-primary-brand)] bg-[var(--kb-primary-brand)]/10'
                 : 'border-white/10 bg-white/5 hover:border-[var(--kb-primary-brand)]/40 hover:bg-[var(--kb-primary-brand)]/5'
@@ -101,10 +112,12 @@ export default function BranchSelection({
       </div>
 
       {branches.length === 0 && (
-        <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-4 text-center">
-          <p className="text-red-300 font-medium">No active branches found</p>
-          <p className="text-red-200/80 text-sm mt-1">
-            Please contact an administrator to set up branch locations.
+        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-center dark:border-red-500/20 dark:bg-red-500/10">
+          <p className="font-medium text-red-800 dark:text-red-300">
+            {loadError ? 'Could not load the branches' : 'No active branches found'}
+          </p>
+          <p className="mt-1 text-sm text-red-700 dark:text-red-200">
+            {loadError ? 'Check your internet and refresh the page.' : 'Add a branch first, then come back to this step.'}
           </p>
         </div>
       )}

@@ -82,7 +82,7 @@ export default async function AuditLogsPage() {
         <div className="mb-6">
           <h1 className="text-2xl font-bold">Audit Logs</h1>
           <p className="text-sm text-foreground/60 mt-1">
-            View administrative actions and governance events with role-based access
+            Who did what: admin actions, sign-ins, role changes, and who viewed or exported customer data
           </p>
         </div>
         

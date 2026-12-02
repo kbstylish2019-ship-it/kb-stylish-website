@@ -6,6 +6,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { unstable_noStore as noStore } from 'next/cache';
+import { logAuditEvent } from '@/lib/audit/logAuditEvent';
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -120,7 +121,19 @@ export async function fetchTicketDetails(
       return { success: false, error: error.message };
     }
     
-    return data as TicketDetailsResponse;
+    const result = data as TicketDetailsResponse;
+    // Item 13: log staff (admin) opening a ticket. A customer opening their own ticket is not an access event.
+    // Wrapped separately so a logging problem can never break the page.
+    if (result?.success) {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const { data: isAdmin } = await supabase.rpc('user_has_role', { user_uuid: user.id, role_name: 'admin' });
+          if (isAdmin === true) await logAuditEvent(supabase, { action: 'support_ticket_viewed', category: 'data_access', targetType: 'support_ticket', targetId: ticketId });
+        }
+      } catch { /* fail soft */ }
+    }
+    return result;
   } catch (error: any) {
     console.error('fetchTicketDetails error:', error);
     return { success: false, error: error.message || 'Failed to fetch ticket details' };

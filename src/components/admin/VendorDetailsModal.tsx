@@ -50,6 +50,8 @@ interface VendorDetailsModalProps {
   onClose: () => void;
   onApprove?: () => void;
   onReject?: () => void;
+  /** Opens an email to the vendor asking for more information (item 17). */
+  onRequestInfo?: () => void;
 }
 
 const DOCUMENT_TYPE_LABELS: Record<string, string> = {
@@ -60,7 +62,7 @@ const DOCUMENT_TYPE_LABELS: Record<string, string> = {
   other: 'Other Document',
 };
 
-export default function VendorDetailsModal({ vendor, onClose, onApprove, onReject }: VendorDetailsModalProps) {
+export default function VendorDetailsModal({ vendor, onClose, onApprove, onReject, onRequestInfo }: VendorDetailsModalProps) {
   const [documents, setDocuments] = useState<VendorDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -227,15 +229,15 @@ export default function VendorDetailsModal({ vendor, onClose, onApprove, onRejec
   const hasPendingDocs = documents.some(d => d.status === 'pending');
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[var(--kb-card-bg)] border border-white/10 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label={`Application from ${vendor.business_name}`}>
+      <div className="bg-[var(--kb-card-bg)] border border-white/10 rounded-t-2xl sm:rounded-2xl max-w-3xl w-full max-h-[92vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-white/10">
           <div>
             <h2 className="text-xl font-semibold">{vendor.business_name}</h2>
             <p className="text-sm text-foreground/60">Vendor Application Details</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-lg">
+          <button onClick={onClose} aria-label="Close" className="flex h-11 w-11 items-center justify-center hover:bg-white/10 rounded-lg">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -427,37 +429,50 @@ export default function VendorDetailsModal({ vendor, onClose, onApprove, onRejec
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between p-4 border-t border-white/10">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-sm rounded-lg ring-1 ring-white/10 hover:bg-white/5"
-          >
-            Close
-          </button>
-          
-          {vendorProfile.verification_status === 'pending' && (
-            <div className="flex items-center gap-2">
-              <button
-                onClick={onReject}
-                className="px-4 py-2 text-sm rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30"
-              >
-                Reject Application
-              </button>
-              <button
-                onClick={onApprove}
-                disabled={hasPendingDocs}
-                className={cn(
-                  "px-4 py-2 text-sm rounded-lg",
-                  hasPendingDocs 
-                    ? "bg-white/10 text-foreground/40 cursor-not-allowed"
-                    : "bg-emerald-500 text-white hover:bg-emerald-600"
-                )}
-                title={hasPendingDocs ? "Review all documents before approving" : "Approve vendor"}
-              >
-                Approve Vendor
-              </button>
-            </div>
+        <div className="border-t border-white/10 p-4">
+          {vendorProfile.verification_status === 'pending' && hasPendingDocs && (
+            <p className="mb-3 text-xs text-amber-300">Open each document above and mark it Verified or Rejected. Approve switches on when none are left waiting.</p>
           )}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              onClick={onClose}
+              className="min-h-11 px-4 py-2 text-sm rounded-lg ring-1 ring-white/10 hover:bg-white/5"
+            >
+              Close
+            </button>
+
+            {vendorProfile.verification_status === 'pending' && (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                {onRequestInfo && (
+                  <button
+                    onClick={onRequestInfo}
+                    className="min-h-11 px-4 py-2 text-sm rounded-lg ring-1 ring-white/10 hover:bg-white/5"
+                  >
+                    Ask for more info
+                  </button>
+                )}
+                <button
+                  onClick={onReject}
+                  className="min-h-11 px-4 py-2 text-sm rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30"
+                >
+                  Reject Application
+                </button>
+                <button
+                  onClick={onApprove}
+                  disabled={hasPendingDocs}
+                  className={cn(
+                    "min-h-11 px-4 py-2 text-sm rounded-lg",
+                    hasPendingDocs
+                      ? "bg-white/10 text-foreground/40 cursor-not-allowed"
+                      : "bg-emerald-500 text-white hover:bg-emerald-600"
+                  )}
+                  title={hasPendingDocs ? "Review all documents before approving" : "Approve vendor"}
+                >
+                  Approve Vendor
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

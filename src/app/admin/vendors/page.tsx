@@ -54,15 +54,30 @@ export default async function AdminVendorsPage() {
     redirect('/auth/login?redirect=/admin/vendors');
   }
   
-  // 2. Verify admin role
-  const userRoles = user.user_metadata?.user_roles || user.app_metadata?.user_roles || [];
-  if (!userRoles.includes('admin')) {
+  // 2. Verify admin role — from the database (user_metadata is editable by the user themselves)
+  const { data: isAdmin, error: roleError } = await supabase.rpc('user_has_role', { user_uuid: user.id, role_name: 'admin' });
+  if (roleError || !isAdmin) {
     redirect('/'); // Non-admins redirected to home
   }
-  
-  // 3. Fetch initial vendors (first page)
-  const vendorsData = await fetchAdminVendorsList({ page: 1, per_page: 20 });
-  
+
+  // 3. Fetch vendors. Item 17 (2 Dec 2026): this used to load only the first 20 and the page then searched, filtered
+  // and counted "Pending" inside those 20 — an application #21 was invisible. Now the waiting applications are
+  // fetched on their own (so they can never be pushed out by older vendors) and merged in front of the first 100.
+  const [allData, pendingData] = await Promise.all([
+    fetchAdminVendorsList({ page: 1, per_page: 100 }),
+    fetchAdminVendorsList({ page: 1, per_page: 100, status_filter: 'pending' }),
+  ]);
+  const vendorsData = allData
+    ? {
+        ...allData,
+        vendors: [
+          ...(pendingData?.vendors ?? []),
+          ...allData.vendors.filter((v) => !(pendingData?.vendors ?? []).some((p) => p.user_id === v.user_id)),
+        ],
+      }
+    : null;
+  const pendingTotal = pendingData ? pendingData.total : null;
+
   // 4. Handle error state
   if (!vendorsData) {
     return (
@@ -80,7 +95,7 @@ export default async function AdminVendorsPage() {
   // 5. Render with client component for interactivity
   return (
     <DashboardLayout title="Vendors" sidebar={<AdminSidebar />}>
-      <VendorsPageClient initialData={vendorsData} />
+      <VendorsPageClient initialData={vendorsData} pendingTotal={pendingTotal} />
     </DashboardLayout>
   );
 }

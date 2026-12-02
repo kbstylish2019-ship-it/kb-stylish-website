@@ -142,16 +142,33 @@ export default function ScheduleModal({
     setError(null);
   }
 
+  /** Copies the first working day's hours (Monday first) onto every other working day. Days off stay off. */
+  function copyFirstWorkingDayToAll() {
+    const first = DAYS.map(d => schedule[d.value]).find(d => !d.isOff);
+    if (!first) return;
+    setSchedule(prev => {
+      const next = { ...prev };
+      for (const d of DAYS) {
+        if (!next[d.value].isOff) next[d.value] = { ...next[d.value], start_time: first.start_time, end_time: first.end_time };
+      }
+      return next;
+    });
+    setError(null);
+  }
+
   function validateSchedule(): string | null {
     const workingDays = Object.values(schedule).filter(day => !day.isOff);
 
     if (workingDays.length === 0) {
-      return 'At least one working day is required';
+      return 'Turn on at least one working day.';
     }
 
     for (const day of workingDays) {
+      if (!day.start_time || !day.end_time) {
+        return `Please set both times for ${DAYS.find(d => d.value === day.day_of_week)?.label}.`;
+      }
       if (day.start_time >= day.end_time) {
-        return `Invalid time range for ${DAYS.find(d => d.value === day.day_of_week)?.label}`;
+        return `${DAYS.find(d => d.value === day.day_of_week)?.label}: the closing time must be after the opening time.`;
       }
     }
 
@@ -255,54 +272,63 @@ export default function ScheduleModal({
               </div>
             )}
 
+            {/* Item 10 (2 Dec 2026): one row per day. A big Working/Off switch (44px) replaces the 16px "Day Off"
+                checkbox, times stack under the day name on a phone, and one button copies a day's hours to the rest. */}
             <div>
-            <table className="w-full">
-              <thead className="sticky top-0 bg-[var(--kb-surface-dark)]">
-                <tr className="border-b border-foreground/10">
-                  <th className="text-left py-2 px-2 text-sm text-foreground/80">Day</th>
-                  <th className="text-left py-2 px-2 text-sm text-foreground/80">Start Time</th>
-                  <th className="text-left py-2 px-2 text-sm text-foreground/80">End Time</th>
-                  <th className="text-left py-2 px-2 text-sm text-foreground/80">Day Off</th>
-                </tr>
-              </thead>
-              <tbody>
-                {DAYS.map(day => (
-                  <tr key={day.value} className="border-b border-foreground/5">
-                    <td className="py-2 px-2 font-medium text-sm text-foreground">{day.label}</td>
-                    <td className="py-2 px-2">
-                      <input
-                        type="time"
-                        aria-label={`${day.label} start time`}
-                        value={schedule[day.value].start_time}
-                        onChange={(e) => updateDay(day.value, 'start_time', e.target.value)}
-                        disabled={schedule[day.value].isOff}
-                        className="w-full rounded border border-foreground/10 bg-foreground/5 px-2 py-1 text-sm text-foreground disabled:opacity-50 disabled:bg-foreground/5 focus:border-[var(--kb-accent-gold)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--kb-accent-gold)]/20"
-                      />
-                    </td>
-                    <td className="py-2 px-2">
-                      <input
-                        type="time"
-                        aria-label={`${day.label} end time`}
-                        value={schedule[day.value].end_time}
-                        onChange={(e) => updateDay(day.value, 'end_time', e.target.value)}
-                        disabled={schedule[day.value].isOff}
-                        className="w-full rounded border border-foreground/10 bg-foreground/5 px-2 py-1 text-sm text-foreground disabled:opacity-50 disabled:bg-foreground/5 focus:border-[var(--kb-accent-gold)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--kb-accent-gold)]/20"
-                      />
-                    </td>
-                    <td className="py-2 px-2 text-center">
-                      <input
-                        type="checkbox"
-                        aria-label={`${day.label} day off`}
-                        checked={schedule[day.value].isOff}
-                        onChange={(e) => updateDay(day.value, 'isOff', e.target.checked)}
-                        className="w-4 h-4"
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-medium text-foreground">Weekly hours</h3>
+                <button
+                  type="button"
+                  onClick={copyFirstWorkingDayToAll}
+                  className="min-h-11 rounded-lg px-3 text-xs font-medium text-foreground ring-1 ring-foreground/15 hover:bg-foreground/5"
+                >
+                  Copy the first working day&apos;s hours to every working day
+                </button>
+              </div>
+              <ul className="divide-y divide-foreground/10 rounded-xl border border-foreground/10">
+                {DAYS.map(day => {
+                  const d = schedule[day.value];
+                  return (
+                    <li key={day.value} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-4">
+                      <div className="flex items-center justify-between sm:w-44">
+                        <span className="text-sm font-medium text-foreground">{day.label}</span>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={!d.isOff}
+                          aria-label={`${day.label}: ${d.isOff ? 'day off' : 'working'}`}
+                          onClick={() => updateDay(day.value, 'isOff', !d.isOff)}
+                          className={`min-h-11 min-w-24 rounded-full px-4 text-sm font-medium ${d.isOff ? 'bg-foreground/10 text-foreground/70' : 'bg-emerald-600 text-white'}`}
+                        >
+                          {d.isOff ? 'Day off' : 'Working'}
+                        </button>
+                      </div>
+                      {d.isOff ? (
+                        <p className="text-xs text-foreground/60 sm:flex-1">Not working. Tap “Day off” to add hours.</p>
+                      ) : (
+                        <div className="flex flex-1 items-center gap-2">
+                          <input
+                            type="time"
+                            aria-label={`${day.label} start time`}
+                            value={d.start_time}
+                            onChange={(e) => updateDay(day.value, 'start_time', e.target.value)}
+                            className="min-h-11 w-full min-w-0 rounded-lg border border-foreground/10 bg-foreground/5 px-2 text-sm text-foreground focus:border-[var(--kb-accent-gold)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--kb-accent-gold)]/20"
+                          />
+                          <span className="text-xs text-foreground/60">to</span>
+                          <input
+                            type="time"
+                            aria-label={`${day.label} end time`}
+                            value={d.end_time}
+                            onChange={(e) => updateDay(day.value, 'end_time', e.target.value)}
+                            className="min-h-11 w-full min-w-0 rounded-lg border border-foreground/10 bg-foreground/5 px-2 text-sm text-foreground focus:border-[var(--kb-accent-gold)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--kb-accent-gold)]/20"
+                          />
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
 
           {/* Effective Dates Section */}
           <div className="border-t border-foreground/10 pt-4 mt-4">
@@ -317,7 +343,7 @@ export default function ScheduleModal({
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="effective-from" className="text-sm text-foreground/80">Start Date (Optional)</Label>
                 <input
@@ -370,7 +396,7 @@ export default function ScheduleModal({
             </div>
           )}
 
-          <div className="flex gap-3 justify-end pt-2 border-t border-foreground/10 flex-shrink-0">
+          <div className="flex flex-col-reverse gap-3 pt-2 border-t border-foreground/10 flex-shrink-0 sm:flex-row sm:justify-end [&>button]:min-h-11">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>

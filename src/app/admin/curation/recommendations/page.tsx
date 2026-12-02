@@ -59,14 +59,13 @@ export default async function RecommendationsPage() {
   // 3. Render with client component for interactivity
   return (
     <DashboardLayout title="Product Recommendations" sidebar={<AdminSidebar />}>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-semibold">Product Recommendations</h1>
-          <p className="mt-2 text-sm text-foreground/70">
-            Manage "Complete the Look" recommendations. Select a source product and add recommended products.
-          </p>
-        </div>
-        
+      <div className="space-y-4">
+        {/* Title comes from DashboardLayout; a second h1 here duplicated it (2 Dec 2026). */}
+        <p className="text-sm text-[#6B7280]">
+          Choose which products appear under &ldquo;Complete the Look&rdquo; on a product&apos;s page. Pick a product,
+          then add, remove or reorder its suggestions.
+        </p>
+
         <RecommendationsClient />
       </div>
     </DashboardLayout>

@@ -4,6 +4,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import { countOrDash, nprFromCents, sumCents } from "@/lib/admin/money";
 
 async function createClient() {
   const cookieStore = await cookies();
@@ -34,8 +35,8 @@ interface StylistRevenueRow {
   total_value_cents: number;
 }
 
-const npr = (cents: number) =>
-  `Rs. ${Math.round((cents ?? 0) / 100).toLocaleString('en-NP')}`;
+// Item 11 (2 Dec 2026): shared safe formatter — same "NPR" prefix as the rest of admin, "—" instead of NaN.
+const npr = (cents: unknown) => nprFromCents(cents);
 
 /**
  * Admin view of service revenue by stylist. Answers "how much service value has each
@@ -55,14 +56,15 @@ export default async function AdminStylistRevenuePage() {
   const { data, error } = await supabase.rpc('admin_get_stylist_service_revenue');
   const rows: StylistRevenueRow[] = data || [];
 
-  const totals = rows.reduce(
-    (acc, r) => ({
-      completed: acc.completed + r.completed_value_cents,
-      upcoming: acc.upcoming + r.upcoming_value_cents,
-      total: acc.total + r.total_value_cents,
-    }),
-    { completed: 0, upcoming: 0, total: 0 }
-  );
+  // NaN-safe: one null value used to turn every total into "Rs. NaN".
+  const totals = {
+    completed: sumCents(rows.map((r) => r.completed_value_cents)),
+    upcoming: sumCents(rows.map((r) => r.upcoming_value_cents)),
+    total: sumCents(rows.map((r) => r.total_value_cents)),
+    completedCount: rows.reduce((a, r) => a + Math.max(0, Number(r.completed_count) || 0), 0),
+    upcomingCount: rows.reduce((a, r) => a + Math.max(0, Number(r.upcoming_count) || 0), 0),
+    cancelledCount: rows.reduce((a, r) => a + Math.max(0, Number(r.cancelled_count) || 0), 0),
+  };
 
   return (
     <DashboardLayout sidebar={<AdminSidebar />}>
@@ -115,17 +117,30 @@ export default async function AdminStylistRevenuePage() {
                     ) : (
                       rows.map((r) => (
                         <tr key={r.stylist_user_id} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 font-medium text-gray-900">{r.display_name}</td>
-                          <td className="px-4 py-3 text-right text-gray-700">{r.completed_count}</td>
+                          <td className="px-4 py-3 font-medium text-gray-900">{r.display_name || 'Unnamed stylist'}</td>
+                          <td className="px-4 py-3 text-right text-gray-700">{countOrDash(r.completed_count)}</td>
                           <td className="px-4 py-3 text-right font-medium text-gray-900">{npr(r.completed_value_cents)}</td>
-                          <td className="px-4 py-3 text-right text-gray-700">{r.upcoming_count}</td>
+                          <td className="px-4 py-3 text-right text-gray-700">{countOrDash(r.upcoming_count)}</td>
                           <td className="px-4 py-3 text-right text-gray-700">{npr(r.upcoming_value_cents)}</td>
-                          <td className="px-4 py-3 text-right text-gray-400">{r.cancelled_count}</td>
+                          <td className="px-4 py-3 text-right text-gray-400">{countOrDash(r.cancelled_count)}</td>
                           <td className="px-4 py-3 text-right font-semibold text-gray-900">{npr(r.total_value_cents)}</td>
                         </tr>
                       ))
                     )}
                   </tbody>
+                  {rows.length > 0 && (
+                    <tfoot>
+                      <tr className="border-t-2 border-gray-200 bg-gray-50 font-semibold text-gray-900">
+                        <td className="px-4 py-3">All stylists</td>
+                        <td className="px-4 py-3 text-right">{countOrDash(totals.completedCount)}</td>
+                        <td className="px-4 py-3 text-right">{npr(totals.completed)}</td>
+                        <td className="px-4 py-3 text-right">{countOrDash(totals.upcomingCount)}</td>
+                        <td className="px-4 py-3 text-right">{npr(totals.upcoming)}</td>
+                        <td className="px-4 py-3 text-right text-gray-500">{countOrDash(totals.cancelledCount)}</td>
+                        <td className="px-4 py-3 text-right">{npr(totals.total)}</td>
+                      </tr>
+                    </tfoot>
+                  )}
                 </table>
               </div>
             </div>

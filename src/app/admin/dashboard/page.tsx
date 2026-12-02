@@ -8,6 +8,7 @@ import { fetchAdminDashboardStats } from "@/lib/apiClient";
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import { countOrDash, nprFromCents } from "@/lib/admin/money";
 
 // Use real components in test to avoid next/dynamic being mocked to null
 const isTest = process.env.NODE_ENV === "test";
@@ -123,12 +124,19 @@ export default async function AdminDashboardPage() {
   }
   
   // 5. Transform stats for display
-  const totalUsers = stats.platform_overview.total_users;
-  const totalVendors = stats.platform_overview.total_vendors;
-  const monthlyRevenue = (stats.last_30_days.gmv_cents / 100).toLocaleString('en-IN');
-  const monthlyRefunds = (stats.last_30_days.refunds_cents / 100).toLocaleString('en-IN');
-  const todayOrders = stats.today.orders;
-  const todayRevenue = (stats.today.gmv_cents / 100).toLocaleString('en-IN');
+  // Item 11 (2 Dec 2026): every figure goes through the safe helpers so a missing field shows "—", never NaN / undefined / a negative.
+  const totalUsers = countOrDash(stats.platform_overview?.total_users);
+  const totalVendors = countOrDash(stats.platform_overview?.total_vendors);
+  const monthlyRevenue = nprFromCents(stats.last_30_days?.gmv_cents);
+  const monthlyRefunds = nprFromCents(stats.last_30_days?.refunds_cents);
+  const monthlyFees = nprFromCents(stats.last_30_days?.platform_fees_cents);
+  const monthlyOrders = countOrDash(stats.last_30_days?.orders);
+  const todayOrders = countOrDash(stats.today?.orders);
+  const todayRevenue = nprFromCents(stats.today?.gmv_cents);
+  const generatedAt = stats.generated_at ? new Date(stats.generated_at) : null;
+  const updatedLabel = generatedAt && !isNaN(generatedAt.getTime())
+    ? new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kathmandu' }).format(generatedAt)
+    : '—';
 
 
   return (
@@ -139,28 +147,24 @@ export default async function AdminDashboardPage() {
           title="Total Users" 
           value={totalUsers} 
           subtitle={`${totalVendors} vendors`}
-          trend={{ label: "Live data", direction: "up" }} 
           icon={<Users className="h-5 w-5 text-[var(--kb-primary-brand)]" />} 
         />
         <AdminStatCard 
           title="Active Vendors" 
           value={totalVendors} 
           subtitle="Platform-wide"
-          trend={{ label: "Real-time", direction: "up" }} 
           icon={<Store className="h-5 w-5 text-[var(--kb-primary-brand)]" />} 
         />
         <AdminStatCard 
           title="Monthly Revenue" 
-          value={`NPR ${monthlyRevenue}`} 
+          value={monthlyRevenue}
           subtitle="Last 30 days"
-          trend={{ label: "GMV", direction: "up" }} 
           icon={<Wallet className="h-5 w-5 text-[var(--kb-primary-brand)]" />} 
         />
         <AdminStatCard 
           title="Today's Orders" 
           value={todayOrders} 
-          subtitle={`NPR ${todayRevenue}`}
-          trend={{ label: "Today", direction: "up" }} 
+          subtitle={todayRevenue}
           icon={<TrendingUp className="h-5 w-5 text-[var(--kb-primary-brand)]" />} 
         />
       </div>
@@ -172,22 +176,22 @@ export default async function AdminDashboardPage() {
           <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             <AdminStatCard
               title="Total GMV"
-              value={`NPR ${monthlyRevenue}`}
+              value={monthlyRevenue}
               subtitle="Gross merchandise value"
             />
             <AdminStatCard
               title="Platform Fees"
-              value={`NPR ${(stats.last_30_days.platform_fees_cents / 100).toLocaleString('en-IN')}`}
+              value={monthlyFees}
               subtitle="Blended commission"
             />
             <AdminStatCard
               title="Refunds"
-              value={`NPR ${monthlyRefunds}`}
+              value={monthlyRefunds}
               subtitle="Cancelled orders"
             />
             <AdminStatCard
               title="Total Orders"
-              value={stats.last_30_days.orders}
+              value={monthlyOrders}
               subtitle="Completed"
             />
           </div>
@@ -201,10 +205,10 @@ export default async function AdminDashboardPage() {
             </div>
             <div>
               <div className="text-gray-500">Revenue</div>
-              <div className="text-xl font-semibold text-gray-900">NPR {todayRevenue}</div>
+              <div className="text-xl font-semibold text-gray-900">{todayRevenue}</div>
             </div>
             <div className="text-xs text-gray-500">
-              Last updated: {new Date(stats.generated_at).toLocaleTimeString()}
+              Last updated: {updatedLabel} (Nepal time)
             </div>
           </div>
         </div>
