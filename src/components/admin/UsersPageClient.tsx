@@ -7,6 +7,7 @@ import type { AdminUsersListResponse } from "@/lib/apiClient";
 import type { AdminUser } from "@/lib/apiClientBrowser";
 import { suspendUser, activateUser } from "@/lib/apiClientBrowser";
 import RoleAssignmentModal from "./RoleAssignmentModal";
+import { confirmAction, askForReason } from '@/components/admin/confirmAsync';
 
 interface UsersPageClientProps {
   initialData: AdminUsersListResponse;
@@ -58,10 +59,13 @@ export default function UsersPageClient({ initialData, currentUserId }: UsersPag
       return;
     }
     
-    const duration = prompt(
-      `Suspend ${user.display_name}?\n\nEnter number of days, or type PERMANENT to block them indefinitely.`,
-      '7'
-    );
+    const duration = await askForReason({
+      title: `Suspend ${user.display_name}?`,
+      description: 'Type the number of days, or the word PERMANENT to block them indefinitely.',
+      tone: 'danger',
+      confirmLabel: 'Continue',
+      reason: { label: 'Days (a whole number) or PERMANENT', placeholder: '7', minLength: 1 },
+    });
 
     if (duration === null) return; // Cancelled
 
@@ -93,13 +97,16 @@ export default function UsersPageClient({ initialData, currentUserId }: UsersPag
         })
       : null;
 
-    if (!confirm(
-      untilLabel
-        ? `Suspend ${user.display_name} for ${days} day(s)?\n\nThey will be blocked from signing in until ${untilLabel}, and cannot reach their orders or products until then.`
-        : `PERMANENTLY block ${user.display_name}?\n\nThis has no end date. They stay locked out until an admin reactivates them.`
-    )) return;
-
-    const reason = prompt('Reason for suspension (optional):');
+    const reason = await askForReason({
+      title: untilLabel ? `Suspend ${user.display_name} for ${days} day(s)?` : `PERMANENTLY block ${user.display_name}?`,
+      description: untilLabel
+        ? `They will be blocked from signing in until ${untilLabel}, and cannot reach their orders or products until then.`
+        : 'This has no end date. They stay locked out until an admin reactivates them.',
+      tone: 'danger',
+      confirmLabel: untilLabel ? 'Suspend' : 'Block permanently',
+      reason: { label: 'Reason (optional)', placeholder: 'Why are you doing this?', minLength: 0 },
+    });
+    if (reason === null) return;
 
     setIsLoading(true);
     const result = await suspendUser(user.id, days, reason || undefined);
@@ -125,7 +132,7 @@ export default function UsersPageClient({ initialData, currentUserId }: UsersPag
   
   // Handle user activation
   const handleActivate = async (user: AdminUser) => {
-    if (!confirm(`Activate ${user.display_name}?`)) return;
+    if (!(await confirmAction({ title: `Activate ${user.display_name}?`, confirmLabel: 'Activate' }))) return;
     
     setIsLoading(true);
     const result = await activateUser(user.id);

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Plus, Pencil, Trash2, MapPin, Building, Phone, Mail, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { confirmAction } from '@/components/admin/confirmAsync';
 
 interface BranchManagementClientProps {
   branches: any[]; // Use any[] to handle raw database data
@@ -138,7 +139,7 @@ export default function BranchManagementClient({ branches: initialBranches }: Br
   };
   
   const handleDelete = async (branchId: string, branchName: string) => {
-    if (!confirm(`Are you sure you want to delete "${branchName}"? This action cannot be undone.`)) {
+    if (!(await confirmAction({ title: `Delete "${branchName}"?`, description: 'This cannot be undone.', tone: 'danger', confirmLabel: 'Delete branch' }))) {
       return;
     }
     

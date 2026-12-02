@@ -84,30 +84,30 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
           title="New Signups"
           value={stats.signups.count}
           subtitle={`${stats.month} (Asia/Kathmandu)`}
-          icon={<Users className="h-5 w-5 text-[var(--kb-primary-brand)]" />}
+          icon={<Users className="h-5 w-5 text-[#0B2A5B]" />}
         />
         <AdminStatCard
           title="Stamps Issued"
           value={stats.program.stamps_issued}
           subtitle="All time"
-          icon={<Stamp className="h-5 w-5 text-[var(--kb-primary-brand)]" />}
+          icon={<Stamp className="h-5 w-5 text-[#0B2A5B]" />}
         />
         <AdminStatCard
           title="Vouchers"
           value={stats.program.vouchers_available}
           subtitle={`${stats.program.vouchers_redeemed} redeemed of ${stats.program.vouchers_minted} minted`}
-          icon={<Ticket className="h-5 w-5 text-[var(--kb-primary-brand)]" />}
+          icon={<Ticket className="h-5 w-5 text-[#0B2A5B]" />}
         />
         <AdminStatCard
           title="Redemption Cost"
           value={formatNpr(stats.program.total_redemption_cost_cents)}
           subtitle="Value of free bookings given"
-          icon={<Wallet className="h-5 w-5 text-[var(--kb-primary-brand)]" />}
+          icon={<Wallet className="h-5 w-5 text-[#0B2A5B]" />}
         />
       </div>
 
       {/* Config editor */}
-      <div className="rounded-2xl border border-neutral-200 bg-white p-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
         <h2 className="text-lg font-semibold text-neutral-900">Loyalty Program Settings</h2>
         <p className="mt-1 text-sm text-neutral-500">
           {config.program_name} — every completed paid stylist booking earns 1 stamp.
@@ -122,7 +122,7 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
               max={100}
               value={stampsRequired}
               onChange={(e) => setStampsRequired(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+              className="mt-1 min-h-11 w-full rounded-[10px] border border-neutral-300 px-3 text-sm focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/30"
               data-testid="config-stamps-required"
             />
           </label>
@@ -135,7 +135,7 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
               value={capRupees}
               onChange={(e) => setCapRupees(e.target.value)}
               placeholder="No cap"
-              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+              className="mt-1 min-h-11 w-full rounded-[10px] border border-neutral-300 px-3 text-sm focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/30"
               data-testid="config-reward-cap"
             />
           </label>
@@ -164,7 +164,7 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
         <button
           onClick={handleSaveConfig}
           disabled={saving || stampsRequired < 1 || stampsRequired > 100}
-          className="mt-4 rounded-lg bg-[var(--kb-primary-brand)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="mt-4 inline-flex min-h-11 items-center rounded-[10px] bg-[#0B2A5B] px-4 text-sm font-semibold text-white hover:bg-[#0a2350] disabled:opacity-50"
           data-testid="config-save"
         >
           {saving ? 'Saving…' : 'Save Settings'}
@@ -173,7 +173,7 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
 
       {/* Salon acquisition (QR posters) */}
       {stats.branches && stats.branches.length > 0 && (
-        <div className="rounded-2xl border border-neutral-200 bg-white p-6">
+        <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold text-neutral-900">Salon Acquisition — QR Posters</h2>
@@ -184,7 +184,7 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
             </div>
             <Link
               href="/admin/crm/posters"
-              className="rounded-lg border border-[var(--kb-primary-brand)] px-4 py-2 text-sm font-semibold text-[var(--kb-primary-brand)]"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] border border-[#0B2A5B] px-4 text-sm font-semibold text-[#0B2A5B] hover:bg-[#0B2A5B]/5"
               data-testid="print-posters-link"
             >
               Print QR Posters
@@ -228,7 +228,7 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
       )}
 
       {/* Signups this month */}
-      <div className="rounded-2xl border border-neutral-200 bg-white p-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
         <h2 className="text-lg font-semibold text-neutral-900">
           New Signups — {stats.month}
         </h2>
@@ -261,7 +261,7 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
       </div>
 
       {/* Customers */}
-      <div className="rounded-2xl border border-neutral-200 bg-white p-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
         <h2 className="text-lg font-semibold text-neutral-900">Customers</h2>
         <p className="mt-1 text-sm text-neutral-500">
           Bookings, spend, and loyalty status per customer (sorted by total spend).
@@ -269,7 +269,32 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
         {stats.customers.length === 0 ? (
           <p className="mt-2 text-sm text-neutral-500">No customer activity yet.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto">
+          <>
+          {/* Phones (< 768 px): one card per customer instead of a sideways-scrolling table */}
+          <ul className="mt-3 space-y-2 md:hidden" data-testid="crm-customers-cards">
+            {stats.customers.map((c) => (
+              <li key={c.user_id} className="rounded-xl border border-gray-200 p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <Link href={`/admin/crm/customers/${c.user_id}`} className="block truncate font-semibold text-[#0B2A5B]">
+                      {c.display_name || c.email || 'Customer'}
+                    </Link>
+                    <p className="truncate text-xs text-neutral-500">{c.email || c.user_id}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-[#F2C200]/20 px-2.5 py-0.5 text-xs font-semibold text-[#8a6700]">
+                    {c.current_stamps}/{config.stamps_required} ★
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-neutral-600">
+                  {c.bookings_completed}/{c.bookings_total} bookings done · <span className="font-medium text-neutral-900">{formatNpr(c.total_spend_cents)}</span>
+                </p>
+                <p className="text-xs text-neutral-500">
+                  {c.rewards_available} voucher{c.rewards_available === 1 ? '' : 's'} available, {c.rewards_redeemed} used
+                </p>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 hidden overflow-x-auto md:block">
             <table className="w-full text-sm" data-testid="crm-customers-table">
               <thead>
                 <tr className="border-b border-neutral-200 text-left text-neutral-500">
@@ -285,7 +310,9 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
                 {stats.customers.map((c) => (
                   <tr key={c.user_id} className="border-b border-neutral-100">
                     <td className="py-2 pr-4">
-                      <div className="text-neutral-900">{c.display_name || '—'}</div>
+                      <Link href={`/admin/crm/customers/${c.user_id}`} className="text-[#0B2A5B] hover:underline">
+                        {c.display_name || '—'}
+                      </Link>
                       <div className="text-xs text-neutral-400">{c.email || c.user_id}</div>
                     </td>
                     <td className="py-2 pr-4 text-neutral-600">
@@ -307,6 +334,7 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </div>

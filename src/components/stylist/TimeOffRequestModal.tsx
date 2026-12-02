@@ -112,10 +112,10 @@ export default function TimeOffRequestModal({
 
     if (budget) {
       if (isEmergency && budget.emergencyRemaining <= 0) {
-        return 'No emergency overrides remaining';
+        return 'You have no emergency days left this month';
       }
       if (!isEmergency && budget.monthlyRemaining <= 0) {
-        return 'Monthly override budget exhausted';
+        return 'You have used all your time-off changes for this month. They reset next month.';
       }
     }
 
@@ -252,7 +252,7 @@ export default function TimeOffRequestModal({
               <AlertTriangle className="w-12 h-12 text-orange-500" />
             </div>
             <p className="text-center font-medium text-foreground">
-              Emergency overrides are limited ({budget?.emergencyRemaining || 0} remaining)
+              Emergency time off is limited — you have {budget?.emergencyRemaining || 0} left
             </p>
             <p className="text-center text-sm text-foreground/60">
               Use only for urgent, unforeseeable situations.
@@ -354,10 +354,10 @@ export default function TimeOffRequestModal({
               />
               <div>
                 <Label htmlFor="emergency" className="cursor-pointer text-foreground">
-                  Emergency override
+                  This is an emergency
                 </Label>
                 <p className="text-xs text-foreground/50">
-                  Use sparingly for urgent situations (limited to {budget?.emergencyRemaining || 3})
+                  Only for urgent situations. You have {budget?.emergencyRemaining || 3} left
                 </p>
               </div>
             </div>

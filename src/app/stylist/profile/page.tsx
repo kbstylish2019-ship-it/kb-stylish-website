@@ -4,16 +4,19 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import StylistSidebar from "@/components/stylist/StylistSidebar";
+import StylistProfileForm from "@/components/stylist/StylistProfileForm";
+
+export const dynamic = 'force-dynamic';
 
 /**
  * Stylist Profile Page (Server Component)
- * 
- * Manage stylist profile, bio, services, and photos
- * Future feature - settings and preferences
+ *
+ * QA S-07 (2 Dec 2026): this was a "coming soon" placeholder. Now a real form: photo, name, title, bio, years of
+ * experience and specialties, saved to the stylist's own stylist_profiles row.
  */
 async function createClient() {
   const cookieStore = await cookies();
-  
+
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -37,10 +40,6 @@ async function createClient() {
 }
 
 export default async function StylistProfilePage() {
-  // ========================================================================
-  // AUTHENTICATION & AUTHORIZATION
-  // ========================================================================
-  
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
 
@@ -59,28 +58,39 @@ export default async function StylistProfilePage() {
     redirect('/?error=unauthorized');
   }
 
-  // ========================================================================
-  // RENDER
-  // ========================================================================
+  const [{ data: sp, error: spError }, { data: up }] = await Promise.all([
+    supabase.from('stylist_profiles').select('display_name, title, bio, years_experience, specialties').eq('user_id', user.id).maybeSingle(),
+    supabase.from('user_profiles').select('avatar_url').eq('id', user.id).maybeSingle(),
+  ]);
 
   return (
     <DashboardLayout sidebar={<StylistSidebar />}>
-      <div className="p-6">
+      <div className="p-2 sm:p-6">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">Profile Settings</h1>
-          <p className="text-gray-600 mt-1">
-            Manage your profile and preferences
-          </p>
+          <h1 className="text-3xl font-bold text-gray-900">My profile</h1>
+          <p className="mt-1 text-gray-600">This is what customers see when they book you.</p>
         </div>
-        
-        <div className="bg-white/5 border border-white/10 rounded-lg p-8 text-center">
-          <p className="text-foreground/70">
-            👤 Profile management coming soon...
-          </p>
-          <p className="text-sm text-foreground/50 mt-2">
-            This will let you edit your bio, update photos, manage services, and configure preferences.
-          </p>
-        </div>
+
+        {spError || !sp ? (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4" role="alert">
+            <p className="font-medium text-amber-900">We couldn&apos;t find your stylist profile.</p>
+            <p className="mt-1 text-sm text-amber-800">
+              {spError ? 'Please refresh the page. ' : ''}If this keeps happening, ask the KB Stylish team to check that your stylist account is set up.
+            </p>
+          </div>
+        ) : (
+          <StylistProfileForm
+            data={{
+              userId: user.id,
+              displayName: sp.display_name ?? '',
+              title: sp.title ?? null,
+              bio: sp.bio ?? null,
+              yearsExperience: typeof sp.years_experience === 'number' ? sp.years_experience : null,
+              specialties: Array.isArray(sp.specialties) ? sp.specialties.filter((s: unknown): s is string => typeof s === 'string') : [],
+              avatarUrl: up?.avatar_url ?? null,
+            }}
+          />
+        )}
       </div>
     </DashboardLayout>
   );

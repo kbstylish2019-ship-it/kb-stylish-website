@@ -4,6 +4,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { X, FileText, Image, Check, XCircle, Loader2, Download, Eye, AlertCircle, Building2, Phone, Mail, CreditCard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createBrowserClient } from '@supabase/ssr';
+import { confirmAction, askForReason } from '@/components/admin/confirmAsync';
+import toast from 'react-hot-toast';
 
 /**
  * VENDOR DETAILS MODAL
@@ -154,8 +156,9 @@ export default function VendorDetailsModal({ vendor, onClose, onApprove, onRejec
 
   // Verify document
   const handleVerifyDocument = useCallback(async (doc: VendorDocument) => {
-    const docNumber = prompt('Enter document number (optional):');
-    
+    const docNumber = await askForReason({ title: 'Verify this document', description: 'You can note the document number if it helps.', confirmLabel: 'Verify', reason: { label: 'Document number (optional)', minLength: 0 } });
+    if (docNumber === null) return;
+
     setActionLoading(doc.id);
     try {
       const supabase = createBrowserClient(
@@ -179,7 +182,7 @@ export default function VendorDetailsModal({ vendor, onClose, onApprove, onRejec
       ));
     } catch (err) {
       console.error('Error verifying document:', err);
-      alert('Failed to verify document');
+      toast.error('Failed to verify document');
     } finally {
       setActionLoading(null);
     }
@@ -187,11 +190,8 @@ export default function VendorDetailsModal({ vendor, onClose, onApprove, onRejec
 
   // Reject document
   const handleRejectDocument = useCallback(async (doc: VendorDocument) => {
-    const reason = prompt('Enter rejection reason:');
-    if (!reason || reason.length < 5) {
-      alert('Please provide a valid rejection reason (min 5 characters)');
-      return;
-    }
+    const reason = await askForReason({ title: 'Reject this document?', description: 'The vendor will see the reason.', tone: 'danger', confirmLabel: 'Reject document', reason: { label: 'Reason (at least 5 letters)', minLength: 5 } });
+    if (reason === null) return;
     
     setActionLoading(doc.id);
     try {
@@ -216,7 +216,7 @@ export default function VendorDetailsModal({ vendor, onClose, onApprove, onRejec
       ));
     } catch (err) {
       console.error('Error rejecting document:', err);
-      alert('Failed to reject document');
+      toast.error('Failed to reject document');
     } finally {
       setActionLoading(null);
     }

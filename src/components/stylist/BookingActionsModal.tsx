@@ -26,6 +26,15 @@ interface BookingActionsModalProps {
   onSuccess: () => void;
 }
 
+const STATUS_WORDS: Record<string, string> = {
+  pending: 'Waiting for confirmation',
+  confirmed: 'Confirmed',
+  in_progress: 'Happening now',
+  completed: 'Done',
+  cancelled: 'Cancelled',
+  no_show: "Customer didn't come",
+};
+
 type ActionType = 'in_progress' | 'completed' | 'no_show' | 'cancelled' | 'add_notes' | null;
 
 /**
@@ -92,10 +101,10 @@ export default function BookingActionsModal({
     if (minutesUntilStart <= 30) {
       actions.push({
         type: 'in_progress' as ActionType,
-        label: 'Mark In Progress',
+        label: 'Start now',
         icon: Clock,
         color: 'blue',
-        description: 'Start the service now'
+        description: 'The customer is here — start the service'
       });
     }
 
@@ -103,10 +112,10 @@ export default function BookingActionsModal({
     if (minutesUntilStart < 0) {
       actions.push({
         type: 'completed' as ActionType,
-        label: 'Mark Completed',
+        label: 'Mark done',
         icon: Check,
         color: 'green',
-        description: 'Service was completed successfully'
+        description: 'The service is finished'
       });
     }
 
@@ -114,10 +123,10 @@ export default function BookingActionsModal({
     if (minutesUntilStart < -15) {
       actions.push({
         type: 'no_show' as ActionType,
-        label: 'Mark No-Show',
+        label: "Customer didn't come",
         icon: UserX,
         color: 'orange',
-        description: 'Customer did not arrive'
+        description: 'They did not arrive for the appointment'
       });
     }
 
@@ -125,20 +134,20 @@ export default function BookingActionsModal({
     if (isBeforeStart) {
       actions.push({
         type: 'cancelled' as ActionType,
-        label: 'Cancel Booking',
+        label: 'Cancel this booking',
         icon: X,
         color: 'red',
-        description: 'Cancel this appointment'
+        description: "You can't do it — the customer is told"
       });
     }
 
     // Add Notes: Always available
     actions.push({
       type: 'add_notes' as ActionType,
-      label: 'Add Notes',
+      label: 'Write a private note',
       icon: FileText,
       color: 'gray',
-      description: 'Add private notes about this booking'
+      description: 'Only you can see it'
     });
 
     return actions;
@@ -237,7 +246,7 @@ export default function BookingActionsModal({
           <DialogHeader>
             <DialogTitle>Manage Booking</DialogTitle>
             <DialogDescription>
-              Choose an action for this appointment
+              What would you like to do?
             </DialogDescription>
           </DialogHeader>
 
@@ -250,7 +259,7 @@ export default function BookingActionsModal({
                 {format(startTime, 'MMM d, yyyy • h:mm a')}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                Status: <span className="font-medium">{booking.status}</span>
+                Status: <span className="font-medium">{STATUS_WORDS[booking.status] ?? booking.status}</span>
               </p>
             </div>
 
@@ -269,7 +278,7 @@ export default function BookingActionsModal({
                       key={action.type}
                       onClick={() => setSelectedAction(action.type)}
                       variant="outline"
-                      className="w-full justify-start gap-3 h-auto py-3"
+                      className="w-full justify-start gap-3 h-auto min-h-14 py-3 text-base"
                     >
                       <Icon className="h-5 w-5 flex-shrink-0" />
                       <div className="text-left flex-1">
@@ -298,11 +307,11 @@ export default function BookingActionsModal({
       <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto px-4 sm:px-6 py-4 sm:py-6">
         <DialogHeader>
           <DialogTitle>
-            {selectedAction === 'add_notes' ? 'Add Notes' : 
-             selectedAction === 'cancelled' ? 'Cancel Booking' :
-             selectedAction === 'no_show' ? 'Mark as No-Show' :
-             selectedAction === 'completed' ? 'Mark as Completed' :
-             'Mark In Progress'}
+            {selectedAction === 'add_notes' ? 'Write a private note' :
+             selectedAction === 'cancelled' ? 'Cancel this booking' :
+             selectedAction === 'no_show' ? "Customer didn't come" :
+             selectedAction === 'completed' ? 'Mark as done' :
+             'Start now'}
           </DialogTitle>
         </DialogHeader>
 
@@ -318,7 +327,7 @@ export default function BookingActionsModal({
             <>
               <div>
                 <label className="text-sm font-medium mb-2 block">
-                  Notes (Private - Only you can see this)
+                  Your private note (only you can see it)
                 </label>
                 <Textarea
                   value={notes}
@@ -349,12 +358,12 @@ export default function BookingActionsModal({
             <>
               <div>
                 <label className="text-sm font-medium mb-2 block text-destructive">
-                  Cancellation Reason *
+                  Why are you cancelling? *
                 </label>
                 <Textarea
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Please explain why you're cancelling..."
+                  placeholder="e.g. I am unwell today"
                   rows={3}
                   required
                 />
@@ -372,7 +381,7 @@ export default function BookingActionsModal({
             <div className="bg-orange-500/10 border border-orange-500/20 rounded p-3 text-sm">
               <AlertTriangle className="w-4 h-4 inline mr-2 text-orange-500" />
               <span className="text-orange-700 dark:text-orange-300">
-                This will mark the customer as a no-show. This action cannot be undone.
+                This records that the customer did not come. You cannot undo it.
               </span>
             </div>
           )}
@@ -381,7 +390,7 @@ export default function BookingActionsModal({
             <div className="bg-green-500/10 border border-green-500/20 rounded p-3 text-sm">
               <Check className="w-4 h-4 inline mr-2 text-green-500" />
               <span className="text-green-700 dark:text-green-300">
-                Mark this service as successfully completed.
+                This marks the service as finished.
               </span>
             </div>
           )}
@@ -390,7 +399,7 @@ export default function BookingActionsModal({
             <div className="bg-blue-500/10 border border-blue-500/20 rounded p-3 text-sm">
               <Clock className="w-4 h-4 inline mr-2 text-blue-500" />
               <span className="text-blue-700 dark:text-blue-300">
-                Start the service now. You can mark it as completed when done.
+                Start the service now. Press "Mark done" when you finish.
               </span>
             </div>
           )}
@@ -422,7 +431,7 @@ export default function BookingActionsModal({
               disabled={loading}
               className="flex-1"
             >
-              {loading ? 'Processing...' : 'Confirm'}
+              {loading ? 'Please wait…' : 'Yes, do it'}
             </Button>
           </div>
         </div>

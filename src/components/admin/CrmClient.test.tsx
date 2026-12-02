@@ -3,7 +3,7 @@
  * apiClient and the Supabase browser client are mocked.
  */
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import CrmClient from './CrmClient';
 import type { AdminCrmStats } from '@/lib/crmApi';
@@ -101,10 +101,18 @@ describe('CrmClient', () => {
     expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByText('Stamps Issued')).toBeInTheDocument();
     expect(screen.getByText('New User')).toBeInTheDocument();
-    expect(screen.getByText('Loyal Customer')).toBeInTheDocument();
-    expect(screen.getByText('7/9 completed')).toBeInTheDocument();
-    expect(screen.getByText('NPR 4,500')).toBeInTheDocument();
-    expect(screen.getByText('1 available, 1 used')).toBeInTheDocument();
+    // The customer rows render twice by design (table >= 768 px, cards below; CSS hides one), so scope to each.
+    const table = within(screen.getByTestId('crm-customers-table'));
+    expect(table.getByText('Loyal Customer')).toBeInTheDocument();
+    expect(table.getByText('7/9 completed')).toBeInTheDocument();
+    expect(table.getByText('NPR 4,500')).toBeInTheDocument();
+    expect(table.getByText('1 available, 1 used')).toBeInTheDocument();
+    // ...and each name links to the Customer 360 page
+    expect(table.getByRole('link', { name: 'Loyal Customer' })).toHaveAttribute('href', '/admin/crm/customers/u-2');
+
+    const cards = within(screen.getByTestId('crm-customers-cards'));
+    expect(cards.getByText('Loyal Customer')).toBeInTheDocument();
+    expect(cards.getByText('1 voucher available, 1 used')).toBeInTheDocument();
   });
 
   it('renders the salon acquisition table with conversion math', () => {

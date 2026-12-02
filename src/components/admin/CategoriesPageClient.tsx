@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Plus, Pencil, Trash2, FolderTree, Upload, X, ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Category } from "@/lib/categoryApi";
+import { confirmAction } from '@/components/admin/confirmAsync';
 
 interface CategoriesPageClientProps {
   initialCategories: Category[];
@@ -159,7 +160,7 @@ export default function CategoriesPageClient({ initialCategories }: CategoriesPa
   };
   
   const handleDelete = async (category: Category) => {
-    if (!confirm(`Are you sure you want to deactivate "${category.name}"? This will hide it from filters.`)) {
+    if (!(await confirmAction({ title: `Deactivate "${category.name}"?`, description: 'This will hide it from filters.', tone: 'danger', confirmLabel: 'Deactivate' }))) {
       return;
     }
     
@@ -188,7 +189,7 @@ export default function CategoriesPageClient({ initialCategories }: CategoriesPa
   };
   
   const handleReactivate = async (category: Category) => {
-    if (!confirm(`Reactivate "${category.name}"? This will make it visible in filters again.`)) {
+    if (!(await confirmAction({ title: `Reactivate "${category.name}"?`, description: 'This will make it visible in filters again.', confirmLabel: 'Reactivate' }))) {
       return;
     }
     

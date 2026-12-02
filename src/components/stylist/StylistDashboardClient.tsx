@@ -28,6 +28,15 @@ import toast from 'react-hot-toast';
 import SafetyDetailsModal from './SafetyDetailsModal';
 import BookingActionsModal from './BookingActionsModal';
 
+const STATUS_WORDS: Record<string, string> = {
+  pending: 'Waiting for confirmation',
+  confirmed: 'Confirmed',
+  in_progress: 'Happening now',
+  completed: 'Done',
+  cancelled: 'Cancelled',
+  no_show: "Didn't come",
+};
+
 interface Booking {
   id: string;
   customerUserId: string;
@@ -82,8 +91,16 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
   async function loadDashboardData() {
     try {
       setError(null);
-      const response = await fetch('/api/stylist/dashboard');
-      
+      // S-09: a request that hangs used to leave "Loading dashboard…" on screen forever with no way out.
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      let response: Response;
+      try {
+        response = await fetch('/api/stylist/dashboard', { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+
       if (!response.ok) {
         throw new Error('Failed to fetch dashboard data');
       }
@@ -93,7 +110,11 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
       setBudget(data.budget);
     } catch (err) {
       console.error('Dashboard error:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load dashboard');
+      setError(
+        err instanceof DOMException && err.name === 'AbortError'
+          ? 'This is taking too long. Please check your internet and try again.'
+          : "We couldn't load your appointments. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -186,9 +207,22 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
   
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-foreground/40" />
-        <span className="ml-3 text-foreground/70">Loading dashboard...</span>
+      <div className="space-y-6" role="status" aria-live="polite" aria-label="Loading your appointments" data-testid="dashboard-skeleton">
+        <div className="h-32 animate-pulse rounded-2xl border border-gray-200 bg-white" />
+        <div className="space-y-4">
+          <div className="h-6 w-56 animate-pulse rounded bg-gray-200" />
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 sm:p-6">
+              <div className="flex justify-between">
+                <div className="h-5 w-40 animate-pulse rounded bg-gray-200" />
+                <div className="h-5 w-20 animate-pulse rounded-full bg-gray-200" />
+              </div>
+              <div className="h-4 w-56 animate-pulse rounded bg-gray-100" />
+              <div className="h-16 animate-pulse rounded-lg bg-gray-100" />
+            </div>
+          ))}
+        </div>
+        <span className="sr-only">Loading…</span>
       </div>
     );
   }
@@ -207,10 +241,10 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
         <Button 
           onClick={loadDashboardData} 
           variant="outline" 
-          size="sm" 
-          className="mt-3"
+          size="md"
+          className="mt-3 min-h-11"
         >
-          Retry
+          Try again
         </Button>
       </div>
     );
@@ -245,15 +279,15 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
           <div className="p-4 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-900 flex items-center">
               <TrendingUp className="w-5 h-5 mr-2" />
-              Override Budget
+              Your schedule changes this month
             </h3>
           </div>
           <div className="p-4 space-y-4">
             <div>
               <div className="flex justify-between text-sm mb-2">
-                <span className="text-gray-600">Monthly Overrides</span>
+                <span className="text-gray-600">Changes you have used</span>
                 <span className="font-medium text-gray-900">
-                  {budget.monthlyUsed} / {budget.monthlyLimit} used
+                  {budget.monthlyUsed} of {budget.monthlyLimit}
                 </span>
               </div>
               <Progress 
@@ -261,19 +295,19 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
                 className="h-2"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Resets: {formatDate(budget.resetsAt)}
+                You get a fresh allowance on {formatDate(budget.resetsAt)}
               </p>
             </div>
             
             <div className="pt-3 border-t border-gray-200">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-600">Emergency Overrides</span>
+                <span className="text-sm text-gray-600">Emergency changes left</span>
                 <Badge variant="outline" className="font-medium bg-orange-50 text-orange-700 border-orange-200">
-                  {budget.emergencyRemaining} remaining
+                  {budget.emergencyRemaining} left
                 </Badge>
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                ⚠️ Use for urgent requests only
+                Keep these for urgent cases only
               </p>
             </div>
           </div>
@@ -283,7 +317,7 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
       {/* Bookings List */}
       <div>
         <h2 className="text-xl font-semibold text-gray-900 mb-4">
-          Upcoming Appointments ({bookings.length})
+          Your appointments ({bookings.length})
         </h2>
 
         {bookings.length === 0 ? (
@@ -291,7 +325,7 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
             <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <p className="text-gray-600">No upcoming appointments</p>
             <p className="text-sm text-gray-500 mt-1">
-              Your schedule is clear for the next 30 days
+              You have nothing booked for the next 30 days
             </p>
           </div>
         ) : (
@@ -310,7 +344,7 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
                     </div>
                   </div>
                   <Badge className={getStatusBadge(booking.status)}>
-                    {booking.status}
+                    {STATUS_WORDS[booking.status] ?? booking.status}
                   </Badge>
                 </div>
 
@@ -328,7 +362,7 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
                           {booking.isRepeatCustomer && (
                             <Badge variant="secondary" className="text-xs bg-purple-50 text-purple-700 border-purple-200 shrink-0">
                               <Star className="w-3 h-3 mr-1" />
-                              Repeat Customer
+                              Comes back often
                             </Badge>
                           )}
                         </div>
@@ -344,11 +378,11 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
                     {booking.history.totalBookings > 0 && (
                       <div className="mt-3 pt-3 border-t border-gray-200 space-y-2">
                         <div className="text-xs font-medium text-gray-500 uppercase">
-                          Previous Visits
+                          Before
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                           <div>
-                            <span className="text-gray-600">Total visits:</span>
+                            <span className="text-gray-600">Visits so far:</span>
                             <span className="font-medium text-gray-900 ml-2">
                               {booking.history.totalBookings}
                             </span>
@@ -380,7 +414,7 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
                                     onClick={() => openSafetyDetails(booking)}
                                   >
                                     <Shield className="w-3 h-3 mr-1" />
-                                    View Safety Details (Access will be logged)
+                                    See allergy details (we keep a record of who looks)
                                   </Button>
                                 </div>
                               </div>
@@ -404,10 +438,10 @@ export default function StylistDashboardClient({ userId }: StylistDashboardClien
                     <div className="mt-4">
                       <Button
                         onClick={() => openActionsModal(booking)}
-                        size="sm"
-                        className="w-full"
+                        size="lg"
+                        className="w-full min-h-12 text-base"
                       >
-                        Manage Booking
+                        Mark done, or change this booking
                       </Button>
                     </div>
                   )}

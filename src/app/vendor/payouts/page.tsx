@@ -6,6 +6,7 @@ import { ArrowLeft, Wallet, Clock, CheckCircle, AlertCircle } from "lucide-react
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import PayoutRequestButton from "@/components/vendor/PayoutRequestButton";
+import VendorSidebar from '@/components/vendor/VendorSidebar';
 
 const isTest = process.env.NODE_ENV === "test";
 
@@ -18,31 +19,6 @@ if (isTest) {
 } else {
   DashboardLayout = dynamic(() => import("@/components/layout/DashboardLayout"));
   StatCard = dynamic(() => import("@/components/vendor/StatCard"));
-}
-
-function VendorSidebar() {
-  const items = [
-    { id: "dashboard", label: "Dashboard", href: "/vendor/dashboard" },
-    { id: "products", label: "Products", href: "/vendor/products" },
-    { id: "orders", label: "Orders", href: "/vendor/orders" },
-    { id: "payouts", label: "Payouts", href: "/vendor/payouts" },
-    { id: "analytics", label: "Analytics", href: "/vendor/analytics" },
-    { id: "support", label: "Support", href: "/vendor/support" },
-    { id: "settings", label: "Settings", href: "/vendor/settings" },
-  ];
-  return (
-    <nav className="flex flex-col gap-1 text-sm">
-      {items.map((i) => (
-        <Link
-          key={i.id}
-          href={i.href}
-          className="rounded-lg px-3 py-2 text-foreground/90 hover:bg-white/5 ring-1 ring-transparent hover:ring-white/10"
-        >
-          {i.label}
-        </Link>
-      ))}
-    </nav>
-  );
 }
 
 async function createClient() {
@@ -98,7 +74,7 @@ export default async function VendorPayoutsPage() {
 
   if (!payoutData) {
     return (
-      <DashboardLayout title="Payouts" sidebar={<VendorSidebar />}>
+      <DashboardLayout title="Payouts" sidebar={<VendorSidebar userId={user.id} />}>
         <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-6">
           <h2 className="text-lg font-semibold text-red-500">Failed to Load Payouts</h2>
           <p className="mt-2 text-sm text-red-400">
@@ -134,7 +110,7 @@ export default async function VendorPayoutsPage() {
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
-    <DashboardLayout title="Payouts" sidebar={<VendorSidebar />}>
+    <DashboardLayout title="Payouts" sidebar={<VendorSidebar userId={user.id} />}>
       {/* Back Button */}
       <div className="mb-6">
         <Link 

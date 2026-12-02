@@ -5,6 +5,7 @@ import { Package, Search, Clock, CheckCircle, Truck, Calendar, Edit2, Save, X } 
 import { updateFulfillmentStatus } from "@/actions/vendor/fulfillment";
 import { useRouter } from "next/navigation";
 import toast from 'react-hot-toast';
+import { confirmAction } from '@/components/admin/confirmAsync';
 
 interface Order {
   id: string;
@@ -202,13 +203,17 @@ export default function VendorOrdersClient({ orderItems }: VendorOrdersClientPro
     // ("original payment method, 3-5 business days"). A mis-tap on a phone should
     // not be able to do that silently.
     if (newStatus === 'cancelled') {
-      const confirmed = confirm(
-        `Cancel "${item.product_name}"?\n\n` +
-        `This cannot be undone.\n\n` +
-        `The customer will be emailed that KB Stylish will refund NPR ${(item.total_price_cents / 100).toLocaleString('en-NP')} ` +
-        `to their original payment method within 3-5 business days.\n\n` +
-        `Only do this if you genuinely cannot fulfil the item.`
-      );
+      const confirmed = await confirmAction({
+        title: `Cancel "${item.product_name}"?`,
+        description:
+          `This cannot be undone.\n\n` +
+          `The customer will be emailed that KB Stylish will refund NPR ${(item.total_price_cents / 100).toLocaleString('en-NP')} ` +
+          `to their original payment method within 3-5 business days.\n\n` +
+          `Only do this if you genuinely cannot fulfil the item.`,
+        tone: 'danger',
+        confirmLabel: 'Yes, cancel this item',
+        cancelLabel: 'Keep the item',
+      });
       if (!confirmed) {
         setNewStatus(item.fulfillment_status);
         return;

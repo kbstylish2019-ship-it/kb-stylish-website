@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { effectiveBudget } from '@/lib/crm/budget';
 
 /**
  * API Route: GET /api/stylist/dashboard
@@ -87,6 +88,13 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // QA S-08 (2 Dec 2026): persist the monthly reset if it is due. Best-effort — the function ships in migration
+    // 20261202120000 and may not be applied yet; effectiveBudget() below makes the display right either way.
+    const { error: rollError } = await supabase.rpc('roll_my_override_budget_v1');
+    if (rollError && rollError.code !== 'PGRST202') {
+      console.warn('[stylist/dashboard] roll_my_override_budget_v1 failed:', rollError.message);
+    }
+
     // Get stylist budget status
     const { data: budget, error: budgetError } = await supabase
       .from('stylist_override_budgets')
@@ -126,13 +134,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       bookings: transformedBookings,
-      budget: budget ? {
-        monthlyLimit: budget.monthly_override_limit,
-        monthlyUsed: budget.current_month_overrides,
-        monthlyRemaining: budget.monthly_override_limit - budget.current_month_overrides,
-        emergencyRemaining: budget.emergency_overrides_remaining,
-        resetsAt: budget.budget_reset_at
-      } : null
+      budget: budget ? (({ monthlyLimit, monthlyUsed, monthlyRemaining, emergencyRemaining, resetsAt }) => ({
+        monthlyLimit, monthlyUsed, monthlyRemaining, emergencyRemaining, resetsAt
+      }))(effectiveBudget(budget)) : null
     });
 
   } catch (error) {

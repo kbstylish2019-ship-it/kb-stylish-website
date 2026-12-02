@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { Step4SpecialtySelection } from './OnboardingWizard_Step4_Specialties';
 import BranchSelection from './BranchSelection';
 import AvatarUpload from '@/components/upload/AvatarUpload';
+import { confirmAction } from '@/components/admin/confirmAsync';
 
 // ============================================================================
 // TYPES
@@ -370,12 +371,15 @@ export default function OnboardingWizardClient() {
           const existingPromotion = await fetchExistingPromotion(user.id);
           
           // Confirm with admin if they want to resume
-          const shouldResume = confirm(
-            `${user.display_name} has an existing promotion in progress.\n\n` +
-            `Status: ${existingPromotion.status}\n` +
-            `Started: ${new Date(existingPromotion.createdAt).toLocaleDateString()}\n\n` +
-            `Would you like to resume this promotion?`
-          );
+          const shouldResume = await confirmAction({
+            title: `${user.display_name} has an onboarding in progress`,
+            description:
+              `Status: ${existingPromotion.status}\n` +
+              `Started: ${new Date(existingPromotion.createdAt).toLocaleDateString()}\n\n` +
+              `Would you like to resume it?`,
+            confirmLabel: 'Resume',
+            cancelLabel: 'Start over',
+          });
 
           if (shouldResume) {
             restorePromotionState(existingPromotion);

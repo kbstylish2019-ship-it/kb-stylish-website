@@ -7,6 +7,7 @@ import type { AdminVendorsListResponse } from "@/lib/apiClient";
 import type { AdminVendor } from "@/lib/apiClientBrowser";
 import { approveVendor, rejectVendor, reactivateVendor, updateVendorCommission, suspendVendor, activateVendor } from "@/lib/apiClientBrowser";
 import VendorDetailsModal from "./VendorDetailsModal";
+import { confirmAction, askForReason } from '@/components/admin/confirmAsync';
 
 interface VendorsPageClientProps {
   initialData: AdminVendorsListResponse;
@@ -28,7 +29,7 @@ export default function VendorsPageClient({ initialData }: VendorsPageClientProp
   
   // Handle vendor approval
   const handleApprove = async (vendor: AdminVendor) => {
-    const notes = prompt(`Approve ${vendor.business_name}?\n\nOptional admin notes:`);
+    const notes = await askForReason({ title: `Approve ${vendor.business_name}?`, confirmLabel: 'Approve', reason: { label: 'Admin notes (optional)', minLength: 0 } });
     if (notes === null) return; // Cancelled
     
     setIsLoading(true);
@@ -90,7 +91,7 @@ export default function VendorsPageClient({ initialData }: VendorsPageClientProp
   
   // Handle vendor rejection
   const handleReject = async (vendor: AdminVendor) => {
-    const reason = prompt(`Reject ${vendor.business_name}?\n\nReason for rejection (optional):`);
+    const reason = await askForReason({ title: `Reject ${vendor.business_name}?`, tone: 'danger', confirmLabel: 'Reject', reason: { label: 'Reason for rejection (optional)', minLength: 0 } });
     if (reason === null) return; // Cancelled
     
     setIsLoading(true);
@@ -154,10 +155,12 @@ export default function VendorsPageClient({ initialData }: VendorsPageClientProp
   // Handle commission update
   const handleUpdateCommission = async (vendor: AdminVendor) => {
     const currentRate = (vendor.commission_rate * 100).toFixed(0);
-    const newRateStr = prompt(
-      `Update commission for ${vendor.business_name}?\n\nCurrent rate: ${currentRate}%\n\nEnter new rate (0-100):`,
-      currentRate
-    );
+    const newRateStr = await askForReason({
+      title: `Update commission for ${vendor.business_name}?`,
+      description: `Current rate: ${currentRate}%`,
+      confirmLabel: 'Update',
+      reason: { label: 'New rate in percent (0 to 100)', placeholder: currentRate, minLength: 1 },
+    });
     
     if (newRateStr === null) return; // Cancelled
     
@@ -189,22 +192,26 @@ export default function VendorsPageClient({ initialData }: VendorsPageClientProp
   const handleSuspend = async (vendor: AdminVendor) => {
     // Warn if vendor has pending orders
     if (vendor.pending_orders > 0) {
-      const confirmSuspend = confirm(
-        `⚠️ ${vendor.business_name} has ${vendor.pending_orders} pending order(s)!\n\n` +
-        `Suspending will:\n` +
-        `- Ban the vendor account\n` +
-        `- Deactivate all ${vendor.active_products} active products\n` +
-        `- Pending orders may need manual handling\n\n` +
-        `Continue with suspension?`
-      );
+      const confirmSuspend = await confirmAction({
+        title: `${vendor.business_name} has ${vendor.pending_orders} pending order(s)!`,
+        description:
+          `Suspending will:\n` +
+          `- Ban the vendor account\n` +
+          `- Deactivate all ${vendor.active_products} active products\n` +
+          `- Pending orders may need manual handling`,
+        tone: 'danger',
+        confirmLabel: 'Continue with suspension',
+      });
       if (!confirmSuspend) return;
     }
     
-    const reason = prompt(
-      `Suspend ${vendor.business_name}?\n\n` +
-      `This will deactivate ${vendor.active_products} product(s).\n\n` +
-      `Reason for suspension (optional):`
-    );
+    const reason = await askForReason({
+      title: `Suspend ${vendor.business_name}?`,
+      description: `This will deactivate ${vendor.active_products} product(s).`,
+      tone: 'danger',
+      confirmLabel: 'Suspend',
+      reason: { label: 'Reason for suspension (optional)', minLength: 0 },
+    });
     
     if (reason === null) return; // Cancelled
     
@@ -229,7 +236,7 @@ export default function VendorsPageClient({ initialData }: VendorsPageClientProp
   
   // Handle vendor activation
   const handleActivate = async (vendor: AdminVendor) => {
-    if (!confirm(`Activate ${vendor.business_name}?\n\nNote: Products remain inactive and must be reactivated by the vendor.`)) {
+    if (!(await confirmAction({ title: `Activate ${vendor.business_name}?`, description: 'Note: products remain inactive and must be reactivated by the vendor.', confirmLabel: 'Activate' }))) {
       return;
     }
     
@@ -251,15 +258,16 @@ export default function VendorsPageClient({ initialData }: VendorsPageClientProp
   
   // Handle vendor reactivation (for rejected vendors)
   const handleReactivate = async (vendor: AdminVendor) => {
-    const confirmMsg = 
-      `Reactivate ${vendor.business_name}?\n\n` +
-      `This will:\n` +
-      `- Change status from rejected → verified\n` +
-      `- Restore vendor role\n` +
-      `- Reactivate ALL products (${vendor.total_products} products)\n\n` +
-      `Optional admin notes:`;
-    
-    const notes = prompt(confirmMsg);
+    const notes = await askForReason({
+      title: `Reactivate ${vendor.business_name}?`,
+      description:
+        `This will:\n` +
+        `- Change status from rejected → verified\n` +
+        `- Restore vendor role\n` +
+        `- Reactivate ALL products (${vendor.total_products} products)`,
+      confirmLabel: 'Reactivate',
+      reason: { label: 'Admin notes (optional)', minLength: 0 },
+    });
     if (notes === null) return; // Cancelled
     
     setIsLoading(true);

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { logError } from '@/lib/logging';
+import { effectiveBudget } from '@/lib/crm/budget';
 
 /**
  * API Route: GET /api/stylist/override/budget
@@ -101,16 +102,16 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Calculate remaining
-    const monthlyRemaining = Math.max(0, budgetData.monthly_override_limit - budgetData.current_month_overrides);
+    // QA S-08: a reset date in the past is rolled forward (see lib/crm/budget.ts)
+    const eff = effectiveBudget(budgetData);
 
     return NextResponse.json({
       budget: {
-        monthlyLimit: budgetData.monthly_override_limit,
-        monthlyUsed: budgetData.current_month_overrides,
-        monthlyRemaining,
-        emergencyRemaining: budgetData.emergency_overrides_remaining,
-        resetsAt: budgetData.budget_reset_at,
+        monthlyLimit: eff.monthlyLimit,
+        monthlyUsed: eff.monthlyUsed,
+        monthlyRemaining: eff.monthlyRemaining,
+        emergencyRemaining: eff.emergencyRemaining,
+        resetsAt: eff.resetsAt,
         lastOverrideAt: budgetData.last_override_at
       }
     });

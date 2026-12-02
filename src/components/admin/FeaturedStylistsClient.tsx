@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { confirmAction } from '@/components/admin/confirmAsync';
 
 interface Stylist {
   user_id: string;
@@ -71,12 +72,14 @@ export default function FeaturedStylistsClient({ stylists: initialStylists }: Fe
   const handleToggleActive = async (userId: string, currentStatus: boolean) => {
     // Show confirmation dialog
     const action = currentStatus ? 'deactivate' : 'activate';
-    const confirmed = confirm(
-      `Are you sure you want to ${action} this stylist?\n\n` +
-      (currentStatus 
+    const confirmed = await confirmAction({
+      title: `Are you sure you want to ${action} this stylist?`,
+      description: currentStatus
         ? 'This will:\n• Hide from booking page\n• Prevent new bookings\n• Keep existing bookings active'
-        : 'This will make the stylist visible and allow new bookings.')
-    );
+        : 'This will make the stylist visible and allow new bookings.',
+      tone: currentStatus ? 'danger' : 'primary',
+      confirmLabel: currentStatus ? 'Deactivate' : 'Activate',
+    });
     
     if (!confirmed) return;
     
