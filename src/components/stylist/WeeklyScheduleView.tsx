@@ -1,12 +1,17 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Loader2, Calendar as CalendarIcon } from 'lucide-react';
-import { format, startOfWeek, endOfWeek } from 'date-fns';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Loader2, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { format, startOfWeek, endOfWeek, addWeeks, addDays, isSameDay } from 'date-fns';
 import { logError } from '@/lib/logging';
 
+/**
+ * One week of the stylist's working hours, with previous / next week buttons and the days they asked off marked.
+ * Build C (2 Dec 2026): light theme (the old bg-white/5 + text-foreground classes read as grey-on-grey on the light
+ * dashboard), one card per day instead of a 3-column table so it fits a 390px phone with no sideways scroll.
+ */
 interface ScheduleDay {
-  schedule_date: string;
+  schedule_date: string; // yyyy-MM-dd
   day_of_week: number;
   start_time_local: string | null;
   end_time_local: string | null;
@@ -15,155 +20,176 @@ interface ScheduleDay {
   is_available: boolean;
 }
 
+interface TimeOff {
+  start_date: string;
+  end_date?: string | null;
+  reason?: string | null;
+}
+
 interface WeeklyScheduleViewProps {
   userId: string;
   refreshKey?: number;
 }
 
-const DAYS = [
-  { value: 1, label: 'Monday' },
-  { value: 2, label: 'Tuesday' },
-  { value: 3, label: 'Wednesday' },
-  { value: 4, label: 'Thursday' },
-  { value: 5, label: 'Friday' },
-  { value: 6, label: 'Saturday' },
-  { value: 0, label: 'Sunday' }
-];
+function formatTime(time: string | null): string {
+  if (!time) return '-';
+  const [hours, minutes] = time.split(':');
+  const hour = parseInt(hours, 10);
+  if (Number.isNaN(hour)) return time;
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+  return `${displayHour}:${minutes} ${ampm}`;
+}
 
-export default function WeeklyScheduleView({ userId, refreshKey }: WeeklyScheduleViewProps) {
+export default function WeeklyScheduleView({ refreshKey }: WeeklyScheduleViewProps) {
+  const [weekOffset, setWeekOffset] = useState(0);
   const [schedule, setSchedule] = useState<ScheduleDay[]>([]);
+  const [timeOff, setTimeOff] = useState<TimeOff[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadSchedule();
-  }, [refreshKey]);
+  const weekStart = startOfWeek(addWeeks(new Date(), weekOffset), { weekStartsOn: 1 });
+  const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
+  const startStr = format(weekStart, 'yyyy-MM-dd');
+  const endStr = format(weekEnd, 'yyyy-MM-dd');
 
-  async function loadSchedule() {
+  const load = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-
     try {
-      const start = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
-      const end = format(endOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
-
-      const response = await fetch(`/api/stylist/schedule?start=${start}&end=${end}`);
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch schedule');
-      }
-
-      const data = await response.json();
+      const [schedRes, offRes] = await Promise.all([
+        fetch(`/api/stylist/schedule?start=${startStr}&end=${endStr}`),
+        fetch('/api/stylist/override/list'),
+      ]);
+      if (!schedRes.ok) throw new Error('schedule');
+      const data = await schedRes.json();
       setSchedule(data.schedule || []);
+      // Time-off is a nice extra: if it fails to load we still show the hours (and say nothing false about days off).
+      if (offRes.ok) {
+        const off = await offRes.json();
+        setTimeOff(off.overrides || []);
+      }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to load schedule';
-      setError(message);
-      logError('WeeklyScheduleView', 'Load schedule failed', { error: message });
+      logError('WeeklyScheduleView', 'Load schedule failed', { error: err instanceof Error ? err.message : String(err) });
+      setError("We couldn't load your working hours. Please check your internet and try again.");
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [startStr, endStr]);
 
-  function formatTime(time: string | null): string {
-    if (!time) return '-';
-    try {
-      const [hours, minutes] = time.split(':');
-      const hour = parseInt(hours);
-      const ampm = hour >= 12 ? 'PM' : 'AM';
-      const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
-      return `${displayHour}:${minutes} ${ampm}`;
-    } catch {
-      return time;
-    }
-  }
+  useEffect(() => {
+    load();
+  }, [load, refreshKey]);
 
-  if (isLoading) {
-    return (
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-12 ring-1 ring-white/10">
-        <div className="flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-foreground/40" />
-          <span className="ml-3 text-foreground/70">Loading schedule...</span>
-        </div>
-      </div>
-    );
-  }
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const isOff = (d: Date) => {
+    const key = format(d, 'yyyy-MM-dd');
+    return timeOff.find((o) => o.start_date <= key && key <= (o.end_date || o.start_date));
+  };
+  const weekLabel =
+    weekOffset === 0 ? 'This week' : weekOffset === 1 ? 'Next week' : weekOffset === -1 ? 'Last week' : 'Week of';
 
-  if (error) {
-    return (
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-6 ring-1 ring-white/10">
-        <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4">
-          <p className="text-red-300">{error}</p>
+  return (
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm ring-1 ring-gray-100">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 p-4">
+        <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
+          <CalendarIcon className="h-5 w-5 text-gray-600" />
+          My week
+        </h3>
+        <div className="flex items-center gap-1">
           <button
-            onClick={loadSchedule}
-            className="mt-2 text-sm text-red-400 hover:text-red-300 underline"
+            type="button"
+            onClick={() => setWeekOffset((w) => w - 1)}
+            aria-label="Previous week"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
           >
-            Retry
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setWeekOffset(0)}
+            className="min-h-11 rounded-lg px-3 text-sm font-medium text-gray-800 hover:bg-gray-100"
+            aria-label="Go to this week"
+          >
+            {weekLabel === 'Week of' ? 'Week of ' : `${weekLabel}: `}
+            {format(weekStart, 'MMM d')} – {format(weekEnd, 'MMM d')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setWeekOffset((w) => w + 1)}
+            aria-label="Next week"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+          >
+            <ChevronRight className="h-5 w-5" />
           </button>
         </div>
       </div>
-    );
-  }
 
-  return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 ring-1 ring-white/10 overflow-hidden">
-      {/* Header */}
-      <div className="p-4 border-b border-white/10">
-        <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-          <CalendarIcon className="w-5 h-5" />
-          Weekly Schedule
-        </h3>
-      </div>
-      
-      {/* Content */}
-      <div className="p-4">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-white/10">
-                <th className="text-left py-2 px-3 text-sm font-medium text-foreground/80">Day</th>
-                <th className="text-left py-2 px-3 text-sm font-medium text-foreground/80">Hours</th>
-                <th className="text-left py-2 px-3 text-sm font-medium text-foreground/80">Break</th>
-              </tr>
-            </thead>
-            <tbody>
-              {DAYS.map(day => {
-                const daySchedule = schedule.find(s => s.day_of_week === day.value);
-
-                return (
-                  <tr key={day.value} className="border-b border-white/5 hover:bg-white/5">
-                    <td className="py-3 px-3 font-medium text-foreground">{day.label}</td>
-                    <td className="py-3 px-3 text-foreground/90">
-                      {daySchedule && daySchedule.start_time_local ? (
-                        <span>
-                          {formatTime(daySchedule.start_time_local)} - {formatTime(daySchedule.end_time_local)}
-                        </span>
-                      ) : (
-                        <span className="text-foreground/50 italic">Day Off</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-3 text-foreground/90">
-                      {daySchedule?.break_start ? (
-                        <span className="text-sm">
-                          {formatTime(daySchedule.break_start)} - {formatTime(daySchedule.break_end)}
-                        </span>
-                      ) : (
-                        <span className="text-foreground/40">-</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      {isLoading ? (
+        <div className="flex items-center justify-center p-10" role="status">
+          <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
+          <span className="ml-3 text-gray-600">Loading your week…</span>
         </div>
-        
-        {schedule.length === 0 && (
-          <div className="text-center py-8">
-            <p className="text-foreground/70">No schedule configured</p>
-            <p className="text-sm text-foreground/50 mt-1">Contact admin to set up your working hours</p>
+      ) : error ? (
+        <div className="p-4">
+          <div className="rounded-lg border border-red-200 bg-red-50 p-4" role="alert">
+            <p className="text-red-700">{error}</p>
+            <button onClick={load} className="mt-2 min-h-11 text-sm font-medium text-red-700 underline">
+              Try again
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <>
+          <ul className="divide-y divide-gray-100">
+            {days.map((d) => {
+              const key = format(d, 'yyyy-MM-dd');
+              const row = schedule.find((s) => s.schedule_date === key);
+              const off = isOff(d);
+              const working = !!row?.start_time_local && !off;
+              const today = isSameDay(d, new Date());
+              return (
+                <li key={key} className={`flex items-start justify-between gap-3 px-4 py-3 ${today ? 'bg-blue-50' : ''}`}>
+                  <div className="min-w-0">
+                    <p className="font-medium text-gray-900">
+                      {format(d, 'EEEE')}
+                      {today && <span className="ml-2 rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white">Today</span>}
+                    </p>
+                    <p className="text-xs text-gray-500">{format(d, 'MMM d')}</p>
+                  </div>
+                  <div className="text-right text-sm">
+                    {off ? (
+                      <>
+                        <p className="font-medium text-amber-700">Day off</p>
+                        {off.reason && <p className="max-w-[12rem] truncate text-xs text-gray-500">{off.reason}</p>}
+                      </>
+                    ) : working ? (
+                      <>
+                        <p className="font-medium text-gray-900">
+                          {formatTime(row!.start_time_local)} – {formatTime(row!.end_time_local)}
+                        </p>
+                        {row!.break_start && (
+                          <p className="text-xs text-gray-500">
+                            Break {formatTime(row!.break_start)} – {formatTime(row!.break_end)}
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="italic text-gray-500">Not working</p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {schedule.length === 0 && (
+            <div className="border-t border-gray-100 p-6 text-center">
+              <p className="text-gray-700">Your working hours are not set up yet</p>
+              <p className="mt-1 text-sm text-gray-500">Please ask your salon manager to add them.</p>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

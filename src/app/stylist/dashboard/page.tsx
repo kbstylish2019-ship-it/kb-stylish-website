@@ -10,7 +10,7 @@ import StylistSidebar from "@/components/stylist/StylistSidebar";
  * Stylist Dashboard Page (Server Component)
  * 
  * Security: Verifies stylist role before rendering
- * Features: Context-rich bookings, budget tracker, real-time updates
+ * Features: Context-rich bookings (today first, payment status), real-time updates
  * Privacy: Displays PII flags only; actual data accessed via audit-logged modal
  */
 async function createClient() {
@@ -69,9 +69,9 @@ export default async function StylistDashboardPage() {
     <DashboardLayout sidebar={<StylistSidebar />}>
       <div className="p-3 sm:p-4">
         <div className="mb-3 sm:mb-4">
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Dashboard</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Today</h1>
           <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            View your upcoming appointments and manage your schedule
+            Today's appointments first, then what is coming up. You can see who has paid and who pays at the salon.
           </p>
         </div>
         

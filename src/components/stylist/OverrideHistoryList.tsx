@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Badge } from '@/components/ui/custom-ui';
 import { Loader2, Clock, CheckCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { logError } from '@/lib/logging';
 
+/**
+ * Days off the stylist asked for. Build C (2 Dec 2026): light theme, plain words, no quota wording.
+ */
 interface Override {
   id: string;
   override_type: string;
@@ -21,7 +23,7 @@ interface OverrideHistoryListProps {
   refreshKey?: number;
 }
 
-export default function OverrideHistoryList({ userId, refreshKey }: OverrideHistoryListProps) {
+export default function OverrideHistoryList({ refreshKey }: OverrideHistoryListProps) {
   const [overrides, setOverrides] = useState<Override[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,20 +35,14 @@ export default function OverrideHistoryList({ userId, refreshKey }: OverrideHist
   async function loadOverrides() {
     setIsLoading(true);
     setError(null);
-
     try {
       const response = await fetch('/api/stylist/override/list');
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch overrides');
-      }
-
+      if (!response.ok) throw new Error('Failed to fetch overrides');
       const data = await response.json();
       setOverrides(data.overrides || []);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to load time off history';
-      setError(message);
-      logError('OverrideHistoryList', 'Load overrides failed', { error: message });
+      logError('OverrideHistoryList', 'Load overrides failed', { error: err instanceof Error ? err.message : String(err) });
+      setError("We couldn't load your days off. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -54,16 +50,15 @@ export default function OverrideHistoryList({ userId, refreshKey }: OverrideHist
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-
-  const upcoming = overrides.filter(o => new Date(o.start_date) >= today);
-  const past = overrides.filter(o => new Date(o.start_date) < today);
+  const upcoming = overrides.filter((o) => new Date(o.start_date) >= today);
+  const past = overrides.filter((o) => new Date(o.start_date) < today);
 
   if (isLoading) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-8 ring-1 ring-white/10">
+      <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm ring-1 ring-gray-100" role="status">
         <div className="flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-foreground/40" />
-          <span className="ml-3 text-foreground/70">Loading history...</span>
+          <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
+          <span className="ml-3 text-gray-600">Loading your days off…</span>
         </div>
       </div>
     );
@@ -71,14 +66,11 @@ export default function OverrideHistoryList({ userId, refreshKey }: OverrideHist
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-6 ring-1 ring-white/10">
-        <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4">
-          <p className="text-red-300 text-sm">{error}</p>
-          <button
-            onClick={loadOverrides}
-            className="mt-2 text-sm text-red-400 hover:text-red-300 underline"
-          >
-            Retry
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm ring-1 ring-gray-100">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4" role="alert">
+          <p className="text-sm text-red-700">{error}</p>
+          <button onClick={loadOverrides} className="mt-2 min-h-11 text-sm font-medium text-red-700 underline">
+            Try again
           </button>
         </div>
       </div>
@@ -86,95 +78,59 @@ export default function OverrideHistoryList({ userId, refreshKey }: OverrideHist
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 ring-1 ring-white/10 overflow-hidden">
-      {/* Header */}
-      <div className="p-4 border-b border-white/10">
-        <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-          <Clock className="w-5 h-5" />
-          Time Off History
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm ring-1 ring-gray-100">
+      <div className="border-b border-gray-200 p-4">
+        <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
+          <Clock className="h-5 w-5 text-gray-600" />
+          My days off
         </h3>
       </div>
-      
-      {/* Content */}
-      <div className="p-4 space-y-4">
-        {/* Upcoming */}
-        <div>
-          <h4 className="font-medium text-sm text-foreground/80 mb-3">Upcoming</h4>
-          {upcoming.length === 0 ? (
-            <div className="text-center py-6 bg-white/5 border border-white/10 rounded-lg">
-              <p className="text-sm text-foreground/60">No upcoming time off</p>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {upcoming.map(override => (
-                <div
-                  key={override.id}
-                  className="flex items-center justify-between p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg hover:bg-blue-500/15 transition"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium text-foreground">
-                        {format(new Date(override.start_date), 'EEEE, MMM d, yyyy')}
-                      </p>
-                      {override.override_type === 'stylist_vacation' && (
-                        <Badge variant="default" className="text-xs bg-blue-500/20 text-blue-300">
-                          Vacation
-                        </Badge>
-                      )}
-                    </div>
-                    {override.reason && (
-                      <p className="text-sm text-foreground/70 mt-1">{override.reason}</p>
-                    )}
-                    <p className="text-xs text-foreground/50 mt-1">
-                      Requested: {format(new Date(override.created_at), 'MMM d, yyyy')}
-                    </p>
-                  </div>
-                  <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
 
-        {/* Past */}
-        {past.length > 0 && (
-          <div>
-            <h4 className="font-medium text-sm text-foreground/80 mb-3">Past</h4>
-            <div className="space-y-2">
-              {past.slice(0, 5).map(override => (
-                <div
-                  key={override.id}
-                  className="flex items-center justify-between p-3 bg-white/5 rounded-lg opacity-75"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-foreground/70">
-                      {format(new Date(override.start_date), 'MMM d, yyyy')}
-                    </p>
-                    {override.reason && (
-                      <p className="text-xs text-foreground/50 mt-1">{override.reason}</p>
-                    )}
-                  </div>
-                  <CheckCircle className="w-4 h-4 text-foreground/40 flex-shrink-0" />
+      <div className="space-y-4 p-4">
+        {overrides.length === 0 ? (
+          <div className="py-6 text-center">
+            <Clock className="mx-auto mb-3 h-10 w-10 text-gray-300" />
+            <p className="text-gray-700">You have not asked for any days off</p>
+            <p className="mt-1 text-sm text-gray-500">Tap &ldquo;Ask for a day off&rdquo; above when you need one.</p>
+          </div>
+        ) : (
+          <>
+            <div>
+              <h4 className="mb-2 text-sm font-medium text-gray-700">Coming up</h4>
+              {upcoming.length === 0 ? (
+                <p className="rounded-lg border border-gray-200 bg-gray-50 py-4 text-center text-sm text-gray-600">No days off coming up</p>
+              ) : (
+                <div className="space-y-2">
+                  {upcoming.map((o) => (
+                    <div key={o.id} className="flex items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
+                      <div className="min-w-0">
+                        <p className="font-medium text-gray-900">{format(new Date(o.start_date), 'EEEE, MMM d, yyyy')}</p>
+                        {o.reason && <p className="mt-0.5 truncate text-sm text-gray-600">{o.reason}</p>}
+                      </div>
+                      <CheckCircle className="h-5 w-5 shrink-0 text-green-600" aria-label="Saved" />
+                    </div>
+                  ))}
                 </div>
-              ))}
-              {past.length > 5 && (
-                <p className="text-xs text-foreground/50 text-center pt-2">
-                  And {past.length - 5} more past requests
-                </p>
               )}
             </div>
-          </div>
-        )}
 
-        {/* Empty State */}
-        {overrides.length === 0 && (
-          <div className="text-center py-8">
-            <Clock className="w-12 h-12 text-foreground/20 mx-auto mb-3" />
-            <p className="text-foreground/70">No time off requests yet</p>
-            <p className="text-sm text-foreground/50 mt-1">
-              Click "Request Time Off" to get started
-            </p>
-          </div>
+            {past.length > 0 && (
+              <div>
+                <h4 className="mb-2 text-sm font-medium text-gray-700">Earlier</h4>
+                <div className="space-y-2">
+                  {past.slice(0, 5).map((o) => (
+                    <div key={o.id} className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 p-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-gray-700">{format(new Date(o.start_date), 'MMM d, yyyy')}</p>
+                        {o.reason && <p className="mt-0.5 truncate text-xs text-gray-500">{o.reason}</p>}
+                      </div>
+                    </div>
+                  ))}
+                  {past.length > 5 && <p className="pt-1 text-center text-xs text-gray-500">And {past.length - 5} earlier</p>}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

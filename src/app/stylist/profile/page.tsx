@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import StylistSidebar from "@/components/stylist/StylistSidebar";
 import StylistProfileForm from "@/components/stylist/StylistProfileForm";
+import Link from "next/link";
 
 export const dynamic = 'force-dynamic';
 
@@ -54,8 +55,51 @@ export default async function StylistProfilePage() {
       role_name: 'stylist'
     });
 
-  if (roleError || !isStylist) {
-    redirect('/?error=unauthorized');
+  // Build C (2 Dec 2026): a vendor / admin / customer who opens this page used to be bounced to "/?error=unauthorized"
+  // (or, if they got through, saw "We couldn't find your stylist profile"). Explain plainly and link to their own home.
+  if (!isStylist && !roleError) {
+    const [{ data: isAdmin }, { data: isVendor }] = await Promise.all([
+      supabase.rpc('user_has_role', { user_uuid: user.id, role_name: 'admin' }),
+      supabase.rpc('user_has_role', { user_uuid: user.id, role_name: 'vendor' }),
+    ]);
+    const links: { href: string; label: string }[] = [];
+    if (isAdmin) links.push({ href: '/admin/dashboard', label: 'Go to the admin dashboard' });
+    if (isVendor) links.push({ href: '/vendor/dashboard', label: 'Go to your vendor dashboard' });
+    links.push({ href: '/', label: 'Go to the home page' });
+    return (
+      <main className="mx-auto max-w-xl px-4 py-10">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <h1 className="text-xl font-semibold text-gray-900">This page is for stylists</h1>
+          <p className="mt-2 text-gray-600">
+            Your account is not a stylist account, so there is no stylist profile to show here.
+            If you should be a stylist, please ask your salon manager or the KB Stylish team to set you up.
+          </p>
+          <div className="mt-5 flex flex-col gap-2">
+            {links.map((l, i) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={`flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-medium ${
+                  i === 0 ? 'bg-blue-600 text-white hover:bg-blue-700' : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </main>
+    );
+  }
+  if (roleError) {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-10">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4" role="alert">
+          <p className="font-medium text-amber-900">We couldn&apos;t load this page.</p>
+          <p className="mt-1 text-sm text-amber-800">Please refresh and try again.</p>
+        </div>
+      </main>
+    );
   }
 
   const [{ data: sp, error: spError }, { data: up }] = await Promise.all([
@@ -73,9 +117,9 @@ export default async function StylistProfilePage() {
 
         {spError || !sp ? (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4" role="alert">
-            <p className="font-medium text-amber-900">We couldn&apos;t find your stylist profile.</p>
+            <p className="font-medium text-amber-900">Your stylist profile is not set up yet.</p>
             <p className="mt-1 text-sm text-amber-800">
-              {spError ? 'Please refresh the page. ' : ''}If this keeps happening, ask the KB Stylish team to check that your stylist account is set up.
+              {spError ? 'Please refresh the page. ' : ''}Please tell your salon manager. They can finish setting it up for you.
             </p>
           </div>
         ) : (

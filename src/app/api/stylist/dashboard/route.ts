@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { effectiveBudget } from '@/lib/crm/budget';
+import { paymentStatusFromIntent, isNewBooking } from '@/lib/stylist/dashboard';
 
 /**
  * API Route: GET /api/stylist/dashboard
@@ -9,7 +9,8 @@ import { effectiveBudget } from '@/lib/crm/budget';
  * 
  * Security: Requires 'stylist' role
  * Privacy: Returns flags only (hasAllergies), not raw PII
- * Returns: Upcoming bookings with customer history enrichment + budget status
+ * Returns: Upcoming bookings with customer history enrichment, payment status and a "new" flag.
+ * Build C (2 Dec 2026): stylists are salaried, so the leave-quota budget is no longer returned.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -88,19 +89,22 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // QA S-08 (2 Dec 2026): persist the monthly reset if it is due. Best-effort — the function ships in migration
-    // 20261202120000 and may not be applied yet; effectiveBudget() below makes the display right either way.
-    const { error: rollError } = await supabase.rpc('roll_my_override_budget_v1');
-    if (rollError && rollError.code !== 'PGRST202') {
-      console.warn('[stylist/dashboard] roll_my_override_budget_v1 failed:', rollError.message);
+    // Payment status + "new" flag. The history RPC does not return these, so read them straight from bookings
+    // (stylists may read their own bookings). If this lookup fails we still show the appointments — payment is then
+    // shown as "Pay at salon", never "Paid online", so we never claim money we cannot confirm.
+    const ids = (bookings || []).map((b: any) => b.booking_id).filter(Boolean);
+    const extra = new Map<string, { payment_intent_id: string | null; created_at: string | null }>();
+    if (ids.length > 0) {
+      const { data: extraRows, error: extraError } = await supabase
+        .from('bookings')
+        .select('id, payment_intent_id, created_at')
+        .in('id', ids);
+      if (extraError) {
+        console.warn('[stylist/dashboard] payment lookup failed:', extraError.message);
+      } else {
+        for (const r of extraRows || []) extra.set(r.id, { payment_intent_id: r.payment_intent_id, created_at: r.created_at });
+      }
     }
-
-    // Get stylist budget status
-    const { data: budget, error: budgetError } = await supabase
-      .from('stylist_override_budgets')
-      .select('*')
-      .eq('stylist_user_id', user.id)
-      .single();
 
     // Transform to camelCase for frontend
     const transformedBookings = (bookings || []).map((booking: any) => ({
@@ -117,6 +121,9 @@ export async function GET(request: NextRequest) {
       endTime: booking.end_time,
       status: booking.status,
       priceCents: booking.price_cents,
+      paymentStatus: paymentStatusFromIntent(extra.get(booking.booking_id)?.payment_intent_id),
+      createdAt: extra.get(booking.booking_id)?.created_at ?? null,
+      isNew: isNewBooking(extra.get(booking.booking_id)?.created_at),
       
       // History enrichment
       isRepeatCustomer: booking.is_repeat_customer,
@@ -133,10 +140,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      bookings: transformedBookings,
-      budget: budget ? (({ monthlyLimit, monthlyUsed, monthlyRemaining, emergencyRemaining, resetsAt }) => ({
-        monthlyLimit, monthlyUsed, monthlyRemaining, emergencyRemaining, resetsAt
-      }))(effectiveBudget(budget)) : null
+      bookings: transformedBookings
     });
 
   } catch (error) {

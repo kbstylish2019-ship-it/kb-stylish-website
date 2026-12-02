@@ -12,45 +12,36 @@ interface SchedulePageClientProps {
 }
 
 /**
- * Schedule Page Client Component
- * 
- * Main container for schedule management features.
- * Shows weekly schedule, time off history, and request modal.
+ * Schedule page: see your week, ask for a day off. No monthly limit on days off (stylists are salaried).
+ * Light theme to match the stylist dashboard (Build C, 2 Dec 2026).
  */
 export default function SchedulePageClient({ userId }: SchedulePageClientProps) {
   const [showModal, setShowModal] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   function handleOverrideCreated() {
-    // Trigger refresh of schedule and history
-    setRefreshKey(prev => prev + 1);
+    setRefreshKey((prev) => prev + 1);
     setShowModal(false);
   }
 
   return (
-    <div className="p-3 sm:p-4 space-y-3 sm:space-y-4">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+    <div className="space-y-4 p-3 sm:p-4">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Schedule Management</h1>
-          <p className="text-xs sm:text-sm text-foreground/70 mt-1">
-            Manage your working hours and time off requests
+          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">My working hours</h1>
+          <p className="mt-1 text-xs text-gray-600 sm:text-sm">
+            See your week and ask for a day off. Customers cannot book you on days you are off.
           </p>
         </div>
-        <Button onClick={() => setShowModal(true)} className="flex items-center gap-2 w-full sm:w-auto justify-center">
-          <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">Request Time Off</span>
-          <span className="sm:hidden">Time Off</span>
+        <Button onClick={() => setShowModal(true)} size="lg" className="flex min-h-12 w-full items-center justify-center gap-2 sm:w-auto">
+          <Plus className="h-4 w-4" />
+          Ask for a day off
         </Button>
       </div>
 
-      {/* Weekly Schedule */}
       <WeeklyScheduleView userId={userId} refreshKey={refreshKey} />
-
-      {/* Override History */}
       <OverrideHistoryList userId={userId} refreshKey={refreshKey} />
 
-      {/* Time Off Request Modal */}
       <TimeOffRequestModal
         isOpen={showModal}
         onClose={() => setShowModal(false)}
