@@ -68,9 +68,9 @@ export function Step4SpecialtySelection({
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold">Select Specialties</h2>
-      <p className="text-sm text-foreground/60">
-        Choose 1-5 areas of expertise for this stylist (minimum 1 required)
+      <h2 className="text-xl font-bold">What are they best at?</h2>
+      <p className="text-sm text-foreground/80">
+        Choose 1 to 5. Customers use this to find the right stylist.
       </p>
 
       {loading && (

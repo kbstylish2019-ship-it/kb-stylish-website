@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { Redis } from '@upstash/redis';
 import { unstable_noStore as noStore } from 'next/cache';
+import { logAuditEvent } from '@/lib/audit/logAuditEvent';
 
 // API client for server-side data fetching with multi-layered caching
 // Implements Production-Grade Blueprint v2.1 with:
@@ -1978,6 +1979,9 @@ export async function assignUserRole(
       return { success: false, message: error.message };
     }
 
+    if ((data as { success?: boolean } | null)?.success) {
+      await logAuditEvent(supabase, { action: 'role_assigned', category: 'governance', severity: roleName === 'admin' ? 'critical' : 'warning', targetType: 'user', targetId: userId, details: { role: roleName, expires: Boolean(expiresAt) } });
+    }
     return data as { success: boolean; message: string; };
   } catch (error: any) {
     console.error('assignUserRole error:', error);
@@ -2010,6 +2014,9 @@ export async function revokeUserRole(
       return { success: false, message: error.message };
     }
 
+    if ((data as { success?: boolean } | null)?.success) {
+      await logAuditEvent(supabase, { action: 'role_revoked', category: 'governance', severity: roleName === 'admin' ? 'critical' : 'warning', targetType: 'user', targetId: userId, details: { role: roleName } });
+    }
     return data as { success: boolean; message: string; };
   } catch (error: any) {
     console.error('revokeUserRole error:', error);

@@ -63,9 +63,9 @@ export default async function StylistOnboardPage() {
     >
       <div className="max-w-4xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold">Stylist Onboarding Wizard</h1>
-          <p className="text-sm text-foreground/60 mt-1">
-            Promote a user to stylist with full verification workflow
+          <h1 className="text-2xl font-bold">Add a new stylist</h1>
+          <p className="text-sm text-foreground/70 mt-1">
+            Seven short steps. Your progress is saved if you leave.
           </p>
         </div>
         

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { crmRpc } from '@/lib/crm/server';
+import { createClient } from '@/lib/supabase/server';
+import { logAuditEvent } from '@/lib/audit/logAuditEvent';
 import { customersToCsv, isCustomerSort, mapCustomerList, todayKathmandu } from '@/lib/crm/mapping';
 
 /**
@@ -29,6 +31,9 @@ export async function GET(request: NextRequest) {
   const list = mapCustomerList(res.data);
   // A payload we cannot read is a failure, not an empty export.
   if (!list) return NextResponse.json({ error: 'Could not read the customer data' }, { status: 502 });
+
+  // Item 13 (2 Dec 2026): a bulk customer export is the biggest data-access event we have. Fail-soft; counts only.
+  await logAuditEvent(await createClient(), { action: 'crm_customers_exported', category: 'data_access', severity: 'warning', targetType: 'crm_customer', details: { rows: list.rows.length, filtered: Boolean(sp.get('q') || sp.get('tag')) } });
 
   return new NextResponse(customersToCsv(list.rows), {
     status: 200,

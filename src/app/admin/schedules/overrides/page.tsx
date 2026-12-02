@@ -46,6 +46,7 @@ interface ScheduleOverride {
   priority: number;
   reason: string | null;
   created_at: string;
+  created_by?: string | null;
   stylist_display_name?: string | null;
 }
 
@@ -104,6 +105,7 @@ export default async function ScheduleOverridesPage() {
     priority: override.priority,
     reason: override.reason,
     created_at: override.created_at,
+    created_by: override.created_by ?? null,
     stylist_display_name: (override as any).stylist_profiles?.display_name || null
   }));
 
@@ -122,15 +124,23 @@ export default async function ScheduleOverridesPage() {
     >
       <div className="max-w-7xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold">Schedule Overrides</h1>
-          <p className="text-sm text-foreground/60 mt-1">
-            Manage business closures, stylist vacations, and scheduling events
+          <h1 className="text-2xl font-bold">Leave and closures</h1>
+          <p className="text-sm text-foreground/70 mt-1">
+            Block days when the salon is closed or a stylist is on leave. Customers cannot book those days.
           </p>
         </div>
         
-        <ScheduleOverridesClient 
+        {/* A failed lookup must not look like "nothing added yet" (empty-vs-wrong doctrine, 2 Dec 2026). */}
+        {overridesError && (
+          <div role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-200">
+            We could not load the existing leave and closures, so the list below may be incomplete. Please refresh before adding anything.
+          </div>
+        )}
+
+        <ScheduleOverridesClient
           initialOverrides={overridesWithNames}
           stylists={stylists || []}
+          currentAdminId={user.id}
         />
       </div>
     </DashboardLayout>

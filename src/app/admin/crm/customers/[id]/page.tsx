@@ -4,6 +4,8 @@ import { ArrowLeft, Mail, Phone } from 'lucide-react';
 import { CrmNotice, PointsChip, StatusBadge, crm } from '@/components/admin/crm/ui';
 import { FollowUpEditor, NotesPanel, TagsEditor } from '@/components/admin/crm/CustomerNotes';
 import { crmRpc } from '@/lib/crm/server';
+import { createClient } from '@/lib/supabase/server';
+import { logAuditEvent } from '@/lib/audit/logAuditEvent';
 import { formatKtmDate, formatKtmDateTime, formatNpr, mapCustomer360 } from '@/lib/crm/mapping';
 
 export const metadata = { title: 'Customer | CRM | KB Stylish Admin' };
@@ -35,6 +37,9 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
   if (raw && raw.found === false) notFound();
   const c = mapCustomer360(res.data);
   if (!c) return <CrmNotice outcome={{ status: 'bad_shape' }} what="This customer" />;
+
+  // Item 13: viewing a customer's full profile is PII access. Fail-soft until migration A13 is applied.
+  await logAuditEvent(await createClient(), { action: 'crm_customer_viewed', category: 'data_access', targetType: 'crm_customer', targetId: id });
 
   const suggestions = tagsRes.status === 'ok' && Array.isArray(tagsRes.data) ? tagsRes.data.map((t) => t.tag) : [];
   const p = c.profile;
