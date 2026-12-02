@@ -93,7 +93,7 @@ export default function RefundPolicyPage() {
           Approved refunds are ordinarily made to the original payment method. If that method is unavailable, we may arrange a
           bank transfer to an account verified as belonging to the purchaser or another lawful method agreed with you. Our
           target is to initiate an approved refund within 5–7 business days after approval and, where inspection is reasonably
-          necessary, receipt and verification of the returned product. Bank, wallet or card-provider processing may take
+          necessary, receipt and verification of the returned product. Bank or wallet processing may take
           additional time. Any mandatory statutory deadline prevails.
         </p>
       </S>

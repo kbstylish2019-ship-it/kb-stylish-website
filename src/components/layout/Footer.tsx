@@ -141,9 +141,9 @@ export default function Footer() {
 
             <div className="mt-5">
               <p className="mb-2 text-xs uppercase tracking-wide text-white/50">We accept</p>
-              {/* Khalti and card payments run live through checkout (cards via the NPX gateway). */}
+              {/* Payment methods live at checkout. Debit/credit cards are NOT accepted - do not list them. */}
               <div className="flex flex-wrap gap-2 text-xs font-medium">
-                {["Cash on delivery", "Khalti", "NPX", "Debit / Credit card"].map((m) => (
+                {["Cash on delivery", "Khalti", "NPX"].map((m) => (
                   <span key={m} className="rounded-md bg-white/10 px-2.5 py-1.5">
                     {m}
                   </span>

@@ -60,7 +60,7 @@ export default function OrderSummary({
       recommended: true,
     },
     { id: "khalti", label: "Khalti", sub: "Pay now with your Khalti wallet", icon: Smartphone },
-    { id: "npx", label: "Cards & bank (NPX)", sub: "Nepal Payment gateway", icon: CreditCard },
+    { id: "npx", label: "Bank & wallets (NPX)", sub: "Nepal Payment gateway", icon: CreditCard },
   ];
 
   return (
