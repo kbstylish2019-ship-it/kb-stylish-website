@@ -517,17 +517,19 @@ export default function VendorsPageClient({ initialData }: VendorsPageClientProp
                               <>
                                 <button
                                   onClick={() => handleApprove(vendor)}
-                                  className="rounded-lg p-2 hover:bg-gray-100 ring-1 ring-transparent hover:ring-gray-200"
+                                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200 hover:bg-gray-100 disabled:opacity-50"
                                   title="Approve Vendor"
                                 >
-                                  <CheckCircle className="h-4 w-4 text-emerald-600" />
+                                  <CheckCircle className="h-4 w-4 text-emerald-600" aria-hidden />
+                                  <span>Approve</span>
                                 </button>
                                 <button
                                   onClick={() => handleReject(vendor)}
-                                  className="rounded-lg p-2 hover:bg-gray-100 ring-1 ring-transparent hover:ring-gray-200"
+                                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200 hover:bg-gray-100 disabled:opacity-50"
                                   title="Reject Application"
                                 >
-                                  <XCircle className="h-4 w-4 text-red-600" />
+                                  <XCircle className="h-4 w-4 text-red-600" aria-hidden />
+                                  <span>Reject</span>
                                 </button>
                               </>
                             )}
@@ -535,42 +537,51 @@ export default function VendorsPageClient({ initialData }: VendorsPageClientProp
                             {vendor.verification_status === 'rejected' && (
                               <button
                                 onClick={() => handleReactivate(vendor)}
-                                className="rounded-lg p-2 hover:bg-gray-100 ring-1 ring-transparent hover:ring-gray-200"
+                                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200 hover:bg-gray-100 disabled:opacity-50"
                                 title="Reactivate Vendor"
                                 disabled={isLoading}
                               >
-                                <CheckCircle className="h-4 w-4 text-[#1976D2]" />
+                                <CheckCircle className="h-4 w-4 text-[#1976D2]" aria-hidden />
+                                  <span>Reactivate</span>
                               </button>
                             )}
                             
+                            {/* W-AD2 (2 Dec 2026): QA found "no way to undo an approval" on a verified vendor — the undo was here all
+                                along (Suspend, suspend_vendor RPC: bans the login and deactivates every product, with a
+                                confirm + reason dialog) but it was an unlabelled 16 px icon, found only by hovering for its
+                                tooltip. Every row action now carries a visible text label. Suspend is the safe undo:
+                                reject_vendor on a verified vendor would revoke the role but leave the products listed. */}
                             {vendor.verification_status === 'verified' && (
                               <>
                                 <button
                                   onClick={() => handleUpdateCommission(vendor)}
-                                  className="rounded-lg p-2 hover:bg-gray-100 ring-1 ring-transparent hover:ring-gray-200"
+                                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200 hover:bg-gray-100 disabled:opacity-50"
                                   title="Update Commission"
                                   disabled={isLoading}
                                 >
-                                  <DollarSign className="h-4 w-4 text-[#FFD400]" />
+                                  <DollarSign className="h-4 w-4 text-[#FFD400]" aria-hidden />
+                                  <span>Commission</span>
                                 </button>
                                 
                                 {isSuspended ? (
                                   <button
                                     onClick={() => handleActivate(vendor)}
-                                    className="rounded-lg p-2 hover:bg-gray-100 ring-1 ring-transparent hover:ring-gray-200"
+                                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200 hover:bg-gray-100 disabled:opacity-50"
                                     title="Activate Vendor"
                                     disabled={isLoading}
                                   >
-                                    <CheckCircle className="h-4 w-4 text-emerald-600" />
+                                    <CheckCircle className="h-4 w-4 text-emerald-600" aria-hidden />
+                                  <span>Activate</span>
                                   </button>
                                 ) : (
                                   <button
                                     onClick={() => handleSuspend(vendor)}
-                                    className="rounded-lg p-2 hover:bg-gray-100 ring-1 ring-transparent hover:ring-gray-200"
+                                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200 hover:bg-gray-100 disabled:opacity-50"
                                     title="Suspend Vendor"
                                     disabled={isLoading}
                                   >
-                                    <Ban className="h-4 w-4 text-red-600" />
+                                    <Ban className="h-4 w-4 text-red-600" aria-hidden />
+                                  <span>Suspend</span>
                                   </button>
                                 )}
                               </>

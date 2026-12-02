@@ -3,6 +3,7 @@ import React from "react";
 import type { OrderCosts, PaymentMethod } from "@/lib/types";
 import { formatNPR, cn } from "@/lib/utils";
 import { ShieldCheck, Banknote, CreditCard, Smartphone, Check } from "lucide-react";
+import { DELIVERY_POLICY } from "@/lib/constants/delivery";
 
 interface OrderSummaryProps {
   costs: OrderCosts;
@@ -25,6 +26,12 @@ interface OrderSummaryProps {
    * The underlying payment method id stays "cod" - the API contract is unchanged.
    */
   servicesOnly?: boolean;
+  /**
+   * QA W-04 (2 Dec 2026): delivery address is outside Kathmandu Valley. The summary used to read "Delivery: Free"
+   * there while the copy below said "we call you with the charge" - it now says the charge is confirmed by phone.
+   * undefined = no district chosen yet (keeps the neutral Valley wording).
+   */
+  outsideValley?: boolean;
 }
 
 export default function OrderSummary({
@@ -41,6 +48,7 @@ export default function OrderSummary({
   blockedReason = null,
   onBlockedAttempt,
   servicesOnly = false,
+  outsideValley = false,
 }: OrderSummaryProps) {
   // COD first and visually prominent: it is what first-time Nepali buyers pick (nothing to pay online).
   const paymentBtns: { id: PaymentMethod; label: string; sub: string; icon: React.ElementType; recommended?: boolean }[] = [
@@ -77,10 +85,17 @@ export default function OrderSummary({
         {!servicesOnly && (
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">Delivery</span>
-            <span className="font-medium tabular-nums text-foreground">
-              {costs.shipping > 0 ? formatNPR(costs.shipping) : "Free"}
+            <span className="text-right font-medium tabular-nums text-foreground" data-testid="delivery-charge">
+              {costs.shipping > 0
+                ? formatNPR(costs.shipping)
+                : outsideValley
+                  ? "We'll call you with the charge"
+                  : "Free"}
             </span>
           </div>
+        )}
+        {!servicesOnly && outsideValley && costs.shipping === 0 && (
+          <p className="text-xs text-amber-800">Total below is for your items only. The delivery charge is added when we call you.</p>
         )}
         {costs.discount > 0 && (
           <div className="flex items-center justify-between">
@@ -94,13 +109,11 @@ export default function OrderSummary({
           <span className="price text-2xl text-primary">{formatNPR(costs.total)}</span>
         </div>
         {!servicesOnly && (
-          <p className="text-xs text-muted-foreground">
-            Free delivery inside Kathmandu Valley. Outside the Valley we call you with the charge before dispatch.
-          </p>
+          <p className="text-xs text-muted-foreground">{DELIVERY_POLICY}</p>
         )}
       </div>
 
-      <fieldset className="mt-5">
+      <fieldset className="mt-5 scroll-mt-28" id="payment-methods">
         <legend className="mb-2 text-sm font-semibold text-foreground">Payment method</legend>
         <div className="grid grid-cols-1 gap-2">
           {paymentBtns.map((p) => {
@@ -146,12 +159,6 @@ export default function OrderSummary({
         </div>
       </fieldset>
 
-      {blockedReason && (
-        <p role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          {blockedReason}
-        </p>
-      )}
-
       {selectedPayment === "cod" && (
         <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
           {servicesOnly ? (
@@ -168,9 +175,25 @@ export default function OrderSummary({
         </p>
       )}
 
+      {/* QA W-01 (2 Dec 2026): the reason sat in a `title` tooltip that touch users never see. It is now visible
+          text directly above the button on every size, wired to it with aria-describedby, and tapping the greyed
+          button calls onBlockedAttempt, which scrolls to and focuses the first missing field. */}
+      {blockedReason && !isProcessing && (
+        <p
+          id="place-order-blocked-reason"
+          role="status"
+          aria-live="polite"
+          className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900"
+          data-testid="place-order-blocked-reason"
+        >
+          {blockedReason}
+        </p>
+      )}
+
       <button
         type="button"
         onClick={() => {
+          if (isProcessing) return;
           if (!placeOrderEnabled || !selectedPayment) {
             onBlockedAttempt?.();
             return;
@@ -178,14 +201,17 @@ export default function OrderSummary({
           onPlaceOrder();
         }}
         disabled={isProcessing}
+        aria-busy={isProcessing}
+        aria-describedby={blockedReason && !isProcessing ? "place-order-blocked-reason" : undefined}
+        data-testid="place-order"
         className={cn(
-          "mt-5 min-h-12 w-full rounded-[10px] px-5 text-base font-semibold shadow-sm transition-all duration-200",
+          blockedReason && !isProcessing ? "mt-2" : "mt-5",
+          "min-h-12 w-full rounded-[10px] px-5 text-base font-semibold shadow-sm transition-all duration-200",
           !selectedPayment || !placeOrderEnabled || isProcessing
             ? "cursor-not-allowed bg-muted text-muted-foreground"
             : "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg"
         )}
         aria-disabled={!placeOrderEnabled || !selectedPayment || isProcessing}
-        title={blockedReason ?? undefined}
       >
         {isProcessing ? (
           <span className="flex items-center justify-center gap-2">
@@ -193,7 +219,7 @@ export default function OrderSummary({
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            Processing...
+            {servicesOnly ? "Booking your appointment…" : "Placing your order…"}
           </span>
         ) : (
           <span className="flex items-center justify-center gap-2">
@@ -222,6 +248,12 @@ export default function OrderSummary({
             </div>
           </div>
         </div>
+      )}
+
+      {isProcessing && (
+        <p className="mt-2 text-center text-xs text-muted-foreground" role="status" aria-live="polite">
+          This can take a few seconds. Please don&apos;t close or refresh the page.
+        </p>
       )}
 
       {!isProcessing && (

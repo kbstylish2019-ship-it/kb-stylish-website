@@ -10,6 +10,7 @@ import { cookies } from 'next/headers';
 import VendorCtaButton from "@/components/vendor/VendorCtaButton";
 import { isAuthorizedComboVendor } from "@/lib/constants/combo";
 import VendorSidebar from '@/components/vendor/VendorSidebar';
+import VendorAccessNotice from '@/components/vendor/VendorAccessNotice';
 
 // Use real components in tests to avoid next/dynamic being mocked to null
 const isTest = process.env.NODE_ENV === "test";
@@ -76,7 +77,22 @@ export default async function VendorDashboardPage() {
     });
 
   if (roleError || !isVendor) {
-    redirect('/'); // Non-vendors redirected to home
+    // W-A1 (2 Dec 2026): used to be a silent redirect('/') — a pending applicant thought the link was broken.
+    // Tell them where their application stands instead. A failed lookup is reported as a failure, never as
+    // "you have not applied".
+    const { data: vendorProfile, error: profileError } = await supabase
+      .from('vendor_profiles')
+      .select('application_state, verification_status, business_name')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    return (
+      <VendorAccessNotice
+        applicationState={vendorProfile?.application_state ?? null}
+        verificationStatus={vendorProfile?.verification_status ?? null}
+        businessName={vendorProfile?.business_name ?? null}
+        lookupFailed={Boolean(roleError) || Boolean(profileError)}
+      />
+    );
   }
   
   // 3. Fetch live dashboard stats from Edge Function

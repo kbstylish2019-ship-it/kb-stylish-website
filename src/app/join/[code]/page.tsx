@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { Smartphone } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
 import { LoyaltyCard, LoyaltyQrCard } from '@/components/loyalty/LoyaltyCard';
+import { looksLikeReferralCode, inviterFirstName } from '@/lib/loyalty/referralCode';
+import ReferralJoinActions from './ReferralJoinActions';
 
 /**
  * Public mobile-first landing page behind the salon QR posters:
@@ -20,6 +22,38 @@ export const metadata = {
 };
 
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.kbstylish.mobile';
+
+/**
+ * Is this a real friend code, and whose? loyalty_referral_codes is owner-read only under RLS (anon has no grant), so
+ * the lookup uses the service role, server-side only, and returns nothing but a first name. If the service key is not
+ * configured the code's shape is trusted and the page says "A friend" - claim_referral_code re-validates the code
+ * at claim time, so a wrong code still cannot credit anything.
+ */
+async function lookupReferral(code: string): Promise<{ firstName: string | null } | null> {
+  if (!looksLikeReferralCode(code)) return null;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) return { firstName: null };
+  try {
+    const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: row, error } = await admin
+      .from('loyalty_referral_codes')
+      .select('user_id')
+      .eq('code', code)
+      .maybeSingle();
+    if (error) return { firstName: null }; // lookup failed, not "no such code": let the claim RPC decide
+    if (!row) return null; // genuinely unknown code -> the normal "that code isn't right" page
+    const { data: profile } = await admin
+      .from('user_profiles')
+      .select('display_name')
+      .eq('id', row.user_id)
+      .maybeSingle();
+    return { firstName: inviterFirstName(profile?.display_name) };
+  } catch {
+    return { firstName: null };
+  }
+}
 
 export default async function JoinLandingPage({
   params,
@@ -42,6 +76,10 @@ export default async function JoinLandingPage({
 
   const branchLabel = branch?.name?.replace('KB Stylish_', 'KB Stylish ');
   const deepLink = `kbstylish://join/${code}`;
+
+  // QA W-08 (2 Dec 2026): the friend code on /profile (KB-XXXXXX) opened "We couldn't find a salon" because this page
+  // only knew salon poster codes. Salon codes still win; a code shaped like a friend code is then looked up.
+  const referral = branch ? null : await lookupReferral(code);
 
   return (
     <main className="mx-auto flex min-h-[calc(100dvh-104px)] max-w-md flex-col items-center px-4 py-8 text-center">
@@ -98,12 +136,42 @@ export default async function JoinLandingPage({
             </div>
           </div>
         </>
+      ) : referral ? (
+        <>
+          <h1 className="mt-2 text-3xl font-extrabold text-foreground" data-testid="referral-welcome">
+            {referral.firstName ?? 'A friend'} invited you — join KB Stylish Rewards
+          </h1>
+          <p className="mt-3 text-muted-foreground">
+            Create your free account and your <b className="text-foreground">first loyalty stamp is on us</b>. Collect 5
+            stamps and your next booking is completely free.
+          </p>
+
+          <LoyaltyCard
+            className="mt-6 w-full text-left"
+            value={1}
+            goal={5}
+            unit="stamps"
+            tierName="Welcome stamp"
+            rewardText={`When you finish your first paid booking, ${referral.firstName ?? 'your friend'} gets a stamp too.`}
+          />
+
+          <div className="mt-6 w-full space-y-3">
+            <ReferralJoinActions code={code} />
+            <p className="text-xs text-muted-foreground">
+              Using the Android app?{' '}
+              <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-blue hover:underline">
+                Get it on Google Play
+              </a>{' '}
+              and enter <b className="font-mono text-foreground">{code}</b> in Profile → Rewards.
+            </p>
+          </div>
+        </>
       ) : (
         <>
           <h1 className="mt-2 text-2xl font-extrabold text-foreground">Hmm, that code isn&apos;t right</h1>
           <p className="mt-3 text-muted-foreground">
-            We couldn&apos;t find a salon for the code <b className="text-foreground">{code || '—'}</b>. Please check the
-            poster, or ask our staff for help.
+            We couldn&apos;t find a salon or a friend code matching <b className="text-foreground">{code || '—'}</b>.
+            Please check the poster or the link your friend sent, or ask our staff for help.
           </p>
         </>
       )}

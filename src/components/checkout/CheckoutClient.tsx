@@ -21,7 +21,7 @@ import {
   validateAddress,
   calculateCosts,
 } from "@/lib/mock/checkout";
-import { describeMissing } from "@/lib/checkout/address";
+import { describeMissing, isInsideValley, validateAddressFields } from "@/lib/checkout/address";
 
 export default function CheckoutClient() {
   const router = useRouter();
@@ -57,7 +57,9 @@ export default function CheckoutClient() {
 
   const [address, setAddress] = React.useState<Address>(getEmptyAddress());
   const [discountCode, setDiscountCode] = React.useState<string>("");
-  const [payment, setPayment] = React.useState<PaymentMethod | undefined>(undefined);
+  // QA W-02 (2 Dec 2026): Cash on delivery / Pay at the salon is always offered and tagged EASIEST, so it starts
+  // selected. Leaving it blank added a required tap that the disabled button did not explain (W-01).
+  const [payment, setPayment] = React.useState<PaymentMethod | undefined>("cod");
 
   // Persist the address across reloads. Sessions expire after ~1 hour, and placing
   // an order while logged out bounces to /auth/login?redirect=/checkout; on return
@@ -79,6 +81,9 @@ export default function CheckoutClient() {
 
   // Enhanced state management for order processing
   const [isProcessingOrder, setIsProcessingOrder] = useState(false);
+  // QA W-03 (2 Dec 2026): state updates are async, so two taps inside one render could both pass the
+  // `isProcessingOrder` check and send two create-order-intent requests. A ref flips synchronously.
+  const placingRef = React.useRef(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
   // The real ORD-... number. It is the only identifier /track-order accepts, so it
@@ -316,6 +321,38 @@ export default function CheckoutClient() {
     return null;
   }, [items.length, address, payment, servicesOnly]);
 
+  // QA W-04: undefined district (not chosen yet) counts as inside, so the summary keeps the neutral "Free" + policy line.
+  const outsideValley = !servicesOnly && Boolean(address.district?.trim()) && !isInsideValley(address.district);
+
+  // QA W-01 (2 Dec 2026): tapping the greyed Place order now takes the customer to the first thing that is missing
+  // (scroll + focus), instead of leaving them to find it. Field ids are the ones ShippingForm/ServiceDetailsForm render.
+  const onBlockedAttempt = React.useCallback(() => {
+    setAttemptedSubmit(true);
+    let targetId: string | null = null;
+    if (servicesOnly) {
+      const errs = serviceDetailsErrors(address);
+      if (errs.fullName) targetId = 'svc-fullName';
+      else if (errs.phone) targetId = 'svc-phone';
+    } else {
+      const errs = validateAddressFields(address);
+      const order = ['fullName', 'phone', 'region', 'district', 'city', 'area', 'landmark'] as const;
+      const first = order.find((k) => errs[k]);
+      if (first) targetId = first;
+    }
+    if (!targetId && !payment) targetId = 'payment-methods';
+    if (!targetId) return;
+    // Next frame, so the newly revealed error messages are laid out before we scroll.
+    requestAnimationFrame(() => {
+      const el = document.getElementById(targetId!);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const focusable = el.matches('input,select,textarea,button')
+        ? el
+        : el.querySelector<HTMLElement>('input,select,textarea,button');
+      focusable?.focus({ preventScroll: true });
+    });
+  }, [servicesOnly, address, payment]);
+
   /**
    * Production-ready order placement with real payment gateway integration
    */
@@ -329,15 +366,16 @@ export default function CheckoutClient() {
         // language for bookings instead of "out for delivery / pay cash to the rider".
         params.set('kind', orderKind);
         router.push(`/order-confirmation?${params.toString()}`);
-      }, 3000);
+        // QA W-03 (2 Dec 2026): was a fixed 3000 ms on top of the order call and the polling - about 3 s of the
+        // ~7 s the buyer waited. The success modal already shows the number; 1.5 s is enough to read it.
+      }, 1500);
       return () => clearTimeout(timer);
     }
   }, [orderSuccess, paymentIntentId, orderNumber, orderKind, router]);
 
   const onPlaceOrder = async () => {
-    if (!canPlaceOrder || isProcessingOrder || !payment) return;
-
-    // COD is now supported!
+    if (!canPlaceOrder || isProcessingOrder || placingRef.current || !payment) return;
+    placingRef.current = true;
 
     setIsProcessingOrder(true);
     setOrderError(null);
@@ -423,6 +461,7 @@ export default function CheckoutClient() {
         } else if (hasAuthError) {
           // Guest user trying to checkout - redirect to login page
           devLog('[CheckoutClient] Guest user detected, redirecting to login');
+          placingRef.current = false;
           setIsProcessingOrder(false);
           // Redirect to login page with return URL
           router.push('/auth/login?redirect=/checkout');
@@ -434,6 +473,7 @@ export default function CheckoutClient() {
           const base = response.error || 'Failed to process order. Please try again.';
           setOrderError(detailsStr ? `${base} — ${detailsStr}` : base);
         }
+        placingRef.current = false;
         setIsProcessingOrder(false);
         return;
       }
@@ -490,12 +530,13 @@ export default function CheckoutClient() {
         setOrderTotal(costs.total);
         setPaymentIntentId(response.payment_intent_id || null);
 
-        // Poll for order to be created (max 10 attempts, 1 second apart)
+        // Poll for the order row. QA W-03 (2 Dec 2026): 20 x 500 ms instead of 10 x 1000 ms - the same 10 s ceiling,
+        // but the worker's row is picked up up to ~0.5 s sooner on every poll that misses.
         if (response.payment_intent_id) {
           const confirmationResult = await cartAPI.pollOrderConfirmation(
             response.payment_intent_id,
-            10,  // maxAttempts
-            1000 // intervalMs
+            20,  // maxAttempts
+            500  // intervalMs
           );
 
           if (confirmationResult.success) {
@@ -514,13 +555,14 @@ export default function CheckoutClient() {
         // Cart will be cleared by the order-worker in the database
         // The store will sync on next page load
 
-        // Finalize state
+        // Finalize state. placingRef stays true on purpose: the order exists, a second tap must not create another.
         setIsProcessingOrder(false);
       }
 
     } catch (error) {
       console.error('[CheckoutClient] Order processing error:', error);
       setOrderError('An unexpected error occurred. Please try again.');
+      placingRef.current = false;
       setIsProcessingOrder(false);
     }
   };
@@ -743,7 +785,8 @@ export default function CheckoutClient() {
               onPlaceOrder={onPlaceOrder}
               placeOrderEnabled={canPlaceOrder}
               blockedReason={blockedReason}
-              onBlockedAttempt={() => setAttemptedSubmit(true)}
+              onBlockedAttempt={onBlockedAttempt}
+              outsideValley={outsideValley}
               isProcessing={isProcessingOrder}
               error={orderError}
               onClearError={clearOrderError}

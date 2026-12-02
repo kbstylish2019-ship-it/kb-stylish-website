@@ -310,7 +310,9 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
             onClick={() => setFilter(f)}
             variant={filter === f ? 'default' : 'outline'}
             size="sm"
-            className="capitalize"
+            aria-pressed={filter === f}
+            // QA W-09 (2 Dec 2026): size="sm" rendered 34 px tall on phones; 44 px is the tap minimum.
+            className="min-h-11 px-4 capitalize"
           >
             {f}
           </Button>
@@ -319,10 +321,11 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <input
           type="text"
           placeholder="Search by service or stylist..."
+          aria-label="Search your bookings by service or stylist"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           className="w-full pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)] placeholder:text-muted-foreground"
@@ -336,7 +339,7 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
           <div>
             <p className="font-medium text-red-300">Error loading bookings</p>
             <p className="text-sm text-red-800 dark:text-red-200/80 mt-1">{error}</p>
-            <Button onClick={fetchBookings} size="sm" variant="outline" className="mt-2">
+            <Button onClick={fetchBookings} size="sm" variant="outline" className="mt-2 min-h-11">
               Retry
             </Button>
           </div>
@@ -402,7 +405,7 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
                         onClick={() => setSelectedBooking(booking)}
                         size="sm"
                         variant="outline"
-                        className="sm:flex-none"
+                        className="min-h-11 px-4 sm:flex-none"
                       >
                         Details
                       </Button>
@@ -413,7 +416,7 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
                             <Button
                               disabled
                               size="sm"
-                              className="bg-green-500/20 text-green-300 cursor-not-allowed border border-green-500/30"
+                              className="min-h-11 bg-green-500/20 text-green-300 cursor-not-allowed border border-green-500/30"
                               
                             >
                               <Star className="h-4 w-4 mr-1 fill-yellow-400 text-yellow-400" />
@@ -426,7 +429,7 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
                                 setRatingModalOpen(true);
                               }}
                               size="sm"
-                              className="bg-[var(--kb-gold-dark)] text-black hover:brightness-110"
+                              className="min-h-11 bg-[var(--kb-gold-dark)] text-black hover:brightness-110"
                               
                             >
                               <Star className="h-4 w-4 mr-1" />
@@ -441,7 +444,7 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
                           onClick={() => handleRebook(booking)}
                           size="sm"
                           variant="outline"
-                          className="sm:flex-none"
+                          className="min-h-11 px-4 sm:flex-none"
                         >
                           Rebook
                         </Button>
@@ -453,7 +456,8 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
                           size="sm"
                           variant="outline"
                           disabled={cancellingId === booking.id}
-                          className="border-red-500/30 text-red-400 hover:bg-red-500/10"
+                          // Pushed to the far end so it does not sit flush against Rebook/Details (QA W-09).
+                          className="ml-auto min-h-11 border-red-500/30 px-4 text-red-400 hover:bg-red-500/10"
                         >
                           {cancellingId === booking.id ? (
                             <>
@@ -509,8 +513,10 @@ export default function MyBookingsClient({ userId }: { userId: string }) {
                 onClick={() => setSelectedBooking(null)}
                 size="sm"
                 variant="ghost"
+                aria-label="Close booking details"
+                className="min-h-11 min-w-11"
               >
-                ✕
+                <span aria-hidden="true">✕</span>
               </Button>
             </div>
 

@@ -216,8 +216,11 @@ export default function CartPageClient() {
                 </div>
               </dl>
 
-              <p className="mt-3 flex items-center gap-2 rounded-lg bg-emerald-50 p-2.5 text-xs font-medium text-emerald-800">
-                <Banknote className="h-4 w-4 shrink-0" /> Cash on delivery available
+              {/* QA W-05 (2 Dec 2026): a service-only cart said "Cash on delivery available" and listed returns.
+                  Appointments are not delivered or returned - they are paid at the salon (same wording as checkout). */}
+              <p className="mt-3 flex items-center gap-2 rounded-lg bg-emerald-50 p-2.5 text-xs font-medium text-emerald-800" data-testid="cart-pay-note">
+                <Banknote className="h-4 w-4 shrink-0" />{" "}
+                {servicesOnly ? "Pay at the salon after your service" : "Cash on delivery available"}
               </p>
 
               <button
@@ -245,9 +248,11 @@ export default function CartPageClient() {
                   </span>
                 </p>
               )}
-              <p className="mb-2 flex items-start gap-2">
-                <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-brand-blue" /> 7-day returns on unused products.
-              </p>
+              {!servicesOnly && (
+                <p className="mb-2 flex items-start gap-2">
+                  <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-brand-blue" /> 7-day returns on unused products.
+                </p>
+              )}
               <p className="flex items-start gap-2">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-blue" /> Questions?{" "}
                 <a href="tel:+9779801227448" className="font-medium text-brand-blue hover:underline">

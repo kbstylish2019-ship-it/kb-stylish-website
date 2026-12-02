@@ -392,13 +392,13 @@ export default function CustomerReviews({
             ) : eligibilityMessage && (
               <div className={`p-6 rounded-lg border ${
                 eligibilityMessage.includes('purchase')
-                  ? 'bg-blue-900/20 border-blue-600/30'
-                  : 'bg-yellow-900/30 border-yellow-600/30'
+                  ? 'bg-blue-50 border-blue-200'
+                  : 'bg-amber-50 border-amber-200'
               }`}>
                 <p className={`text-sm ${
                   eligibilityMessage.includes('purchase')
-                    ? 'text-blue-200'
-                    : 'text-yellow-200'
+                    ? 'text-blue-900'
+                    : 'text-amber-900'
                 }`}>
                   {eligibilityMessage}
                 </p>

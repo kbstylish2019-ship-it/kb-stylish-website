@@ -20,7 +20,7 @@ export const CRM_NAV = [
 export default function CrmSubNav() {
   const pathname = usePathname() ?? '';
   return (
-    <nav aria-label="CRM sections" className="print:hidden">
+    <nav aria-label="CRM sections" className="min-w-0 max-w-full print:hidden">
       <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
         {CRM_NAV.map((item) => {
           const active = 'exact' in item && item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);

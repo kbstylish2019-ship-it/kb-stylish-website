@@ -104,7 +104,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         </Link>
       </div>
 
-      <form method="get" action="/admin/crm/bookings" className={`${crm.card} grid gap-2 sm:grid-cols-2 lg:grid-cols-5`} role="search">
+      <form method="get" action="/admin/crm/bookings" className={`${crm.card} grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5`} role="search">
         <input type="hidden" name="view" value={view} />
         <input type="hidden" name="date" value={date} />
         <label className="sm:col-span-2 lg:col-span-1">
@@ -236,7 +236,7 @@ function WeekGrid({ start, grouped, today }: { start: string; grouped: Array<{ d
   const byDay = new Map(grouped.map((g) => [g.day, g.rows]));
   const days = Array.from({ length: 7 }, (_, i) => addDaysYmd(start, i));
   return (
-    <div className="grid gap-3 lg:grid-cols-7" data-testid="week-grid">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-7" data-testid="week-grid">
       {days.map((d) => {
         const rows = byDay.get(d) ?? [];
         return (

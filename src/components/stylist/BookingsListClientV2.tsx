@@ -235,7 +235,8 @@ export default function BookingsListClientV2({ userId }: { userId: string }) {
       todayRevenue: todayBookings.reduce((sum, b) => sum + b.priceCents, 0),
       upcomingCount: upcomingBookings.length,
       weeklyCompleted: weeklyBookings.length,
-      noShowRate: recentBookings.length > 0 ? (noShows.length / recentBookings.length) * 100 : 0
+      // null, not 0, when there is nothing to measure (W-S1, 2 Dec 2026): a new stylist was shown "0.0% Excellent".
+      noShowRate: recentBookings.length > 0 ? (noShows.length / recentBookings.length) * 100 : null
     };
   }, [bookings]);
 

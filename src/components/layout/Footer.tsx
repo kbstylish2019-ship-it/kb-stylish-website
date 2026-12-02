@@ -153,7 +153,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <p className="mt-8 rounded-xl bg-white/5 px-4 py-3 text-xs text-white/70">{DELIVERY_POLICY}</p>
+        <p className="mt-8 rounded-xl bg-black/20 px-4 py-3 text-xs text-white/70">{DELIVERY_POLICY}</p>
       </div>
 
       {/* Policies + company disclosure (KB Stylish Policies, effective 1 Nov 2026) */}

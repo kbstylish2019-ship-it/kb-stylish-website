@@ -29,7 +29,9 @@ const AdminStatCard = React.memo(function AdminStatCard({ title, value, subtitle
   return (
     <div className={cn("rounded-2xl border border-gray-200 bg-white p-4 ring-1 ring-gray-100 shadow-sm", className)}>
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        {/* min-w-0 flex-1 + overflow-wrap:anywhere: a long value ("NPR 1,23,456") wraps inside a half-width phone card
+            instead of spilling past its right edge (W-AD1, 2 Dec 2026). */}
+        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           <p className="text-xs font-medium text-gray-500">{title}</p>
           <div className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">{value}</div>
           {(subtitle || trend) && (

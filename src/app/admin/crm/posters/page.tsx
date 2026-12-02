@@ -46,5 +46,14 @@ export default async function PostersPage() {
     .not('referral_code', 'is', null)
     .order('name');
 
-  return <PostersClient branches={branches ?? []} />;
+  // W-AD3 (2 Dec 2026): salons without a code are silently absent from this sheet. Name them, so the owner knows
+  // to press "Generate code" on the Loyalty page instead of assuming every salon got a poster.
+  const { data: missing } = await supabase
+    .from('kb_branches')
+    .select('name')
+    .eq('is_active', true)
+    .is('referral_code', null)
+    .order('name');
+
+  return <PostersClient branches={branches ?? []} missing={(missing ?? []).map((m) => m.name as string)} />;
 }

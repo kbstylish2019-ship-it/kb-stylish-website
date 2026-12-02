@@ -213,6 +213,8 @@ export default function Header({ isAuthed = false }: HeaderProps) {
                 <button
                   type="button"
                   onClick={() => setUserMenuOpen((o) => !o)}
+                  // QA W-12 (2 Dec 2026): below lg this button is only an avatar, so it had no accessible name.
+                  aria-label={`Account menu${userInfo?.displayName ? ` for ${userInfo.displayName}` : ''}`}
                   aria-haspopup="menu"
                   aria-expanded={userMenuOpen}
                   className="flex h-11 items-center gap-2 rounded-[10px] px-2 text-primary hover:bg-secondary"

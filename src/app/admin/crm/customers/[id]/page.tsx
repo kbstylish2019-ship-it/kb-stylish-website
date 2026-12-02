@@ -89,7 +89,7 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
         {c.totals.noShows > 0 && <p className="mt-2 text-xs font-medium text-[#E53935]">{c.totals.noShows} no-show{c.totals.noShows > 1 ? 's' : ''}</p>}
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <TagsEditor userId={p.userId} tags={c.tags} suggestions={suggestions} />
         <FollowUpEditor userId={p.userId} followUp={c.followUp} />
       </div>
@@ -158,7 +158,7 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
         )}
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {/* Loyalty */}
         <section className={crm.card} aria-labelledby="loy-h">
           <div className="flex items-center justify-between gap-2">
@@ -238,7 +238,7 @@ function ledgerLabel(event: string, reason: string | null): string {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[10px] bg-[#F5F6F8] px-3 py-2">
+    <div className="min-w-0 rounded-[10px] bg-[#F5F6F8] px-3 py-2 [overflow-wrap:anywhere]">
       <dt className="text-xs text-[#6B7280]">{label}</dt>
       <dd className="text-base font-semibold tabular-nums text-[#111827]">{value}</dd>
     </div>

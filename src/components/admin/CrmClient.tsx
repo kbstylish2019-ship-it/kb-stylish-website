@@ -46,6 +46,35 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
     if (fresh) setStats(fresh);
   };
 
+  // W-AD3 (2 Dec 2026): salons with no code had no QR poster and no "enter this salon code" fallback, and there
+  // was no way to give them one short of SQL. "Generate code" calls an admin-checked route that applies the same
+  // rule the July 2026 backfill migration used (see src/lib/crm/branchCode.ts). It never overwrites a code.
+  const [codeBusy, setCodeBusy] = useState<string | null>(null);
+  const [codeNotice, setCodeNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleGenerateCode = async (branchId: string, branchName: string) => {
+    setCodeBusy(branchId);
+    setCodeNotice(null);
+    try {
+      const res = await fetch(`/api/admin/branches/${encodeURIComponent(branchId)}/referral-code`, { method: 'POST' });
+      const body = (await res.json().catch(() => null)) as { success?: boolean; code?: string; error?: string } | null;
+      if (!res.ok || !body?.success || !body.code) {
+        setCodeNotice({ type: 'error', text: body?.error || `Could not create a code for ${branchName}.` });
+        return;
+      }
+      const code = body.code;
+      setStats((s) => ({
+        ...s,
+        branches: s.branches?.map((b) => (b.branch_id === branchId ? { ...b, referral_code: code } : b)),
+      }));
+      setCodeNotice({ type: 'success', text: `${branchName} now has the code ${code}. Its poster is on the QR Posters page.` });
+    } catch {
+      setCodeNotice({ type: 'error', text: 'Network error — the code was not created. Please try again.' });
+    } finally {
+      setCodeBusy(null);
+    }
+  };
+
   const handleSaveConfig = async () => {
     setSaving(true);
     setNotice(null);
@@ -113,7 +142,7 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
           {config.program_name} — every completed paid stylist booking earns 1 stamp.
         </p>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <label className="block">
             <span className="text-sm font-medium text-neutral-700">Stamps for a free booking</span>
             <input
@@ -174,8 +203,8 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
       {/* Salon acquisition (QR posters) */}
       {stats.branches && stats.branches.length > 0 && (
         <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="text-lg font-semibold text-neutral-900">Salon Acquisition — QR Posters</h2>
               <p className="mt-1 text-sm text-neutral-500">
                 Welcome-stamp claims per salon and how many became paying customers.
@@ -190,6 +219,14 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
               Print QR Posters
             </Link>
           </div>
+          {codeNotice && (
+            <p
+              className={`mt-3 text-sm ${codeNotice.type === 'success' ? 'text-green-700' : 'text-red-600'}`}
+              role={codeNotice.type === 'error' ? 'alert' : 'status'}
+            >
+              {codeNotice.text}
+            </p>
+          )}
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm" data-testid="crm-branches-table">
               <thead>
@@ -208,7 +245,21 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
                     <td className="py-2 pr-4 text-neutral-900">
                       {b.branch_name.replace('KB Stylish_', '')}
                     </td>
-                    <td className="py-2 pr-4 font-mono text-neutral-600">{b.referral_code || '—'}</td>
+                    <td className="py-2 pr-4 font-mono text-neutral-600">
+                      {b.referral_code ? (
+                        b.referral_code
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleGenerateCode(b.branch_id, b.branch_name.replace('KB Stylish_', ''))}
+                          disabled={codeBusy !== null}
+                          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-[10px] border border-[#1E73BE] px-3 font-sans text-xs font-semibold text-[#1E73BE] hover:bg-[#1E73BE]/5 disabled:opacity-50"
+                          data-testid={`generate-code-${b.branch_id}`}
+                        >
+                          {codeBusy === b.branch_id ? 'Creating…' : 'Generate code'}
+                        </button>
+                      )}
+                    </td>
                     <td className="py-2 pr-4 text-neutral-600">{b.claims_this_month}</td>
                     <td className="py-2 pr-4 text-neutral-600">{b.claims_total}</td>
                     <td className="py-2 pr-4 text-neutral-600">

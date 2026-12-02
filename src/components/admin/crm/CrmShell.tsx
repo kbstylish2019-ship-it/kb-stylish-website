@@ -25,7 +25,10 @@ export default function CrmShell({ children }: { children: React.ReactNode }) {
           main > div { display: block !important; }
         }`}</style>
       )}
-      <div className="grid gap-4 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-6">
+      {/* grid-cols-[minmax(0,1fr)] on the phone (W-AD1, 2 Dec 2026): with no explicit column the implicit `auto`
+          track was sized by the tab strip's min-content (586 px), so every /admin/crm page laid out 586 px wide at a
+          390 px viewport and scrolled sideways by 196 px. A minmax(0,1fr) track lets the strip scroll inside itself. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-6">
         <CrmSubNav />
         <div className="min-w-0 space-y-4">{children}</div>
       </div>

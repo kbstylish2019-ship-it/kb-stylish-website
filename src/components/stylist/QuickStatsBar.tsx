@@ -9,7 +9,8 @@ interface QuickStats {
   todayRevenue: number;
   upcomingCount: number;
   weeklyCompleted: number;
-  noShowRate: number;
+  /** null = no bookings in the last 30 days, so there is no rate to show (W-S1). */
+  noShowRate: number | null;
 }
 
 interface QuickStatsBarProps {
@@ -39,6 +40,11 @@ export default function QuickStatsBar({ stats, loading }: QuickStatsBarProps) {
   }
 
   const formatCurrency = (cents: number) => `NPR ${(cents / 100).toFixed(0)}`;
+  // W-S1 (2 Dec 2026): with zero bookings the rate used to be 0 and was labelled "Excellent" — a verdict computed
+  // from nothing. No bookings now shows "—" / "No bookings yet".
+  const rate = stats.noShowRate;
+  const hasRate = rate !== null && Number.isFinite(rate);
+  const high = hasRate && (rate as number) > 5;
 
   return (
     <div 
@@ -93,20 +99,21 @@ export default function QuickStatsBar({ stats, loading }: QuickStatsBarProps) {
       </div>
 
       {/* No-Show Rate */}
-      <div className={`rounded-2xl border ${stats.noShowRate > 5 ? 'border-orange-300' : 'border-gray-200'} bg-white p-4 ring-1 ring-gray-100 shadow-sm`}>
+      <div className={`rounded-2xl border ${high ? 'border-orange-300' : 'border-gray-200'} bg-white p-4 ring-1 ring-gray-100 shadow-sm`}>
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-gray-500">No-Show Rate</span>
-          <AlertTriangle className={`w-4 h-4 ${stats.noShowRate > 5 ? 'text-orange-600' : 'text-gray-400'}`} />
+          <AlertTriangle className={`w-4 h-4 ${high ? 'text-orange-600' : 'text-gray-400'}`} />
         </div>
         <div className="space-y-1">
-          <p 
-            className={`text-2xl font-semibold ${stats.noShowRate > 5 ? 'text-orange-600' : 'text-gray-900'}`}
-            aria-label={`${stats.noShowRate}% no-show rate`}
+          <p
+            className={`text-2xl font-semibold ${high ? 'text-orange-600' : 'text-gray-900'}`}
+            aria-label={hasRate ? `${(rate as number).toFixed(1)}% no-show rate` : 'No no-show rate yet: no bookings in the last 30 days'}
+            data-testid="no-show-rate"
           >
-            {stats.noShowRate.toFixed(1)}%
+            {hasRate ? `${(rate as number).toFixed(1)}%` : '—'}
           </p>
           <p className="text-xs text-gray-500">
-            {stats.noShowRate > 5 ? 'Above average' : 'Excellent'}
+            {!hasRate ? 'No bookings yet' : high ? 'Above average' : 'Excellent'}
           </p>
         </div>
       </div>

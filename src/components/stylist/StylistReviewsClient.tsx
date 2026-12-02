@@ -53,7 +53,11 @@ export default function StylistReviewsClient({ ratings, stats }: Props) {
     ? ratings 
     : ratings.filter(r => r.rating === parseInt(filter));
 
+  // W-S1 (2 Dec 2026): a new stylist with zero reviews was shown "0.0 / 5.0 — Needs Improvement", a verdict computed
+  // from nothing. With no reviews the card now says "No reviews yet" and shows no score.
+  const hasReviews = stats.totalReviews > 0;
   const getRatingLabel = (rating: number) => {
+    if (!hasReviews) return 'No reviews yet';
     if (rating >= 4.5) return 'Excellent';
     if (rating >= 4.0) return 'Very Good';
     if (rating >= 3.5) return 'Good';
@@ -79,8 +83,8 @@ export default function StylistReviewsClient({ ratings, stats }: Props) {
             <div>
               <p className="text-sm font-medium text-muted-foreground">Average Rating</p>
               <div className="mt-2 flex items-baseline gap-2">
-                <h2 className="text-4xl font-bold">{stats.averageRating.toFixed(1)}</h2>
-                <span className="text-lg text-muted-foreground">/ 5.0</span>
+                <h2 className="text-4xl font-bold">{hasReviews ? stats.averageRating.toFixed(1) : '—'}</h2>
+                {hasReviews && <span className="text-lg text-muted-foreground">/ 5.0</span>}
               </div>
               <div className="mt-2 flex items-center gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -127,7 +131,7 @@ export default function StylistReviewsClient({ ratings, stats }: Props) {
               <p className="mt-2 text-sm text-green-600">
                 {stats.totalReviews > 0
                   ? `${Math.round(((stats.ratingDistribution[5] + stats.ratingDistribution[4]) / stats.totalReviews) * 100)}% positive`
-                  : '0% positive'}
+                  : 'No reviews yet'}
               </p>
             </div>
             <TrendingUp className="h-12 w-12 text-green-500" />
