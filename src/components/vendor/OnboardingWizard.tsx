@@ -1,334 +1,288 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { CheckCircle, Circle, ArrowRight, X, Loader2 } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import Link from 'next/link';
+import { CheckCircle2, Circle, ArrowRight, X, FileCheck2, Wallet, PackagePlus } from 'lucide-react';
+import FocusTrap from 'focus-trap-react';
 import { createClient } from '@/lib/supabase/client';
 
 /**
- * VENDOR ONBOARDING WIZARD
- * Version: 1.0 (Growth Engine - Phase 3)
- * 
- * Purpose: Guide new vendors through required onboarding steps
- * Triggers: Shows on first login after approval (onboarding_complete = false)
- * Steps: Profile → Payout → First Product
- * 
- * Features:
- * - Real-time progress tracking
- * - Dismissible (saves preference)
- * - Gamified progress bar
- * - Mobile responsive
+ * VENDOR ONBOARDING POPUP (item 18, rewritten 2 Dec 2026)
+ *
+ * Shown on /vendor/dashboard to an approved vendor who has not finished setting up.
+ * What it tells them: your application and documents are approved -> fill in your shop details ->
+ * add payout details -> add your first product.
+ *
+ * What changed from the first version (Growth Engine phase 3) and why:
+ *  - It polled Supabase every 5 seconds forever (3 queries per tick, plus console.log noise) and re-ran on every
+ *    window focus. Now: one check on open, one on return to the tab. Nothing else.
+ *  - "Dismiss" used sessionStorage, so it came back every new browser session, i.e. every morning. Now the choice is
+ *    remembered per vendor on this device (localStorage, wrapped in try/catch because it throws in private mode).
+ *  - Done is saved on the server (vendor_profiles.onboarding_complete). A vendor whose three steps are already done
+ *    is marked complete silently and never sees the popup (previously they had to find and press "Complete Setup").
+ *  - Dark-theme classes (which the light-mode overrides turned into grey-on-grey) replaced by the portal's light cards.
+ *  - 390px: bottom sheet that scrolls inside itself, 44px tap targets, no horizontal overflow.
+ *
+ * Not possible without a migration: remembering "dismissed" on the server (no column for it). Per-device is the
+ * honest limit and is stated in DONE.md.
  */
 
-interface OnboardingStep {
-  key: string;
+// The business profile (name etc.) is entered on the application form, so every approved vendor already has it and
+// /vendor/settings has no profile form: only payout details and the first product are left to do.
+type StepKey = 'payout' | 'product';
+
+interface Step {
+  key: StepKey;
   title: string;
   description: string;
-  completed: boolean;
+  cta: string;
   href: string;
+  icon: React.ReactNode;
+  completed: boolean;
 }
 
-interface OnboardingStatus {
-  complete: boolean;
-  profile_complete: boolean;
-  payout_complete: boolean;
-  product_complete: boolean;
-  current_step?: number;
+const STORAGE_PREFIX = 'kb_vendor_onboarding_dismissed:';
+
+function readDismissed(userId: string): boolean {
+  try {
+    return window.localStorage.getItem(STORAGE_PREFIX + userId) === '1';
+  } catch {
+    return false;
+  }
 }
+
+function writeDismissed(userId: string) {
+  try {
+    window.localStorage.setItem(STORAGE_PREFIX + userId, '1');
+  } catch {
+    // Private mode / blocked storage: the popup will simply show again next visit. Acceptable.
+  }
+}
+
+const BASE_STEPS: Omit<Step, 'completed'>[] = [
+  {
+    key: 'payout',
+    title: 'Add where to send your money',
+    description: 'Bank account, eSewa or Khalti. We pay you here once an order is delivered.',
+    cta: 'Add payout details',
+    href: '/vendor/settings',
+    icon: <Wallet className="h-5 w-5" aria-hidden="true" />,
+  },
+  {
+    key: 'product',
+    title: 'Add your first product',
+    description: 'A name, a photo, a price and how many you have. Then customers can buy it.',
+    cta: 'Add a product',
+    href: '/vendor/products',
+    icon: <PackagePlus className="h-5 w-5" aria-hidden="true" />,
+  },
+];
 
 export default function OnboardingWizard() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [showWizard, setShowWizard] = useState(false);
-  const [steps, setSteps] = useState<OnboardingStep[]>([
-    {
-      key: 'profile',
-      title: 'Complete Your Profile',
-      description: 'Add business details and contact information',
-      completed: false,
-      href: '/vendor/settings'
-    },
-    {
-      key: 'payout',
-      title: 'Setup Payout Details',
-      description: 'Configure how you\'ll receive payments',
-      completed: false,
-      href: '/vendor/settings'
-    },
-    {
-      key: 'product',
-      title: 'List Your First Product',
-      description: 'Add your first product to start selling',
-      completed: false,
-      href: '/vendor/products'
-    }
-  ]);
-  
-  const [currentStep, setCurrentStep] = useState(0);
-  
-  // Fetch onboarding status
-  const fetchStatus = useCallback(async () => {
+  const [ready, setReady] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [done, setDone] = useState<Record<StepKey, boolean>>({ payout: false, product: false });
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const finishedRef = useRef(false); // once marked complete in this page view, never re-open
+  const dismissedRef = useRef(false); // closed by the vendor in this page view
+
+  const check = useCallback(async () => {
+    // dismissedRef covers private mode, where localStorage throws and readDismissed() cannot remember the choice.
+    if (finishedRef.current || dismissedRef.current) return;
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      
-      if (!user) {
-        setShowWizard(false);
-        setLoading(false);
-        return;
-      }
-      
-      // Query vendor_profiles for onboarding status
-      const { data, error } = await supabase
+      if (!user) { setVisible(false); setReady(true); return; }
+      setUserId(user.id);
+
+      const { data: profile, error } = await supabase
         .from('vendor_profiles')
-        .select('onboarding_complete, business_name, user_id')
+        .select('onboarding_complete')
         .eq('user_id', user.id)
-        .single();
-      
-      if (error || !data) {
-        console.error('Error fetching onboarding status:', error);
-        setShowWizard(false);
-        setLoading(false);
-        return;
-      }
-      
-      // If onboarding is complete, don't show wizard
-      if (data.onboarding_complete) {
-        setShowWizard(false);
-        setLoading(false);
-        return;
-      }
-      
-      // Check if user dismissed wizard (but allow re-showing after navigation)
-      const dismissed = sessionStorage.getItem('onboarding_wizard_dismissed');
-      if (dismissed === 'true') {
-        setShowWizard(false);
-        setLoading(false);
-        return;
-      }
-      
-      // Determine step completion
-      const profileComplete = !!(data.business_name && data.business_name.length > 0);
-      
-      // Check payout methods via secure RPC
-      let payoutComplete = false;
+        .maybeSingle();
+
+      // A failed lookup is not "onboarding is done" and not "onboarding is needed": stay quiet rather than guess.
+      if (error || !profile) { setVisible(false); setReady(true); return; }
+      if (profile.onboarding_complete) { finishedRef.current = true; setVisible(false); setReady(true); return; }
+
+      let payoutDone = false;
       try {
-        const { data: paymentData } = await supabase.rpc('get_vendor_payment_methods');
-        if (paymentData?.success && paymentData?.data) {
-          payoutComplete = !!(
-            paymentData.data.bank_account_number ||
-            paymentData.data.esewa_number ||
-            paymentData.data.khalti_number
-          );
+        const { data: pm } = await supabase.rpc('get_vendor_payment_methods');
+        if (pm?.success && pm?.data) {
+          payoutDone = !!(pm.data.bank_account_number || pm.data.esewa_number || pm.data.khalti_number);
         }
-      } catch (err) {
-        console.error('Error checking payment methods:', err);
-      }
-      
-      // Check if vendor has products
-      const { count: productCount } = await supabase
+      } catch { /* leave as not done */ }
+
+      const { count } = await supabase
         .from('products')
         .select('id', { count: 'exact', head: true })
         .eq('vendor_id', user.id);
-      
-      const productComplete = (productCount || 0) > 0;
-      
-      // Update steps
-      const updatedSteps = [
-        { ...steps[0], completed: profileComplete },
-        { ...steps[1], completed: payoutComplete },
-        { ...steps[2], completed: productComplete },
-      ];
-      
-      setSteps(updatedSteps);
-      
-      // Find first incomplete step
-      const firstIncomplete = updatedSteps.findIndex(step => !step.completed);
-      setCurrentStep(firstIncomplete === -1 ? updatedSteps.length : firstIncomplete);
-      
-      // Show wizard if there are incomplete steps
-      // OR if all steps are complete but user hasn't clicked "Complete Setup" yet
-      const allStepsComplete = profileComplete && payoutComplete && productComplete;
-      
-      if (allStepsComplete) {
-        // All steps done - show completion screen with "Complete Setup" button
-        console.log('[OnboardingWizard] All steps complete! Showing completion screen...');
-        setShowWizard(true);
+
+      const next = {
+        payout: payoutDone,
+        product: (count ?? 0) > 0,
+      };
+      setDone(next);
+
+      if (next.payout && next.product) {
+        // Everything is already in place: record it and never show the popup. Failure to save is harmless; the next
+        // visit repeats this.
+        finishedRef.current = true;
+        setVisible(false);
+        await supabase
+          .from('vendor_profiles')
+          .update({ onboarding_complete: true, onboarding_completed_at: new Date().toISOString() })
+          .eq('user_id', user.id);
       } else {
-        // Some steps incomplete - show progress
-        setShowWizard(true);
+        setVisible(!readDismissed(user.id));
       }
-      
-      setLoading(false);
-    } catch (error) {
-      console.error('Error in fetchStatus:', error);
-      setShowWizard(false);
-      setLoading(false);
+      setReady(true);
+    } catch {
+      setVisible(false);
+      setReady(true);
     }
-  }, [steps]);
-  
-  useEffect(() => {
-    fetchStatus();
-    
-    // Re-check status when page becomes visible (user returns from settings)
-    const handleVisibilityChange = () => {
-      if (!document.hidden) {
-        console.log('[OnboardingWizard] Page visible, refreshing status...');
-        fetchStatus();
-      }
-    };
-    
-    // Re-check when window gains focus (user returns from another tab)
-    const handleFocus = () => {
-      console.log('[OnboardingWizard] Window focused, refreshing status...');
-      fetchStatus();
-    };
-    
-    // Re-check every 5 seconds while wizard is visible
-    const interval = setInterval(() => {
-      console.log('[OnboardingWizard] Auto-refresh status...');
-      fetchStatus();
-    }, 5000);
-    
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', handleFocus);
-    
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', handleFocus);
-    };
-  }, [fetchStatus]);
-  
-  const handleDismiss = useCallback(() => {
-    // Use sessionStorage instead of localStorage so wizard can reappear in new browser sessions
-    sessionStorage.setItem('onboarding_wizard_dismissed', 'true');
-    setShowWizard(false);
   }, []);
-  
-  const handleStepClick = useCallback((href: string) => {
-    router.push(href);
-  }, [router]);
-  
-  if (loading || !showWizard) {
-    return null;
-  }
-  
-  const completedCount = steps.filter(s => s.completed).length;
-  const progress = (completedCount / steps.length) * 100;
-  
+
+  useEffect(() => {
+    check();
+    // When the vendor comes back from Settings/Products in another tab, refresh the ticks. No timers.
+    const onVisible = () => { if (!document.hidden) check(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [check]);
+
+  const dismiss = useCallback(() => {
+    dismissedRef.current = true;
+    if (userId) writeDismissed(userId);
+    setVisible(false);
+  }, [userId]);
+
+  // Escape closes; page behind does not scroll while the sheet is open.
+  useEffect(() => {
+    if (!visible) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismiss(); };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [visible, dismiss]);
+
+  if (!ready || !visible) return null;
+
+  const steps: Step[] = BASE_STEPS.map(s => ({ ...s, completed: done[s.key] }));
+  const doneCount = steps.filter(s => s.completed).length;
+  // 4 milestones are shown: approval is already true by the time anyone sees this page.
+  const total = steps.length + 1;
+  const completedTotal = doneCount + 1;
+  const nextIndex = steps.findIndex(s => !s.completed);
+
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-[var(--kb-card-bg)] border border-white/10 rounded-2xl p-6 sm:p-8 max-w-2xl w-full mx-4 shadow-2xl ring-1 ring-white/10 max-h-[90vh] overflow-y-auto">
-        {/* Header with close button */}
-        <div className="flex items-start justify-between mb-6">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-bold mb-2">
-              Welcome to KB Stylish! 🎉
-            </h2>
-            <p className="text-sm sm:text-base text-foreground/60">
-              Let's get your vendor account set up in 3 quick steps
-            </p>
-          </div>
-          <button
-            onClick={handleDismiss}
-            className="p-2 hover:bg-white/10 rounded-lg transition"
-            aria-label="Dismiss wizard"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        
-        {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex justify-between text-sm text-foreground/60 mb-2">
-            <span>{completedCount} of {steps.length} completed</span>
-            <span>{Math.round(progress)}%</span>
-          </div>
-          <div className="h-3 bg-white/10 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-gradient-to-r from-[var(--kb-primary-brand)] to-[var(--kb-accent-gold)] transition-all duration-500 ease-out"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-        
-        {/* Steps */}
-        <div className="space-y-4 mb-8">
-          {steps.map((step, index) => (
-            <div
-              key={step.key}
-              className={`
-                flex items-start gap-4 p-4 rounded-lg border transition-all cursor-pointer
-                ${index === currentStep && !step.completed
-                  ? 'border-[var(--kb-primary-brand)]/50 bg-[var(--kb-primary-brand)]/10 ring-1 ring-[var(--kb-primary-brand)]/50' 
-                  : step.completed 
-                    ? 'border-emerald-500/20 bg-emerald-500/10'
-                    : 'border-white/10 bg-white/5'
-                }
-                ${!step.completed && 'hover:bg-white/10'}
-              `}
-              onClick={() => !step.completed && handleStepClick(step.href)}
-            >
-              <div className="mt-1 flex-shrink-0">
-                {step.completed ? (
-                  <CheckCircle className="h-6 w-6 text-emerald-400" />
-                ) : (
-                  <Circle className="h-6 w-6 text-foreground/40" />
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-semibold mb-1">{step.title}</h3>
-                <p className="text-sm text-foreground/60">{step.description}</p>
-              </div>
-              {index === currentStep && !step.completed && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleStepClick(step.href);
-                  }}
-                  className="px-4 py-2 bg-[var(--kb-primary-brand)] text-white rounded-lg hover:bg-[var(--kb-primary-brand)]/90 transition flex items-center gap-2 flex-shrink-0"
-                >
-                  <span className="hidden sm:inline">Start</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              )}
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      onClick={dismiss}
+    >
+      <FocusTrap focusTrapOptions={{ initialFocus: () => closeRef.current ?? undefined, allowOutsideClick: true, fallbackFocus: 'body' }}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vendor-onboarding-title"
+          onClick={e => e.stopPropagation()}
+          className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-gray-200 bg-white p-4 shadow-2xl sm:rounded-2xl sm:p-6"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 id="vendor-onboarding-title" className="text-xl font-bold text-gray-900">Welcome to KB Stylish</h2>
+              <p className="mt-1 text-sm text-gray-600">
+                You are approved. Two small steps and your shop is ready to take orders.
+              </p>
             </div>
-          ))}
-        </div>
-        
-        {/* Footer */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-white/10">
-          <button
-            onClick={handleDismiss}
-            className="text-sm text-foreground/60 hover:text-foreground transition"
-          >
-            I'll do this later
-          </button>
-          {completedCount === steps.length && (
             <button
-              onClick={async () => {
-                // Mark onboarding complete
-                const supabase = createClient();
-                const { data: { user } } = await supabase.auth.getUser();
-                if (user) {
-                  await supabase
-                    .from('vendor_profiles')
-                    .update({ 
-                      onboarding_complete: true,
-                      onboarding_completed_at: new Date().toISOString()
-                    })
-                    .eq('user_id', user.id);
-                }
-                setShowWizard(false);
-              }}
-              className="px-6 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg hover:shadow-lg hover:shadow-emerald-500/50 transition font-medium"
+              ref={closeRef}
+              type="button"
+              onClick={dismiss}
+              aria-label="Close. I will do this later"
+              className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100"
             >
-              Complete Setup 🚀
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
-          )}
+          </div>
+
+          <div className="mt-4">
+            <div className="mb-1 flex justify-between text-xs text-gray-600">
+              <span>{completedTotal} of {total} done</span>
+              <span>{Math.round((completedTotal / total) * 100)}%</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={completedTotal}>
+              <div className="h-full rounded-full bg-[#1976D2] transition-all" style={{ width: `${(completedTotal / total) * 100}%` }} />
+            </div>
+          </div>
+
+          <ol className="mt-4 space-y-3">
+            {/* Milestone 1 is always done here: you cannot see this page unless approved. */}
+            <li className="flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-gray-900">
+                  <FileCheck2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                  Application and documents approved
+                </p>
+                <p className="mt-0.5 text-xs text-gray-600">
+                  Our team checked your documents. If a document expires or changes, we will ask you for a new one.
+                </p>
+              </div>
+            </li>
+
+            {steps.map((s, i) => {
+              const isNext = i === nextIndex;
+              return (
+                <li
+                  key={s.key}
+                  className={`rounded-xl border p-3 ${
+                    s.completed ? 'border-emerald-200 bg-emerald-50'
+                    : isNext ? 'border-[#1976D2] bg-blue-50'
+                    : 'border-gray-200 bg-white'
+                  }`}
+                >
+                  <div className="flex gap-3">
+                    {s.completed
+                      ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
+                      : <Circle className="mt-0.5 h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-gray-900">
+                        {s.title}
+                        {s.completed && <span className="ml-2 text-xs font-medium text-emerald-700">Done</span>}
+                      </p>
+                      <p className="mt-0.5 text-xs text-gray-600">{s.description}</p>
+                      {!s.completed && (
+                        <Link
+                          href={s.href}
+                          className={`mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-medium ${
+                            isNext ? 'bg-[#1976D2] text-white hover:bg-[#1565C0]' : 'border border-gray-300 text-gray-800 hover:bg-gray-50'
+                          }`}
+                        >
+                          {s.cta}
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="mt-5 flex flex-col-reverse gap-2 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              type="button"
+              onClick={dismiss}
+              className="min-h-11 rounded-lg px-3 text-sm font-medium text-gray-600 hover:bg-gray-100"
+            >
+              I will do this later
+            </button>
+          </div>
         </div>
-      </div>
+      </FocusTrap>
     </div>
   );
 }

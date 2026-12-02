@@ -76,7 +76,7 @@ export default async function VendorSettingsPage() {
       <div className="mb-6">
         <Link 
           href="/vendor/dashboard"
-          className="inline-flex items-center gap-2 text-sm text-foreground/70 hover:text-foreground transition-colors"
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Dashboard

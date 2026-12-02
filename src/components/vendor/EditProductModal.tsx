@@ -12,7 +12,8 @@ import {
   updateVendorProduct, 
   updateInventoryQuantity, 
   addProductVariant,
-  updateProductVariant 
+  updateProductVariant,
+  deleteProductVariant 
 } from "@/app/actions/vendor";
 import { createClient } from "@/lib/supabase/client";
 import type { VendorProduct, ProductVariant, ProductImage } from "@/lib/apiClient";
@@ -33,7 +34,7 @@ type Tab = "basic" | "variants" | "inventory";
 
 const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "basic", label: "Basic Info", icon: <Package className="h-4 w-4" /> },
-  { id: "variants", label: "Variants & Pricing", icon: <DollarSign className="h-4 w-4" /> },
+  { id: "variants", label: "Variants", icon: <DollarSign className="h-4 w-4" /> },
   { id: "inventory", label: "Inventory", icon: <Grid className="h-4 w-4" /> },
 ];
 
@@ -65,6 +66,14 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
     type: 'adjustment' | 'purchase' | 'damage' | 'return';
     notes: string;
   }>>({});
+
+  // Variant delete confirmation + add-variant form + stock history
+  const [variantToDelete, setVariantToDelete] = useState<{ id: string; sku: string } | null>(null);
+  const [showAddVariant, setShowAddVariant] = useState(false);
+  const [newVariant, setNewVariant] = useState({ sku: "", price: "", quantity: "0" });
+  const [history, setHistory] = useState<Record<string, { id: string; movement_type: string; quantity_change: number; quantity_after: number; notes: string | null; created_at: string }[]>>({});
+  const [historyOpen, setHistoryOpen] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // Fetch categories
   useEffect(() => {
@@ -149,7 +158,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
     };
     
     fetchVariantDetails();
-  }, [product.id, product.variants]);
+  }, [product.id, product.variants, reloadKey]);
   
   // Handle basic info save
   const handleSaveBasicInfo = async () => {
@@ -251,6 +260,77 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
     }
   };
   
+  // Delete a variant (server hides it instead when it is in past orders / a combo)
+  const handleConfirmDeleteVariant = async () => {
+    if (!variantToDelete) return;
+    setIsSubmitting(true);
+    setError(null);
+    try {
+      const result = await deleteProductVariant(variantToDelete.id);
+      if (result.success) {
+        setSuccessMessage(result.message || 'Variant removed');
+        setTimeout(() => setSuccessMessage(null), 4000);
+        setReloadKey(k => k + 1);
+      } else {
+        setError(result.message || 'Could not delete variant');
+      }
+    } catch (err: any) {
+      setError(err.message || 'An error occurred');
+    } finally {
+      setVariantToDelete(null);
+      setIsSubmitting(false);
+    }
+  };
+
+  // Add a variant to this product
+  const handleAddVariant = async () => {
+    const sku = newVariant.sku.trim();
+    const price = parseFloat(newVariant.price);
+    const qty = parseInt(newVariant.quantity, 10);
+    if (!sku) { setError('Enter a SKU (a short code, e.g. SHAMPOO-250)'); return; }
+    if (!/^[A-Za-z0-9_-]{1,50}$/.test(sku)) { setError('SKU can only use letters, numbers, - and _'); return; }
+    if (Number.isNaN(price) || price < 0) { setError('Enter a valid price'); return; }
+    if (Number.isNaN(qty) || qty < 0) { setError('Starting stock cannot be negative'); return; }
+    setIsSubmitting(true);
+    setError(null);
+    try {
+      const result = await addProductVariant(product.id, sku, price, undefined, undefined, qty);
+      if (result.success) {
+        setSuccessMessage('Variant added');
+        setTimeout(() => setSuccessMessage(null), 3000);
+        setNewVariant({ sku: "", price: "", quantity: "0" });
+        setShowAddVariant(false);
+        setReloadKey(k => k + 1);
+      } else {
+        setError(result.message || 'Could not add variant');
+      }
+    } catch (err: any) {
+      setError(err.message || 'An error occurred');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Load the last 10 stock movements for a variant
+  const toggleHistory = async (variantId: string) => {
+    if (historyOpen === variantId) { setHistoryOpen(null); return; }
+    setHistoryOpen(variantId);
+    try {
+      const supabase = createClient();
+      const { data, error: hErr } = await supabase
+        .from('inventory_movements')
+        .select('id, movement_type, quantity_change, quantity_after, notes, created_at')
+        .eq('variant_id', variantId)
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (hErr) throw hErr;
+      setHistory(prev => ({ ...prev, [variantId]: data || [] }));
+    } catch (err) {
+      console.error('Error loading stock history:', err);
+      setHistory(prev => ({ ...prev, [variantId]: [] }));
+    }
+  };
+
   // Update local variant state
   const updateLocalVariant = (variantId: string, field: string, value: any) => {
     setVariants(prev => prev.map(v => 
@@ -281,7 +361,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-product-title"
-        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
       >
         {/* Backdrop */}
         <div 
@@ -290,9 +370,9 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
         />
         
         {/* Modal */}
-        <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-gray-200 bg-white shadow-xl">
+        <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-gray-200 bg-white shadow-xl">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 pb-4 border-b border-gray-200 shrink-0">
+          <div className="flex items-center justify-between p-4 sm:p-6 pb-4 border-b border-gray-200 shrink-0">
             <div>
               <h2 id="edit-product-title" className="text-xl font-semibold text-gray-900">
                 Edit Product
@@ -310,28 +390,28 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
           
           {/* Messages */}
           {error && (
-            <div className="mx-6 mt-4 rounded-xl border border-red-200 bg-red-50 p-3 flex items-center gap-2">
+            <div className="mx-4 sm:mx-6 mt-4 rounded-xl border border-red-200 bg-red-50 p-3 flex items-center gap-2">
               <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0" />
               <p className="text-sm text-red-600">{error}</p>
             </div>
           )}
           
           {successMessage && (
-            <div className="mx-6 mt-4 rounded-xl border border-green-200 bg-green-50 p-3 flex items-center gap-2">
+            <div className="mx-4 sm:mx-6 mt-4 rounded-xl border border-green-200 bg-green-50 p-3 flex items-center gap-2">
               <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
               <p className="text-sm text-green-600">{successMessage}</p>
             </div>
           )}
           
           {/* Tabs */}
-          <div className="px-6 pt-4 border-b border-gray-200 shrink-0">
-            <div className="flex gap-1">
+          <div className="px-4 sm:px-6 pt-4 border-b border-gray-200 shrink-0">
+            <div className="flex gap-1 overflow-x-auto">
               {tabs.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors",
+                    "flex shrink-0 items-center gap-2 px-3 sm:px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap",
                     activeTab === tab.id
                       ? "bg-gray-100 text-gray-900 border-b-2 border-[#1976D2]"
                       : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
@@ -345,7 +425,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
           </div>
           
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             {/* Basic Info Tab */}
             {activeTab === "basic" && (
               <div className="space-y-4">
@@ -416,7 +496,43 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                   <h3 className="text-sm font-medium text-gray-700">
                     Product Variants ({variants.length})
                   </h3>
+                  <button
+                    onClick={() => setShowAddVariant(v => !v)}
+                    className="flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#1976D2] px-3 text-sm font-medium text-[#1976D2] hover:bg-blue-50"
+                  >
+                    <Plus className="h-4 w-4" /> Add variant
+                  </button>
                 </div>
+
+                {showAddVariant && (
+                  <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-3">
+                    <p className="text-xs text-blue-700">A variant is one version you sell, e.g. 250 ml or 500 ml. Each has its own price and stock.</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">SKU (code)</label>
+                        <input type="text" value={newVariant.sku} onChange={(e) => setNewVariant(v => ({ ...v, sku: e.target.value }))}
+                          className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#1976D2]" placeholder="e.g. SHAMPOO-500" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Price (NPR)</label>
+                        <input type="number" inputMode="decimal" min="0" value={newVariant.price} onChange={(e) => setNewVariant(v => ({ ...v, price: e.target.value }))}
+                          className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#1976D2]" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Starting stock</label>
+                        <input type="number" inputMode="numeric" min="0" value={newVariant.quantity} onChange={(e) => setNewVariant(v => ({ ...v, quantity: e.target.value }))}
+                          className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#1976D2]" />
+                      </div>
+                    </div>
+                    <div className="flex gap-2 justify-end">
+                      <button onClick={() => setShowAddVariant(false)} className="min-h-[40px] rounded-lg px-3 text-sm text-gray-700 hover:bg-white">Cancel</button>
+                      <button onClick={handleAddVariant} disabled={isSubmitting}
+                        className="flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#1976D2] px-4 text-sm font-medium text-white hover:bg-[#1565C0] disabled:opacity-50">
+                        {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add
+                      </button>
+                    </div>
+                  </div>
+                )}
                 
                 {loadingVariants ? (
                   <div className="flex items-center justify-center py-8">
@@ -438,7 +554,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                             : "border-gray-200 bg-gray-50"
                         )}
                       >
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                           <div>
                             <label className="block text-xs font-medium text-gray-500 mb-1">SKU</label>
                             <input
@@ -483,8 +599,16 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                           </div>
                         </div>
                         
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <button
+                            onClick={() => setVariantToDelete({ id: variant.id, sku: variant.sku })}
+                            disabled={isSubmitting}
+                            className="flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Delete variant
+                          </button>
                         {variant.isModified && (
-                          <div className="mt-3 flex justify-end">
+                          <div className="flex justify-end">
                             <button
                               onClick={() => handleUpdateVariant(variant.id, variant)}
                               disabled={isSubmitting}
@@ -495,6 +619,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                             </button>
                           </div>
                         )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -531,7 +656,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                           key={variant.id}
                           className="rounded-xl border border-gray-200 bg-gray-50 p-4"
                         >
-                          <div className="flex items-center justify-between mb-3">
+                          <div className="flex flex-wrap items-center justify-between gap-1 mb-3">
                             <div>
                               <span className="font-medium text-gray-900">{variant.sku}</span>
                               <span className={cn(
@@ -560,7 +685,8 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => updateAdjustment(variant.id, 'change', adjustment.change - 1)}
-                                  className="p-1.5 rounded-lg border border-gray-300 hover:bg-gray-100"
+                                  className="p-2.5 rounded-lg border border-gray-300 hover:bg-gray-100"
+                                  aria-label="Remove one"
                                 >
                                   <Minus className="h-4 w-4" />
                                 </button>
@@ -572,7 +698,8 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                                 />
                                 <button
                                   onClick={() => updateAdjustment(variant.id, 'change', adjustment.change + 1)}
-                                  className="p-1.5 rounded-lg border border-gray-300 hover:bg-gray-100"
+                                  className="p-2.5 rounded-lg border border-gray-300 hover:bg-gray-100"
+                                  aria-label="Add one"
                                 >
                                   <Plus className="h-4 w-4" />
                                 </button>
@@ -597,7 +724,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                             
                             <div>
                               <label className="block text-xs font-medium text-gray-500 mb-1">
-                                Notes (optional)
+                                Note (needed for Adjustment / Damage)
                               </label>
                               <input
                                 type="text"
@@ -611,7 +738,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                             <div className="flex items-end">
                               <button
                                 onClick={() => handleInventoryAdjustment(variant.id)}
-                                disabled={isSubmitting || adjustment.change === 0 || newQuantity < 0}
+                                disabled={isSubmitting || adjustment.change === 0 || newQuantity < 0 || ((adjustment.type === 'adjustment' || adjustment.type === 'damage') && !adjustment.notes.trim())}
                                 className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#1976D2] text-white rounded-lg text-sm font-medium hover:bg-[#1565C0] disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
@@ -620,6 +747,42 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                             </div>
                           </div>
                           
+                          {(adjustment.type === 'adjustment' || adjustment.type === 'damage') && adjustment.change !== 0 && !adjustment.notes.trim() && (
+                            <p className="mt-2 text-xs text-amber-700">Please write a short note so you can find this change later.</p>
+                          )}
+                          <button
+                            onClick={() => toggleHistory(variant.id)}
+                            className="mt-3 text-xs font-medium text-[#1976D2] hover:underline"
+                          >
+                            {historyOpen === variant.id ? 'Hide stock history' : 'Show stock history'}
+                          </button>
+                          {historyOpen === variant.id && (
+                            <div className="mt-2 rounded-lg border border-gray-200 bg-white">
+                              {!history[variant.id] ? (
+                                <p className="p-3 text-xs text-gray-500">Loading...</p>
+                              ) : history[variant.id].length === 0 ? (
+                                <p className="p-3 text-xs text-gray-500">No stock changes recorded yet.</p>
+                              ) : (
+                                <ul className="divide-y divide-gray-100">
+                                  {history[variant.id].map(h => (
+                                    <li key={h.id} className="flex items-start justify-between gap-3 p-2.5 text-xs">
+                                      <div className="min-w-0">
+                                        <span className="font-medium capitalize text-gray-800">{h.movement_type}</span>
+                                        {h.notes && <span className="text-gray-500"> - {h.notes}</span>}
+                                        <div className="text-gray-400">{new Date(h.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
+                                      </div>
+                                      <div className="shrink-0 text-right">
+                                        <span className={h.quantity_change < 0 ? 'font-semibold text-red-600' : 'font-semibold text-green-600'}>
+                                          {h.quantity_change > 0 ? '+' : ''}{h.quantity_change}
+                                        </span>
+                                        <div className="text-gray-400">now {h.quantity_after}</div>
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          )}
                           {newQuantity < 0 && (
                             <p className="mt-2 text-xs text-red-600">
                               Cannot reduce below 0. Current stock: {variant.quantity || 0}
@@ -635,7 +798,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
           </div>
           
           {/* Footer */}
-          <div className="flex items-center justify-end px-6 py-4 border-t border-gray-200 shrink-0">
+          <div className="flex items-center justify-end px-4 sm:px-6 py-4 border-t border-gray-200 shrink-0">
             <button
               onClick={handleClose}
               className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg"
@@ -644,6 +807,25 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
             </button>
           </div>
         </div>
+
+        {variantToDelete && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-black/50" onClick={() => setVariantToDelete(null)} />
+            <div role="alertdialog" aria-modal="true" className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+              <h3 className="text-base font-semibold text-gray-900">Delete variant {variantToDelete.sku}?</h3>
+              <p className="mt-2 text-sm text-gray-600">
+                Its price and stock record will be removed. If it is already in an order or a combo, it is hidden instead so your history stays correct.
+              </p>
+              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button onClick={() => setVariantToDelete(null)} className="min-h-[44px] rounded-lg px-4 text-sm font-medium text-gray-700 hover:bg-gray-100">Cancel</button>
+                <button onClick={handleConfirmDeleteVariant} disabled={isSubmitting}
+                  className="min-h-[44px] rounded-lg bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">
+                  {isSubmitting ? 'Deleting...' : 'Delete variant'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </FocusTrap>
   );
