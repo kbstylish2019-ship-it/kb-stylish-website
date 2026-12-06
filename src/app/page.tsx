@@ -33,8 +33,10 @@ export const metadata: Metadata = {
 
 // Lazy load components for better performance
 const HeroBanner = dynamic(() => import("@/components/homepage/HeroBanner"), {
-  loading: () => <Skeleton className="h-[200px] rounded-2xl sm:h-[260px] lg:h-[320px]" />,
+  loading: () => <Skeleton className="aspect-[9/5] rounded-2xl sm:aspect-[3/1]" />,
 });
+
+const OfferPopup = dynamic(() => import("@/components/homepage/OfferPopup"));
 
 const CategoryStrip = dynamic(() => import("@/components/homepage/CategoryStrip"), {
   loading: () => <Skeleton className="h-24" />,
@@ -91,9 +93,10 @@ export default async function HomePage() {
       <section aria-label="Offers" className="mx-auto max-w-7xl px-3 pt-3 sm:px-4 sm:pt-4">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
           <div className="lg:col-span-3">
-            <Suspense fallback={<Skeleton className="h-[200px] rounded-2xl sm:h-[260px] lg:h-[320px]" />}>
+            <Suspense fallback={<Skeleton className="aspect-[9/5] rounded-2xl sm:aspect-[3/1]" />}>
               <HeroBanner />
             </Suspense>
+            <OfferPopup />
           </div>
           <div className="hidden lg:block">
             <AppCard className="h-full" />
