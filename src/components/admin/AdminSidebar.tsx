@@ -60,6 +60,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { id: "curation-stylists", label: "Featured Stylists", href: "/admin/curation/featured-stylists" },
       { id: "curation-specialties", label: "Specialties", href: "/admin/curation/specialties" },
       { id: "curation-recs", label: "Recommendations", href: "/admin/curation/recommendations" },
+      { id: "home-content", label: "Home Popup & Banners", href: "/admin/home-content" },
     ],
   },
   {
