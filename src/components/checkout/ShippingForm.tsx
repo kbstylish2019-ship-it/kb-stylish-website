@@ -116,7 +116,7 @@ export default function ShippingForm({
             onChange={(e) => onChange({ ...address, region: e.target.value, district: "" })}
             onBlur={blur("region")}
             aria-invalid={show("region")}
-            className={`${mark("region")} [&>option]:bg-white [&>option]:text-gray-900`}
+            className={`${mark("region")} [&>option]:bg-white [&>option]:text-ink`}
           >
             <option value="">Select province</option>
             {PROVINCES.map(p => <option key={p} value={p}>{p}</option>)}
@@ -135,7 +135,7 @@ export default function ShippingForm({
             onBlur={blur("district")}
             disabled={!address.region}
             aria-invalid={show("district")}
-            className={`${mark("district")} disabled:bg-muted disabled:text-muted-foreground [&>option]:bg-white [&>option]:text-gray-900`}
+            className={`${mark("district")} disabled:bg-muted disabled:text-muted-foreground [&>option]:bg-white [&>option]:text-ink`}
           >
             <option value="">{address.region ? "Select district" : "Choose a province first"}</option>
             {districts.map(d => <option key={d} value={d}>{d}</option>)}

@@ -18,7 +18,7 @@ export interface StylistProfileData {
 }
 
 const field =
-  'min-h-12 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-base text-[#111827] placeholder:text-gray-400 focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]/30';
+  'min-h-12 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-base text-ink placeholder:text-gray-400 focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]/30';
 
 /**
  * Stylist "My profile" form (QA S-07). Writes the stylist's own row in stylist_profiles under the existing RLS
@@ -58,7 +58,7 @@ export default function StylistProfileForm({ data }: { data: StylistProfileData 
     router.refresh();
   };
 
-  const err = (k: string) => (errors[k] ? <p className="mt-1 text-sm text-[#E53935]">{errors[k]}</p> : null);
+  const err = (k: string) => (errors[k] ? <p className="mt-1 text-sm text-sale">{errors[k]}</p> : null);
 
   return (
     <form onSubmit={save} className="space-y-6" noValidate data-testid="stylist-profile-form">

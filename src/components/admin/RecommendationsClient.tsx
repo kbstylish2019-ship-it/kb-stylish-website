@@ -342,7 +342,7 @@ export default function RecommendationsClient() {
       role={toast.tone === 'error' ? 'alert' : 'status'}
       className={cn(
         'fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-start gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg',
-        toast.tone === 'ok' ? 'bg-[var(--kb-brand)] text-white' : 'bg-[#E53935] text-white'
+        toast.tone === 'ok' ? 'bg-[var(--kb-brand)] text-white' : 'bg-sale text-white'
       )}
     >
       <span className="flex-1">{toast.text}</span>
@@ -356,7 +356,7 @@ export default function RecommendationsClient() {
     return (
       <div className="space-y-4">
         <div className={crm.card}>
-          <label htmlFor="rec-find" className="text-sm font-semibold text-[#111827]">
+          <label htmlFor="rec-find" className="text-sm font-semibold text-ink">
             Which product do you want to set suggestions for?
           </label>
           <div className="relative mt-2">
@@ -372,7 +372,7 @@ export default function RecommendationsClient() {
             />
           </div>
           {findState === 'loading' && <p className={cn(crm.muted, 'mt-3')}>Searching…</p>}
-          {findState === 'error' && <p className="mt-3 text-sm text-[#E53935]">Search failed. Please check your connection and try again.</p>}
+          {findState === 'error' && <p className="mt-3 text-sm text-sale">Search failed. Please check your connection and try again.</p>}
           {findState === 'ok' && findResults.length === 0 && (
             <p className={cn(crm.muted, 'mt-3')}>No active product matches “{debouncedFind}”.</p>
           )}
@@ -382,7 +382,7 @@ export default function RecommendationsClient() {
                 <li key={p.id}>
                   <button type="button" onClick={() => choose(p)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-gray-50">
                     <Thumb src={p.image} alt="" />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#111827]">{p.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{p.name}</span>
                     <span className="shrink-0 text-xs font-semibold text-[var(--kb-brand-blue)]">Open</span>
                   </button>
                 </li>
@@ -410,7 +410,7 @@ export default function RecommendationsClient() {
             </div>
           )}
           {sourcesState === 'ok' && sources.length === 0 && (
-            <div className="mt-3 rounded-lg border border-dashed border-gray-300 p-4 text-sm text-[#6B7280]">
+            <div className="mt-3 rounded-lg border border-dashed border-gray-300 p-4 text-sm text-ink-muted">
               No product has suggestions yet. Search for a product above to add the first ones — they appear on that
               product&apos;s page under &ldquo;Complete the Look&rdquo;.
             </div>
@@ -421,7 +421,7 @@ export default function RecommendationsClient() {
                 <li key={s.product.id}>
                   <button type="button" onClick={() => choose(s.product)} className="flex min-h-14 w-full items-center gap-3 py-2 text-left hover:bg-gray-50">
                     <Thumb src={s.product.image} alt="" />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#111827]">{s.product.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{s.product.name}</span>
                     <span className="shrink-0 rounded-full bg-[var(--kb-brand)]/5 px-2.5 py-0.5 text-xs font-semibold text-[var(--kb-brand)]">
                       {s.count} {s.count === 1 ? 'suggestion' : 'suggestions'}
                     </span>
@@ -445,8 +445,8 @@ export default function RecommendationsClient() {
       <div className={cn(crm.card, 'flex items-center gap-3')}>
         <Thumb src={selected.image} alt="" />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-[#6B7280]">Suggestions for</p>
-          <p className="truncate text-base font-semibold text-[#111827]">{selected.name}</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Suggestions for</p>
+          <p className="truncate text-base font-semibold text-ink">{selected.name}</p>
         </div>
         <a
           href={`/product/${selected.slug}`}
@@ -486,7 +486,7 @@ export default function RecommendationsClient() {
           </div>
         )}
         {recsState === 'ok' && recs.length === 0 && (
-          <div className="mt-3 rounded-lg border border-dashed border-gray-300 p-4 text-sm text-[#6B7280]">
+          <div className="mt-3 rounded-lg border border-dashed border-gray-300 p-4 text-sm text-ink-muted">
             Nothing suggested yet. Add 2–4 products that go well with this one.
           </div>
         )}
@@ -494,9 +494,9 @@ export default function RecommendationsClient() {
           <ol className="mt-3 space-y-2">
             {recs.map((rec, i) => (
               <li key={rec.id} className="flex items-center gap-2 rounded-lg border border-gray-200 p-2">
-                <span className="w-5 shrink-0 text-center text-xs font-semibold text-[#6B7280]">{i + 1}</span>
+                <span className="w-5 shrink-0 text-center text-xs font-semibold text-ink-muted">{i + 1}</span>
                 <Thumb src={rec.image} alt="" />
-                <span className="min-w-0 flex-1 truncate text-sm text-[#111827]">{rec.product_name}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-ink">{rec.product_name}</span>
                 <div className="flex shrink-0 items-center">
                   <button
                     type="button"
@@ -522,7 +522,7 @@ export default function RecommendationsClient() {
                     disabled={!!busy || orderDirty}
                     title={orderDirty ? 'Save the order first' : undefined}
                     aria-label={`Remove ${rec.product_name}`}
-                    className="inline-flex h-11 w-10 items-center justify-center rounded-lg text-[#E53935] hover:bg-red-50 disabled:opacity-30"
+                    className="inline-flex h-11 w-10 items-center justify-center rounded-lg text-sale hover:bg-red-50 disabled:opacity-30"
                   >
                     {busy === rec.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   </button>
@@ -544,7 +544,7 @@ export default function RecommendationsClient() {
         ) : (
           <div className="mt-4 rounded-lg border border-[var(--kb-brand-blue)]/30 bg-blue-50/40 p-3">
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor="rec-add" className="text-sm font-semibold text-[#111827]">
+              <label htmlFor="rec-add" className="text-sm font-semibold text-ink">
                 Add a product
               </label>
               <button
@@ -553,7 +553,7 @@ export default function RecommendationsClient() {
                   setAddOpen(false);
                   setAddQuery('');
                 }}
-                className="min-h-11 px-2 text-sm font-semibold text-[#6B7280]"
+                className="min-h-11 px-2 text-sm font-semibold text-ink-muted"
               >
                 Done
               </button>
@@ -573,7 +573,7 @@ export default function RecommendationsClient() {
             </div>
             {addState === 'idle' && <p className={cn(crm.muted, 'mt-2')}>Type at least 2 letters.</p>}
             {addState === 'loading' && <p className={cn(crm.muted, 'mt-2')}>Searching…</p>}
-            {addState === 'error' && <p className="mt-2 text-sm text-[#E53935]">Search failed. Please try again.</p>}
+            {addState === 'error' && <p className="mt-2 text-sm text-sale">Search failed. Please try again.</p>}
             {addState === 'ok' && addResults.length === 0 && <p className={cn(crm.muted, 'mt-2')}>No active product matches “{debouncedAdd}”.</p>}
             {addResults.length > 0 && (
               <ul className="mt-2 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
@@ -582,7 +582,7 @@ export default function RecommendationsClient() {
                   return (
                     <li key={p.id} className="flex min-h-14 items-center gap-3 px-3 py-2">
                       <Thumb src={p.image} alt="" />
-                      <span className="min-w-0 flex-1 truncate text-sm text-[#111827]">{p.name}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm text-ink">{p.name}</span>
                       {added ? (
                         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700">
                           <Check className="h-4 w-4" /> Added

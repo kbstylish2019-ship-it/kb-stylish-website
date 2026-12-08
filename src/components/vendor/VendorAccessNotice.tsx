@@ -42,7 +42,7 @@ export default function VendorAccessNotice({
     title = 'Your application is under review';
     body = (
       <>
-        Thanks for applying{businessName ? <> with <span className="font-medium text-[#111827]">{businessName}</span></> : null}. Our
+        Thanks for applying{businessName ? <> with <span className="font-medium text-ink">{businessName}</span></> : null}. Our
         team is checking your details and will get back to you within 1–2 business days. Your seller dashboard opens
         here as soon as you are approved.
       </>
@@ -69,8 +69,8 @@ export default function VendorAccessNotice({
   return (
     <main className="mx-auto flex min-h-[60vh] max-w-xl items-center px-4 py-16">
       <div className="w-full rounded-xl border border-gray-200 bg-white p-6 text-center shadow-sm" data-testid="vendor-access-notice">
-        <h1 className="text-xl font-semibold text-[#111827]">{title}</h1>
-        <p className="mt-2 text-sm text-[#6B7280]">{body}</p>
+        <h1 className="text-xl font-semibold text-ink">{title}</h1>
+        <p className="mt-2 text-sm text-ink-muted">{body}</p>
         {cta && (
           <div className="mt-5 flex justify-center">
             <Link

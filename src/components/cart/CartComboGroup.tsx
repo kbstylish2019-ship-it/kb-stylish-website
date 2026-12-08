@@ -54,10 +54,10 @@ export default function CartComboGroup({
               <span className="text-xs font-bold text-purple-600 bg-purple-100 px-2 py-0.5 rounded">
                 {COMBO_CONFIG.LABELS.BADGE}
               </span>
-              <h3 className="font-semibold text-gray-900">{comboGroup.combo_name}</h3>
+              <h3 className="font-semibold text-ink">{comboGroup.combo_name}</h3>
             </div>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-sm text-gray-500 line-through">
+              <span className="text-sm text-ink-muted line-through">
                 {formatNPR(originalPrice / 100)}
               </span>
               <span className="text-sm font-semibold text-purple-600">
@@ -115,11 +115,11 @@ export default function CartComboGroup({
 
             {/* Item Details */}
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-gray-900 truncate">
+              <div className="text-sm font-medium text-ink truncate">
                 {item.product?.name || 'Product'}
               </div>
               {item.variant && (
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-ink-muted">
                   {item.variant.options ? Object.values(item.variant.options).join(' / ') : ''}
                 </div>
               )}
@@ -127,7 +127,7 @@ export default function CartComboGroup({
 
             {/* Quantity & Price */}
             <div className="text-right">
-              <div className="text-xs text-gray-500">Qty: {item.quantity}</div>
+              <div className="text-xs text-ink-muted">Qty: {item.quantity}</div>
               <div className="text-sm font-medium text-gray-700">
                 {formatNPR(item.price_snapshot / 100)}
               </div>
@@ -138,7 +138,7 @@ export default function CartComboGroup({
 
       {/* Total */}
       <div className="mt-3 pt-3 border-t border-purple-200 flex justify-between items-center">
-        <span className="text-sm text-gray-600">Bundle Total</span>
+        <span className="text-sm text-ink-muted">Bundle Total</span>
         <span className="text-lg font-bold text-purple-600">
           {formatNPR(comboGroup.combo_price_cents / 100)}
         </span>
@@ -157,11 +157,11 @@ export default function CartComboGroup({
               <div className="flex items-center justify-center w-10 h-10 bg-red-100 rounded-full">
                 <AlertTriangle className="w-5 h-5 text-red-600" />
               </div>
-              <h3 id="remove-combo-title" className="text-lg font-semibold text-gray-900">
+              <h3 id="remove-combo-title" className="text-lg font-semibold text-ink">
                 {COMBO_CONFIG.LABELS.REMOVE_CONFIRM_TITLE}
               </h3>
             </div>
-            <p className="text-sm text-gray-600 mb-6">
+            <p className="text-sm text-ink-muted mb-6">
               {COMBO_CONFIG.LABELS.REMOVE_CONFIRM_MESSAGE}
             </p>
             <div className="flex gap-3 justify-end">

@@ -33,7 +33,7 @@ export function CardHeader({ children, className = '' }: CardProps) {
 
 export function CardTitle({ children, className = '' }: CardProps) {
   return (
-    <h3 className={`text-lg font-semibold text-gray-900 ${className}`}>
+    <h3 className={`text-lg font-semibold text-ink ${className}`}>
       {children}
     </h3>
   );
@@ -60,7 +60,7 @@ interface BadgeProps {
 export function Badge({ children, variant = 'default', className = '' }: BadgeProps) {
   const variants = {
     default: 'bg-blue-100 text-blue-800',
-    secondary: 'bg-gray-100 text-gray-800',
+    secondary: 'bg-gray-100 text-ink',
     outline: 'border border-gray-300 text-gray-700'
   };
 
@@ -133,7 +133,7 @@ export function Avatar({ children, className = '' }: AvatarProps) {
 
 export function AvatarFallback({ children, className = '' }: AvatarProps) {
   return (
-    <div className={`flex h-full w-full items-center justify-center rounded-full bg-gray-100 text-gray-600 font-medium text-sm ${className}`}>
+    <div className={`flex h-full w-full items-center justify-center rounded-full bg-gray-100 text-ink-muted font-medium text-sm ${className}`}>
       {children}
     </div>
   );

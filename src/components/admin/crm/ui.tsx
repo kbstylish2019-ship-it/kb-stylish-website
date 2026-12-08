@@ -6,16 +6,16 @@ import type { RpcOutcome } from '@/lib/crm/mapping';
 /** Shared class strings for the CRM screens (KB design tokens: navy #0B2A5B, blue #1E73BE, 12px cards, 10px controls, 44px taps). */
 export const crm = {
   card: 'rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4',
-  h2: 'text-base font-semibold text-[#111827]',
-  muted: 'text-sm text-[#6B7280]',
+  h2: 'text-base font-semibold text-ink',
+  muted: 'text-sm text-ink-muted',
   input:
-    'min-h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-[#111827] placeholder:text-gray-400 focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]/30',
+    'min-h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-ink placeholder:text-gray-400 focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]/30',
   btnPrimary:
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[var(--kb-brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--kb-brand-deep)] disabled:opacity-50',
   btnGhost:
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-gray-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-gray-50 disabled:opacity-50',
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-gray-300 bg-white px-4 text-sm font-semibold text-ink hover:bg-gray-50 disabled:opacity-50',
   btnDanger:
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[#E53935] px-4 text-sm font-semibold text-white hover:bg-[#c62f2c] disabled:opacity-50',
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-sale px-4 text-sm font-semibold text-white hover:bg-sale-dark disabled:opacity-50',
 };
 
 const STATUS_STYLE: Record<string, string> = {
@@ -24,7 +24,7 @@ const STATUS_STYLE: Record<string, string> = {
   in_progress: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
   completed: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   cancelled: 'bg-gray-100 text-gray-600 ring-gray-200',
-  no_show: 'bg-red-50 text-[#E53935] ring-red-200',
+  no_show: 'bg-red-50 text-sale ring-red-200',
 };
 
 export function StatusBadge({ status }: { status: string }) {
@@ -43,7 +43,7 @@ export function TagChip({ children }: { children: React.ReactNode }) {
 /** The "Loyalty points" gold chip: #C49400 on light surfaces per the design system. */
 export function PointsChip({ points, of }: { points: number; of?: number }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kb-gold)]/20 px-2.5 py-0.5 text-xs font-semibold text-[#8a6700]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kb-gold)]/20 px-2.5 py-0.5 text-xs font-semibold text-gold-deep">
       {points}
       {of ? `/${of}` : ''} ★
     </span>

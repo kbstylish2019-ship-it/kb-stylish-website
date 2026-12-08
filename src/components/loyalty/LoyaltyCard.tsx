@@ -35,7 +35,7 @@ export function LoyaltyCard({ value, goal, unit = "stamps", tierName = "KB Rewar
     <section
       aria-label="Loyalty card"
       className={cn(
-        "relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-[#123a7a] to-[var(--kb-brand)] p-5 text-white shadow-lg",
+        "relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-brand-mid to-[var(--kb-brand)] p-5 text-white shadow-lg",
         className
       )}
     >
@@ -43,7 +43,7 @@ export function LoyaltyCard({ value, goal, unit = "stamps", tierName = "KB Rewar
       <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gold/25 blur-2xl" />
 
       <div className="relative flex items-start justify-between">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-bold text-[#2b2200]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-bold text-gold-ink">
           <Crown className="h-3.5 w-3.5" aria-hidden="true" />
           {tierName}
         </span>

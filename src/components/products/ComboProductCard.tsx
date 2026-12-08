@@ -84,7 +84,7 @@ function ComboProductCard({ combo, onClick }: ComboProductCardProps) {
 
       {/* Info */}
       <div className="p-3">
-        <h3 className="text-sm text-gray-800 font-medium line-clamp-2 min-h-[40px] group-hover:text-purple-600 transition-colors">
+        <h3 className="text-sm text-ink font-medium line-clamp-2 min-h-[40px] group-hover:text-purple-600 transition-colors">
           {combo.name}
         </h3>
         
@@ -112,7 +112,7 @@ function ComboProductCard({ combo, onClick }: ComboProductCardProps) {
         </div>
 
         {combo.category && (
-          <p className="text-xs text-gray-500 mt-1">{combo.category}</p>
+          <p className="text-xs text-ink-muted mt-1">{combo.category}</p>
         )}
       </div>
     </Link>

@@ -38,7 +38,7 @@ export default function DashboardLayout({
               {/* Mobile: sidebar toggle */}
               <button
                 type="button"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-white p-2 text-gray-600 shadow-sm hover:bg-gray-50 lg:hidden"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-white p-2 text-ink-muted shadow-sm hover:bg-gray-50 lg:hidden"
                 onClick={() => setSidebarOpen((v) => !v)}
                 // QA W-12 (2 Dec 2026): icon-only toggle had no accessible name on /bookings and other dashboard pages.
                 aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
@@ -47,7 +47,7 @@ export default function DashboardLayout({
               >
                 {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
-              {title ? <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{title}</h1> : null}
+              {title ? <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1> : null}
             </div>
             {actions ? <div className="shrink-0">{actions}</div> : null}
           </div>

@@ -101,7 +101,7 @@ export function SelectItem({ value, children, onSelect, isSelected }: SelectItem
 
 export function SelectValue({ placeholder }: SelectValueProps) {
   return (
-    <span className="text-gray-500">
+    <span className="text-ink-muted">
       {placeholder}
     </span>
   );

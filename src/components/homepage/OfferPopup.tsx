@@ -102,8 +102,8 @@ export default function OfferPopup() {
               </div>
             )}
             <div className="px-5 pb-1 pt-4 text-center">
-              <h2 className="text-xl font-bold text-gray-900">{view.title}</h2>
-              {view.body ? <p className="mt-2 text-sm leading-relaxed text-gray-600">{view.body}</p> : null}
+              <h2 className="text-xl font-bold text-ink">{view.title}</h2>
+              {view.body ? <p className="mt-2 text-sm leading-relaxed text-ink-muted">{view.body}</p> : null}
             </div>
           </>
         )}
@@ -119,7 +119,7 @@ export default function OfferPopup() {
           <Link
             href={view.href}
             onClick={close}
-            className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-[var(--kb-brand-blue)] text-sm font-semibold text-white hover:bg-[#1863a6]"
+            className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-[var(--kb-brand-blue)] text-sm font-semibold text-white hover:bg-brand-blue-dark"
           >
             {cta}
           </Link>

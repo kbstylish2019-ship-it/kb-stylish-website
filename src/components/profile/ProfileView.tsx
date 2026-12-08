@@ -28,17 +28,17 @@ export default function ProfileView({ profile, email }: ProfileViewProps) {
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="break-words text-2xl font-bold text-[#111827]">{profile.display_name}</h2>
+            <h2 className="break-words text-2xl font-bold text-ink">{profile.display_name}</h2>
             {profile.is_verified && (
-              <span className="inline-flex items-center rounded-full bg-[var(--kb-gold)]/20 px-2 py-0.5 text-xs font-semibold text-[#8a6700]">Verified</span>
+              <span className="inline-flex items-center rounded-full bg-[var(--kb-gold)]/20 px-2 py-0.5 text-xs font-semibold text-gold-deep">Verified</span>
             )}
           </div>
-          {email && <p className="break-all text-sm text-[#6B7280]">{email}</p>}
-          <p className="text-sm text-[#6B7280]">
+          {email && <p className="break-all text-sm text-ink-muted">{email}</p>}
+          <p className="text-sm text-ink-muted">
             Customer since{" "}
             {new Date(profile.created_at).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Kathmandu" })}
           </p>
-          {profile.bio && <p className="mt-3 text-sm leading-relaxed text-[#111827]">{profile.bio}</p>}
+          {profile.bio && <p className="mt-3 text-sm leading-relaxed text-ink">{profile.bio}</p>}
         </div>
       </div>
     </section>

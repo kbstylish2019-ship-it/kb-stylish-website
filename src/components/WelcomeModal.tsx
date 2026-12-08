@@ -122,7 +122,7 @@ export default function WelcomeModal() {
         </div>
 
         {/* Bottom Action Bar - Compact and clean */}
-        <div className="bg-gradient-to-r from-[var(--kb-brand-blue)] to-[#0d47a1] px-4 py-3">
+        <div className="bg-gradient-to-r from-[var(--kb-brand-blue)] to-brand-deep px-4 py-3">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="text-center sm:text-left">
               <p className="text-white font-medium text-xs sm:text-sm">
@@ -134,7 +134,7 @@ export default function WelcomeModal() {
             </div>
             <button
               onClick={handleClose}
-              className="bg-[var(--kb-gold-bright)] text-gray-900 font-semibold px-4 py-1.5 rounded-full hover:bg-yellow-300 transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-offset-2 text-xs sm:text-sm whitespace-nowrap shadow-md"
+              className="bg-[var(--kb-gold-bright)] text-ink font-semibold px-4 py-1.5 rounded-full hover:bg-yellow-300 transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-offset-2 text-xs sm:text-sm whitespace-nowrap shadow-md"
             >
               Explore Products
             </button>

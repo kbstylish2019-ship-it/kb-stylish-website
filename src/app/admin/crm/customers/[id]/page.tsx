@@ -58,14 +58,14 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
             {initial}
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="break-words text-xl font-semibold text-[#111827]">{p.name}</h2>
+            <h2 className="break-words text-xl font-semibold text-ink">{p.name}</h2>
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
               {p.phone ? (
                 <a href={`tel:${p.phone}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--kb-brand-blue)]">
                   <Phone className="h-4 w-4" aria-hidden /> {p.phone}
                 </a>
               ) : (
-                <span className="inline-flex min-h-11 items-center gap-1.5 text-sm text-[#6B7280]">
+                <span className="inline-flex min-h-11 items-center gap-1.5 text-sm text-ink-muted">
                   <Phone className="h-4 w-4" aria-hidden /> No phone on file
                 </span>
               )}
@@ -75,13 +75,13 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
                 </a>
               )}
             </div>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-ink-muted">
               Joined {formatKtmDate(p.joinedAt)}
               {p.lastSignInAt ? ` · Last signed in ${formatKtmDate(p.lastSignInAt)}` : ''}
               {p.marketingConsent ? ' · OK to send offers' : ''}
             </p>
             {p.roles.some((r) => r !== 'customer') && (
-              <p className="mt-1 text-xs text-[#6B7280]">Also: {p.roles.filter((r) => r !== 'customer').join(', ')}</p>
+              <p className="mt-1 text-xs text-ink-muted">Also: {p.roles.filter((r) => r !== 'customer').join(', ')}</p>
             )}
           </div>
         </div>
@@ -91,7 +91,7 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
           <Metric label="Bookings" value={`${c.totals.bookingsCompleted} done / ${c.totals.bookingsCount}`} />
           <Metric label="Last visit" value={c.totals.lastVisit ? formatKtmDate(c.totals.lastVisit) : '—'} />
         </dl>
-        {c.totals.noShows > 0 && <p className="mt-2 text-xs font-medium text-[#E53935]">{c.totals.noShows} no-show{c.totals.noShows > 1 ? 's' : ''}</p>}
+        {c.totals.noShows > 0 && <p className="mt-2 text-xs font-medium text-sale">{c.totals.noShows} no-show{c.totals.noShows > 1 ? 's' : ''}</p>}
       </section>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -113,13 +113,13 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
             {c.bookings.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#111827]">{b.serviceName ?? 'Service'}</p>
-                  <p className="text-xs text-[#6B7280]">
+                  <p className="text-sm font-medium text-ink">{b.serviceName ?? 'Service'}</p>
+                  <p className="text-xs text-ink-muted">
                     {formatKtmDateTime(b.startTime)}
                     {b.stylistName ? ` · ${b.stylistName}` : ''}
                     {b.branchName ? ` · ${b.branchName.replace('KB Stylish_', '')}` : ''}
                   </p>
-                  {b.notes && <p className="mt-0.5 text-xs italic text-[#6B7280]">&ldquo;{b.notes}&rdquo;</p>}
+                  {b.notes && <p className="mt-0.5 text-xs italic text-ink-muted">&ldquo;{b.notes}&rdquo;</p>}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold tabular-nums">{formatNpr(b.priceCents)}</span>
@@ -146,7 +146,7 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
                   <Link href={`/track-order?order_number=${encodeURIComponent(o.orderNumber)}`} className="text-sm font-medium text-[var(--kb-brand)] hover:underline">
                     #{o.orderNumber}
                   </Link>
-                  <p className="text-xs text-[#6B7280]">
+                  <p className="text-xs text-ink-muted">
                     {formatKtmDate(o.createdAt)}
                     {o.paymentMethod ? ` · ${o.paymentMethod.toUpperCase()}` : ''}
                   </p>
@@ -184,10 +184,10 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
               {c.loyalty.ledger.map((e, i) => (
                 <li key={i} className="flex items-center justify-between gap-2 py-2 text-sm">
                   <span className="min-w-0">
-                    <span className="text-[#111827]">{ledgerLabel(e.eventType, e.reason)}</span>
-                    <span className="ml-2 text-xs text-[#6B7280]">{formatKtmDate(e.createdAt)}</span>
+                    <span className="text-ink">{ledgerLabel(e.eventType, e.reason)}</span>
+                    <span className="ml-2 text-xs text-ink-muted">{formatKtmDate(e.createdAt)}</span>
                   </span>
-                  <span className={`shrink-0 font-semibold tabular-nums ${e.stampsDelta < 0 ? 'text-[#E53935]' : 'text-[#8a6700]'}`}>
+                  <span className={`shrink-0 font-semibold tabular-nums ${e.stampsDelta < 0 ? 'text-sale' : 'text-gold-deep'}`}>
                     {e.stampsDelta > 0 ? '+' : ''}
                     {e.stampsDelta} ★
                   </span>
@@ -221,9 +221,9 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
             ) : (
               <ul className="mt-2 space-y-1.5 text-sm">
                 {p.addresses.map((a) => (
-                  <li key={a.id} className="text-[#111827]">
+                  <li key={a.id} className="text-ink">
                     {[a.street, a.city, a.province].filter(Boolean).join(', ')}
-                    {a.isDefault && <span className="ml-2 text-xs text-[#6B7280]">(default)</span>}
+                    {a.isDefault && <span className="ml-2 text-xs text-ink-muted">(default)</span>}
                   </li>
                 ))}
               </ul>
@@ -243,9 +243,9 @@ function ledgerLabel(event: string, reason: string | null): string {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 rounded-[10px] bg-[#F5F6F8] px-3 py-2 [overflow-wrap:anywhere]">
-      <dt className="text-xs text-[#6B7280]">{label}</dt>
-      <dd className="text-base font-semibold tabular-nums text-[#111827]">{value}</dd>
+    <div className="min-w-0 rounded-[10px] bg-page px-3 py-2 [overflow-wrap:anywhere]">
+      <dt className="text-xs text-ink-muted">{label}</dt>
+      <dd className="text-base font-semibold tabular-nums text-ink">{value}</dd>
     </div>
   );
 }
@@ -253,8 +253,8 @@ function Metric({ label, value }: { label: string; value: string }) {
 function Row({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="flex flex-wrap justify-between gap-2">
-      <dt className="text-[#6B7280]">{label}</dt>
-      <dd className={`font-medium text-[#111827] ${mono ? 'font-mono tracking-wider' : ''}`}>{value}</dd>
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className={`font-medium text-ink ${mono ? 'font-mono tracking-wider' : ''}`}>{value}</dd>
     </div>
   );
 }

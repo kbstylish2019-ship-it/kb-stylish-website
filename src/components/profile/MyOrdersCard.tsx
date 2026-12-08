@@ -8,7 +8,7 @@ export default function MyOrdersCard({ orders, failed }: { orders: ProfileOrder[
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="orders-h" data-testid="my-orders">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="orders-h" className="text-lg font-semibold text-[#111827]">
+        <h2 id="orders-h" className="text-lg font-semibold text-ink">
           My orders
         </h2>
         <Link href="/bookings" className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--kb-brand-blue)] hover:underline">
@@ -17,11 +17,11 @@ export default function MyOrdersCard({ orders, failed }: { orders: ProfileOrder[
       </div>
 
       {failed ? (
-        <p className="mt-2 text-sm text-[#E53935]" role="alert">
+        <p className="mt-2 text-sm text-sale" role="alert">
           We couldn&apos;t load your orders right now. Please refresh the page. (This is not an empty list.)
         </p>
       ) : orders.length === 0 ? (
-        <p className="mt-2 text-sm text-[#6B7280]">
+        <p className="mt-2 text-sm text-ink-muted">
           You haven&apos;t ordered anything yet.{' '}
           <Link href="/shop" className="font-semibold text-[var(--kb-brand-blue)] hover:underline">
             Start shopping
@@ -37,11 +37,11 @@ export default function MyOrdersCard({ orders, failed }: { orders: ProfileOrder[
               >
                 <span>
                   <span className="block text-sm font-semibold text-[var(--kb-brand)]">Order #{o.orderNumber}</span>
-                  <span className="block text-xs text-[#6B7280]">{formatKtmDate(o.createdAt)}</span>
+                  <span className="block text-xs text-ink-muted">{formatKtmDate(o.createdAt)}</span>
                 </span>
                 <span className="flex items-center gap-3">
-                  <span className="text-sm font-semibold tabular-nums text-[#111827]">{formatNpr(o.totalCents)}</span>
-                  <span className="rounded-full bg-[#F5F6F8] px-2.5 py-0.5 text-xs font-medium text-[#111827] ring-1 ring-gray-200">
+                  <span className="text-sm font-semibold tabular-nums text-ink">{formatNpr(o.totalCents)}</span>
+                  <span className="rounded-full bg-page px-2.5 py-0.5 text-xs font-medium text-ink ring-1 ring-gray-200">
                     {ORDER_STATUS_LABEL[o.status] ?? o.status}
                   </span>
                 </span>

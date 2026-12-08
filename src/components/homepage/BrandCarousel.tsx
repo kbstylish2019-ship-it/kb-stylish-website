@@ -41,14 +41,14 @@ export default function BrandCarousel({ brands }: BrandCarouselProps) {
         className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white shadow-md rounded-full flex items-center justify-center hover:bg-gray-50 transition-colors"
         aria-label="Scroll left"
       >
-        <ChevronLeft className="h-5 w-5 text-gray-600" />
+        <ChevronLeft className="h-5 w-5 text-ink-muted" />
       </button>
       <button
         onClick={() => scroll('right')}
         className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white shadow-md rounded-full flex items-center justify-center hover:bg-gray-50 transition-colors"
         aria-label="Scroll right"
       >
-        <ChevronRight className="h-5 w-5 text-gray-600" />
+        <ChevronRight className="h-5 w-5 text-ink-muted" />
       </button>
 
       {/* Brands Container */}
@@ -77,7 +77,7 @@ export default function BrandCarousel({ brands }: BrandCarouselProps) {
                 </span>
               )}
             </div>
-            <p className="text-xs text-center text-gray-600 mt-2 font-medium group-hover:text-brand-blue transition-colors">
+            <p className="text-xs text-center text-ink-muted mt-2 font-medium group-hover:text-brand-blue transition-colors">
               {brand.brand_name}
             </p>
           </Link>

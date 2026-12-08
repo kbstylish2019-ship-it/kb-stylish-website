@@ -82,7 +82,7 @@ export default function BookingActions({ bookingId, status, startTime, customerN
           type="button"
           disabled={busy !== null}
           onClick={() => run(a)}
-          className={a.tone === 'primary' ? crm.btnPrimary : a.tone === 'danger' ? 'inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#E53935]/40 bg-white px-4 text-sm font-semibold text-[#E53935] hover:bg-red-50 disabled:opacity-50' : crm.btnGhost}
+          className={a.tone === 'primary' ? crm.btnPrimary : a.tone === 'danger' ? 'inline-flex min-h-11 items-center justify-center rounded-[10px] border border-sale/40 bg-white px-4 text-sm font-semibold text-sale hover:bg-red-50 disabled:opacity-50' : crm.btnGhost}
         >
           {busy === a.status ? 'Saving…' : a.label}
         </button>

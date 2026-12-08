@@ -51,10 +51,10 @@ export default function RewardsClaim() {
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="claim-h">
-      <h2 id="claim-h" className="text-lg font-semibold text-[#111827]">
+      <h2 id="claim-h" className="text-lg font-semibold text-ink">
         Have a code?
       </h2>
-      <p className="mt-1 text-sm text-[#6B7280]">
+      <p className="mt-1 text-sm text-ink-muted">
         Type the code from the poster at a KB Stylish salon, or a friend&apos;s code (it starts with KB-). You get one
         welcome stamp per account.
       </p>
@@ -71,7 +71,7 @@ export default function RewardsClaim() {
           spellCheck={false}
           maxLength={40}
           placeholder="e.g. KB-AB12CD"
-          className="min-h-12 w-full min-w-0 rounded-[10px] border border-gray-300 bg-white px-3 font-mono text-base uppercase tracking-wider text-[#111827] focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand)]"
+          className="min-h-12 w-full min-w-0 rounded-[10px] border border-gray-300 bg-white px-3 font-mono text-base uppercase tracking-wider text-ink focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand)]"
         />
         <button
           type="submit"

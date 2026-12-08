@@ -95,7 +95,7 @@ export default function UseFreeBooking({
         disabled={busy}
         aria-busy={busy}
         data-testid="use-free-booking"
-        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-[#C49400] bg-[#FFF8DB] px-4 text-sm font-semibold text-[#5c4300] hover:bg-[#FFF1B8] disabled:opacity-60"
+        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-gold-dark bg-gold-soft px-4 text-sm font-semibold text-gold-deep hover:bg-gold/30 disabled:opacity-60"
       >
         <Gift className="h-4 w-4" />
         {busy ? 'Using your free booking…' : 'Use my free booking'}

@@ -11,10 +11,10 @@ export default async function TopStylistsShowcase() {
     <section className="mx-auto max-w-7xl px-4 py-16">
       <div className="flex items-end justify-between mb-8">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight text-gray-900">Meet Our Top Stylists</h2>
-          <p className="mt-2 text-sm text-gray-600">Top performers by bookings and ratings</p>
+          <h2 className="text-3xl font-bold tracking-tight text-ink">Meet Our Top Stylists</h2>
+          <p className="mt-2 text-sm text-ink-muted">Top performers by bookings and ratings</p>
         </div>
-        <Link href="/book-a-stylist" className="text-sm text-gray-600 hover:text-gray-900">
+        <Link href="/book-a-stylist" className="text-sm text-ink-muted hover:text-ink">
           View all →
         </Link>
       </div>
@@ -32,17 +32,17 @@ export default async function TopStylistsShowcase() {
             <div className="p-6">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h3 className="text-xl font-bold text-gray-900">{s.display_name}</h3>
-                  {s.title && <p className="mt-1 text-sm text-gray-600">{s.title}</p>}
+                  <h3 className="text-xl font-bold text-ink">{s.display_name}</h3>
+                  {s.title && <p className="mt-1 text-sm text-ink-muted">{s.title}</p>}
                 </div>
                 {s.rating_average && s.rating_average > 0 && (
                   <div className="flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs ring-1 ring-gray-200">
                     <Star className="h-3.5 w-3.5 fill-[var(--kb-gold-bright)] text-[var(--kb-gold-bright)]" />
-                    <span className="font-medium text-gray-900">{s.rating_average.toFixed(1)}</span>
+                    <span className="font-medium text-ink">{s.rating_average.toFixed(1)}</span>
                   </div>
                 )}
               </div>
-              <div className="mt-4 flex items-center gap-4 text-sm text-gray-500">
+              <div className="mt-4 flex items-center gap-4 text-sm text-ink-muted">
                 {s.years_experience && <><span>{s.years_experience} years exp</span><span>•</span></>}
                 <span>{s.total_bookings} bookings</span>
               </div>

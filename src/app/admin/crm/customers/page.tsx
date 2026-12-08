@@ -63,7 +63,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#111827]">Customers</h2>
+          <h2 className="text-lg font-semibold text-ink">Customers</h2>
           <p className={crm.muted}>
             {list.total} {list.total === 1 ? 'customer' : 'customers'}
             {q || tag ? ' match your search' : ''}
@@ -106,7 +106,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 
       {list.rows.length === 0 ? (
         <div className={crm.card} data-testid="customers-empty">
-          <p className="text-sm text-[#111827]">{q || tag ? 'No customer matches that search.' : 'No customers yet.'}</p>
+          <p className="text-sm text-ink">{q || tag ? 'No customer matches that search.' : 'No customers yet.'}</p>
           <p className={`${crm.muted} mt-1`}>
             {q || tag ? 'Try a shorter name, or just the last digits of the phone number.' : 'People appear here as soon as they sign up on the website or the app.'}
           </p>
@@ -117,7 +117,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm md:block">
             <table className="w-full text-sm" data-testid="customers-table">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs uppercase tracking-wide text-[#6B7280]">
+                <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs uppercase tracking-wide text-ink-muted">
                   {COLUMNS.map((c) => {
                     const active = c.key !== null && c.key === sort;
                     return (
@@ -175,7 +175,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           )}
         </>
       )}
-      <p className="text-xs text-[#6B7280]">
+      <p className="text-xs text-ink-muted">
         Click a column heading to sort. &quot;Total spent&quot; = paid salon bookings + shop orders (cancelled and refunded orders left out).
         &quot;Last visit&quot; = latest completed booking.
       </p>
@@ -190,15 +190,15 @@ function DesktopRow({ c }: { c: CustomerRow }) {
         <Link href={`/admin/crm/customers/${c.userId}`} className="font-medium text-[var(--kb-brand)] hover:underline">
           {c.name}
         </Link>
-        <div className="text-xs text-[#6B7280]">{c.email ?? '—'}</div>
+        <div className="text-xs text-ink-muted">{c.email ?? '—'}</div>
         {c.followUpOn && <FollowBadge on={c.followUpOn} />}
       </td>
-      <td className="whitespace-nowrap px-3 py-2.5 text-[#111827]">{c.phone ?? '—'}</td>
-      <td className="whitespace-nowrap px-3 py-2.5 text-[#6B7280]">{formatKtmDate(c.joinedAt)}</td>
+      <td className="whitespace-nowrap px-3 py-2.5 text-ink">{c.phone ?? '—'}</td>
+      <td className="whitespace-nowrap px-3 py-2.5 text-ink-muted">{formatKtmDate(c.joinedAt)}</td>
       <td className="px-3 py-2.5 text-right tabular-nums">{c.ordersCount}</td>
       <td className="px-3 py-2.5 text-right tabular-nums">{c.bookingsCount}</td>
-      <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-[#111827]">{formatNpr(c.totalSpendCents)}</td>
-      <td className="whitespace-nowrap px-3 py-2.5 text-[#6B7280]">{c.lastVisit ? formatKtmDate(c.lastVisit) : '—'}</td>
+      <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-ink">{formatNpr(c.totalSpendCents)}</td>
+      <td className="whitespace-nowrap px-3 py-2.5 text-ink-muted">{c.lastVisit ? formatKtmDate(c.lastVisit) : '—'}</td>
       <td className="px-3 py-2.5 text-right">
         <PointsChip points={c.points} />
       </td>
@@ -217,7 +217,7 @@ function MobileCard({ c }: { c: CustomerRow }) {
           <Link href={`/admin/crm/customers/${c.userId}`} className="block truncate text-base font-semibold text-[var(--kb-brand)]">
             {c.name}
           </Link>
-          <p className="truncate text-xs text-[#6B7280]">{c.email ?? '—'}</p>
+          <p className="truncate text-xs text-ink-muted">{c.email ?? '—'}</p>
         </div>
         <PointsChip points={c.points} />
       </div>
@@ -231,7 +231,7 @@ function MobileCard({ c }: { c: CustomerRow }) {
         <Stat label="Bookings" value={String(c.bookingsCount)} />
         <Stat label="Spent" value={formatNpr(c.totalSpendCents)} />
       </dl>
-      <p className="mt-2 text-xs text-[#6B7280]">
+      <p className="mt-2 text-xs text-ink-muted">
         Joined {formatKtmDate(c.joinedAt)} · Last visit {c.lastVisit ? formatKtmDate(c.lastVisit) : '—'}
       </p>
       {(c.tags.length > 0 || c.followUpOn) && (
@@ -246,9 +246,9 @@ function MobileCard({ c }: { c: CustomerRow }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[10px] bg-[#F5F6F8] px-2 py-1.5">
-      <dt className="text-[11px] text-[#6B7280]">{label}</dt>
-      <dd className="text-sm font-semibold tabular-nums text-[#111827]">{value}</dd>
+    <div className="rounded-[10px] bg-page px-2 py-1.5">
+      <dt className="text-[11px] text-ink-muted">{label}</dt>
+      <dd className="text-sm font-semibold tabular-nums text-ink">{value}</dd>
     </div>
   );
 }

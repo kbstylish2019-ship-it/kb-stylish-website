@@ -47,6 +47,14 @@
   --color-page: var(--kb-page);
   --color-ink: var(--kb-ink);
   --color-ink-muted: var(--kb-ink-muted);
+  --color-brand-deep: var(--kb-brand-deep);
+  --color-brand-mid: var(--kb-brand-mid);
+  --color-brand-blue-dark: var(--kb-brand-blue-dark);
+  --color-gold-bright: var(--kb-gold-bright);
+  --color-gold-soft: var(--kb-gold-soft);
+  --color-gold-ink: var(--kb-gold-ink);
+  --color-gold-deep: var(--kb-gold-deep);
+  --color-sale-dark: var(--kb-sale-dark);
   /* Use Inter as our sans font */
   --font-sans: var(--font-inter);
   /* Keep mono mapped for any code blocks */
@@ -103,12 +111,16 @@
   --kb-brand-mid: #12468F;
   --kb-brand-blue-dark: #1565C0;
   --kb-gold-bright: #FFD400;
+  --kb-gold-soft: #FFF8DB;    /* pale gold panel behind loyalty / reward text */
+  --kb-gold-ink: #2B2200;     /* text on a gold button or badge */
+  --kb-gold-deep: #7A5B00;    /* gold-family text on white (readable, AA) */
+  --kb-sale-dark: #C62F2C;    /* hover on red buttons */
 
   /* Legacy brand variables still referenced by older pages (admin/vendor/stylist). */
-  --kb-primary-brand: #1976D2;
-  --kb-accent-gold: #F2C200;
+  --kb-primary-brand: var(--kb-brand-blue);
+  --kb-accent-gold: var(--kb-gold);
   --kb-accent-client-blue: #007BFF;
-  --kb-accent-red: #E53935;
+  --kb-accent-red: var(--kb-sale);
   --kb-background: #111827;
   --kb-surface-dark: #1a1f2e;
   --kb-text-primary: #F9FAFB;
@@ -578,6 +590,8 @@ html[data-theme="logo"] {
   --kb-gold: #FFDE17;
   --kb-gold-bright: #FFE84D;
   --kb-sale: #ED1C24;
+  --kb-sale-dark: #C4161C;
+  --kb-gold-soft: #FFF9D1;
   --secondary: #E8F2FA;
 }
 

@@ -35,19 +35,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <main className="mx-auto flex min-h-[60vh] max-w-xl items-center px-4 py-16">
       <div className="w-full rounded-xl border border-gray-200 bg-white p-6 text-center shadow-sm" data-testid="admin-no-access">
-        <h1 className="text-xl font-semibold text-[#111827]">You don&apos;t have access to this page</h1>
-        <p className="mt-2 text-sm text-[#6B7280]">
+        <h1 className="text-xl font-semibold text-ink">You don&apos;t have access to this page</h1>
+        <p className="mt-2 text-sm text-ink-muted">
           The admin area, including the CRM, is for KB Stylish administrators.
-          {email ? <> You are signed in as <span className="font-medium text-[#111827]">{email}</span>.</> : null}
+          {email ? <> You are signed in as <span className="font-medium text-ink">{email}</span>.</> : null}
         </p>
-        <p className="mt-2 text-sm text-[#6B7280]">
+        <p className="mt-2 text-sm text-ink-muted">
           If you should be able to open it, ask the account owner to add the admin role to your account.
         </p>
         <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
           <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[var(--kb-brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--kb-brand-deep)]">
             Go to the home page
           </Link>
-          <Link href="/support" className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-gray-300 px-4 text-sm font-semibold text-[#111827] hover:bg-gray-50">
+          <Link href="/support" className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-gray-300 px-4 text-sm font-semibold text-ink hover:bg-gray-50">
             Contact support
           </Link>
         </div>

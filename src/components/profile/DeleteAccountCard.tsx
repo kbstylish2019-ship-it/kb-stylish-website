@@ -66,29 +66,29 @@ export default function DeleteAccountCard() {
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="del-h" data-testid="delete-account-card">
-      <h2 id="del-h" className="text-lg font-semibold text-[#111827]">
+      <h2 id="del-h" className="text-lg font-semibold text-ink">
         Delete account
       </h2>
       {!open ? (
-        <p className="mt-1 text-sm text-[#6B7280]">
+        <p className="mt-1 text-sm text-ink-muted">
           Want to leave?{' '}
-          <button type="button" onClick={() => setOpen(true)} className="min-h-11 font-semibold text-[#E53935] hover:underline">
+          <button type="button" onClick={() => setOpen(true)} className="min-h-11 font-semibold text-sale hover:underline">
             Delete my account
           </button>
         </p>
       ) : (
         <div className="mt-2">
-          <p className="text-sm text-[#6B7280]">Deleting your account removes your personal details and signs you out for good.</p>
+          <p className="text-sm text-ink-muted">Deleting your account removes your personal details and signs you out for good.</p>
           {message && (
             <p className="mt-2 rounded-[10px] bg-red-50 p-3 text-sm text-red-700" role="alert">
               {message}
             </p>
           )}
           <div className="mt-3 flex gap-2">
-            <button type="button" disabled={busy} onClick={run} className="min-h-11 rounded-[10px] bg-[#E53935] px-4 text-sm font-semibold text-white hover:bg-[#c62f2c] disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={run} className="min-h-11 rounded-[10px] bg-sale px-4 text-sm font-semibold text-white hover:bg-sale-dark disabled:opacity-50">
               {busy ? 'Deleting…' : 'Delete my account'}
             </button>
-            <button type="button" disabled={busy} onClick={() => { setOpen(false); setMessage(null); }} className="min-h-11 rounded-[10px] border border-gray-300 px-4 text-sm font-semibold text-[#111827] hover:bg-gray-50">
+            <button type="button" disabled={busy} onClick={() => { setOpen(false); setMessage(null); }} className="min-h-11 rounded-[10px] border border-gray-300 px-4 text-sm font-semibold text-ink hover:bg-gray-50">
               Cancel
             </button>
           </div>

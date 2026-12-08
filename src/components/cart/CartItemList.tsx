@@ -110,11 +110,11 @@ export default function CartItemList({
       >
         <h2
           id="your-products"
-          className="mb-2 text-lg font-semibold tracking-tight text-gray-900"
+          className="mb-2 text-lg font-semibold tracking-tight text-ink"
         >
           Your Products
         </h2>
-        <p className="text-sm text-gray-500">Your bag is empty.</p>
+        <p className="text-sm text-ink-muted">Your bag is empty.</p>
       </section>
     );
   }
@@ -126,7 +126,7 @@ export default function CartItemList({
     >
       <h2
         id="your-products"
-        className="mb-3 text-lg font-semibold tracking-tight text-gray-900"
+        className="mb-3 text-lg font-semibold tracking-tight text-ink"
       >
         Your Products
       </h2>
@@ -165,7 +165,7 @@ export default function CartItemList({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-gray-900">
+                      <div className="truncate text-sm font-medium text-ink">
                         {it.name}
                       </div>
 
@@ -206,12 +206,12 @@ export default function CartItemList({
                             ))}
                         </div>
                       ) : it.variant ? (
-                        <div className="text-xs text-gray-500 mt-1">
+                        <div className="text-xs text-ink-muted mt-1">
                           {it.variant}
                         </div>
                       ) : null}
                     </div>
-                    <div className="text-sm font-medium text-gray-900 whitespace-nowrap">
+                    <div className="text-sm font-medium text-ink whitespace-nowrap">
                       {formatNPR(it.price)}
                     </div>
                   </div>
@@ -221,7 +221,7 @@ export default function CartItemList({
                         type="button"
                         aria-label="Decrease quantity"
                         data-testid={`dec-${it.id}`}
-                        className="h-8 w-8 text-gray-600 hover:bg-gray-50 disabled:opacity-50 rounded-l-lg"
+                        className="h-8 w-8 text-ink-muted hover:bg-gray-50 disabled:opacity-50 rounded-l-lg"
                         onClick={() =>
                           onQtyChange(
                             it.id,
@@ -246,13 +246,13 @@ export default function CartItemList({
                             it.variant
                           )
                         }
-                        className="h-8 w-14 bg-transparent text-center text-sm text-gray-900 border-x border-gray-300"
+                        className="h-8 w-14 bg-transparent text-center text-sm text-ink border-x border-gray-300"
                       />
                       <button
                         type="button"
                         aria-label="Increase quantity"
                         data-testid={`inc-${it.id}`}
-                        className="h-8 w-8 text-gray-600 hover:bg-gray-50 rounded-r-lg"
+                        className="h-8 w-8 text-ink-muted hover:bg-gray-50 rounded-r-lg"
                         onClick={() =>
                           onQtyChange(it.id, it.quantity + 1, it.variant)
                         }

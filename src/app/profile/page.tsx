@@ -37,11 +37,11 @@ export default async function ProfilePage() {
   if (!profile) profile = profileFromAuthUser(user);
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8]">
+    <div className="min-h-screen bg-page">
       <div className="border-b border-gray-200 bg-white">
         <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
-          <h1 className="text-2xl font-bold text-[#111827] sm:text-3xl">My account</h1>
-          <p className="mt-1 text-sm text-[#6B7280]">Your orders, addresses and rewards in one place.</p>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">My account</h1>
+          <p className="mt-1 text-sm text-ink-muted">Your orders, addresses and rewards in one place.</p>
         </div>
       </div>
 

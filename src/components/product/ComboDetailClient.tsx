@@ -129,12 +129,12 @@ export default function ComboDetailClient({ combo, constituents }: ComboDetailCl
       {/* Breadcrumb */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-3">
-          <nav className="flex items-center gap-2 text-sm text-gray-500">
+          <nav className="flex items-center gap-2 text-sm text-ink-muted">
             <Link href="/" className="hover:text-brand-blue">Home</Link>
             <ChevronRight className="h-4 w-4" />
             <Link href="/shop" className="hover:text-brand-blue">Shop</Link>
             <ChevronRight className="h-4 w-4" />
-            <span className="text-gray-800 font-medium line-clamp-1">{combo.name}</span>
+            <span className="text-ink font-medium line-clamp-1">{combo.name}</span>
           </nav>
         </div>
       </div>
@@ -200,7 +200,7 @@ export default function ComboDetailClient({ combo, constituents }: ComboDetailCl
             {/* Right: Combo Info */}
             <div className="p-6">
               {/* Combo Name */}
-              <h1 className="text-xl lg:text-2xl font-bold text-gray-800 leading-tight">
+              <h1 className="text-xl lg:text-2xl font-bold text-ink leading-tight">
                 {combo.name}
               </h1>
 
@@ -234,12 +234,12 @@ export default function ComboDetailClient({ combo, constituents }: ComboDetailCl
                     {COMBO_CONFIG.LABELS.SAVINGS_PREFIX} {formatNPR(combo.combo_savings_cents / 100)} ({savingsPercentage}%)
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">Inclusive of all taxes</p>
+                <p className="text-xs text-ink-muted mt-1">Inclusive of all taxes</p>
               </div>
 
               {/* What's Included */}
               <div className="mt-6">
-                <h2 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <h2 className="text-lg font-semibold text-ink mb-3 flex items-center gap-2">
                   <Package className="h-5 w-5 text-purple-500" />
                   What&apos;s Included ({constituents.length} items)
                 </h2>
@@ -268,11 +268,11 @@ export default function ComboDetailClient({ combo, constituents }: ComboDetailCl
 
                       {/* Item Details */}
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-gray-900 truncate">
+                        <div className="text-sm font-medium text-ink truncate">
                           {item.product?.name || 'Product'}
                         </div>
                         {item.variant && (
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-ink-muted">
                             {item.variant.options
                               ? Object.values(item.variant.options).join(' / ')
                               : ''}
@@ -308,7 +308,7 @@ export default function ComboDetailClient({ combo, constituents }: ComboDetailCl
                       ? 'bg-green-500 text-white'
                       : isAvailable
                         ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:from-purple-700 hover:to-indigo-700'
-                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        : 'bg-gray-300 text-ink-muted cursor-not-allowed'
                   )}
                 >
                   {addedToCart ? (
@@ -334,17 +334,17 @@ export default function ComboDetailClient({ combo, constituents }: ComboDetailCl
                 <div className="text-center p-3 bg-gray-50 rounded-lg">
                   <Truck className="h-6 w-6 mx-auto text-purple-500 mb-1" />
                   <p className="text-xs font-medium text-gray-700">Free Delivery</p>
-                  <p className="text-[10px] text-gray-500">Inside Kathmandu Valley</p>
+                  <p className="text-[10px] text-ink-muted">Inside Kathmandu Valley</p>
                 </div>
                 <div className="text-center p-3 bg-gray-50 rounded-lg">
                   <Shield className="h-6 w-6 mx-auto text-purple-500 mb-1" />
                   <p className="text-xs font-medium text-gray-700">Genuine Products</p>
-                  <p className="text-[10px] text-gray-500">100% Authentic</p>
+                  <p className="text-[10px] text-ink-muted">100% Authentic</p>
                 </div>
                 <div className="text-center p-3 bg-gray-50 rounded-lg">
                   <RotateCcw className="h-6 w-6 mx-auto text-purple-500 mb-1" />
                   <p className="text-xs font-medium text-gray-700">Easy Returns</p>
-                  <p className="text-[10px] text-gray-500">7 Days Policy</p>
+                  <p className="text-[10px] text-ink-muted">7 Days Policy</p>
                 </div>
               </div>
             </div>
@@ -353,8 +353,8 @@ export default function ComboDetailClient({ combo, constituents }: ComboDetailCl
           {/* Product Description */}
           {combo.description && (
             <div className="border-t p-6">
-              <h2 className="text-lg font-bold text-gray-800 mb-4">Bundle Description</h2>
-              <div className="prose prose-sm max-w-none text-gray-600">
+              <h2 className="text-lg font-bold text-ink mb-4">Bundle Description</h2>
+              <div className="prose prose-sm max-w-none text-ink-muted">
                 <p>{combo.description}</p>
               </div>
             </div>
