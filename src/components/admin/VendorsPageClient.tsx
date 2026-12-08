@@ -269,7 +269,7 @@ export default function VendorsPageClient({ initialData, pendingTotal }: Vendors
     return (
       <div className="flex flex-wrap items-center gap-2 md:justify-end">
         <button onClick={() => setSelectedVendor(vendor)} className={btn} title="See the application and documents">
-          <Eye className="h-4 w-4 text-[#1976D2]" aria-hidden />
+          <Eye className="h-4 w-4 text-[var(--kb-brand-blue)]" aria-hidden />
           <span>{vendor.verification_status === 'pending' ? 'Review' : 'Details'}</span>
         </button>
 
@@ -286,7 +286,7 @@ export default function VendorsPageClient({ initialData, pendingTotal }: Vendors
 
         {vendor.verification_status === 'rejected' && (
           <button onClick={() => handleReactivate(vendor)} className={btn} disabled={isLoading}>
-            <CheckCircle className="h-4 w-4 text-[#1976D2]" aria-hidden /><span>Reactivate</span>
+            <CheckCircle className="h-4 w-4 text-[var(--kb-brand-blue)]" aria-hidden /><span>Reactivate</span>
           </button>
         )}
 
@@ -296,7 +296,7 @@ export default function VendorsPageClient({ initialData, pendingTotal }: Vendors
         {vendor.verification_status === 'verified' && (
           <>
             <button onClick={() => handleUpdateCommission(vendor)} className={btn} disabled={isLoading}>
-              <DollarSign className="h-4 w-4 text-[#FFD400]" aria-hidden /><span>Commission</span>
+              <DollarSign className="h-4 w-4 text-[var(--kb-gold-bright)]" aria-hidden /><span>Commission</span>
             </button>
             {isSuspended ? (
               <button onClick={() => handleActivate(vendor)} className={btn} disabled={isLoading}>
@@ -365,7 +365,7 @@ export default function VendorsPageClient({ initialData, pendingTotal }: Vendors
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by shop name, owner or email"
             aria-label="Search vendors"
-            className="min-h-11 w-full rounded-xl border border-gray-300 bg-white py-2 pl-10 pr-3 text-sm ring-1 ring-gray-100 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1976D2]"
+            className="min-h-11 w-full rounded-xl border border-gray-300 bg-white py-2 pl-10 pr-3 text-sm ring-1 ring-gray-100 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]"
           />
         </div>
 
@@ -452,7 +452,7 @@ export default function VendorsPageClient({ initialData, pendingTotal }: Vendors
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2 text-gray-900">
                             <span>{vendor.display_name}</span>
-                            {vendor.is_verified && <CheckCircle className="h-3 w-3 text-[#1976D2]" aria-hidden />}
+                            {vendor.is_verified && <CheckCircle className="h-3 w-3 text-[var(--kb-brand-blue)]" aria-hidden />}
                           </div>
                           <div className="text-xs text-gray-500">{vendor.email}</div>
                         </td>

@@ -71,13 +71,13 @@ export default function RewardsClaim() {
           spellCheck={false}
           maxLength={40}
           placeholder="e.g. KB-AB12CD"
-          className="min-h-12 w-full min-w-0 rounded-[10px] border border-gray-300 bg-white px-3 font-mono text-base uppercase tracking-wider text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#0B2A5B]"
+          className="min-h-12 w-full min-w-0 rounded-[10px] border border-gray-300 bg-white px-3 font-mono text-base uppercase tracking-wider text-[#111827] focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand)]"
         />
         <button
           type="submit"
           disabled={busy || !code.trim()}
           aria-busy={busy}
-          className="min-h-12 shrink-0 rounded-[10px] bg-[#0B2A5B] px-6 font-semibold text-white hover:bg-[#12468f] disabled:opacity-60"
+          className="min-h-12 shrink-0 rounded-[10px] bg-[var(--kb-brand)] px-6 font-semibold text-white hover:bg-[var(--kb-brand-mid)] disabled:opacity-60"
         >
           {busy ? 'Adding…' : 'Add my stamp'}
         </button>

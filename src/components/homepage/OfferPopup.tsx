@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Logo from "@/components/brand/Logo";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -92,12 +93,12 @@ export default function OfferPopup() {
         ) : (
           <>
             {view.image ? (
-              <div className="relative aspect-[4/3] bg-[#0d2440]">
+              <div className="relative aspect-[4/3] bg-[var(--kb-brand-deep)]">
                 <Image src={view.image} alt="" fill sizes="384px" className="object-cover" priority />
               </div>
             ) : (
-              <div className="flex h-24 items-center justify-center bg-gradient-to-br from-[#0d2440] to-[#1E73BE]">
-                <span className="text-lg font-bold tracking-wide text-white">KB Stylish</span>
+              <div className="flex h-24 items-center justify-center bg-gradient-to-br from-[var(--kb-brand-deep)] to-[var(--kb-brand-blue)]">
+                <Logo tone="dark" height={40} />
               </div>
             )}
             <div className="px-5 pb-1 pt-4 text-center">
@@ -118,7 +119,7 @@ export default function OfferPopup() {
           <Link
             href={view.href}
             onClick={close}
-            className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#1E73BE] text-sm font-semibold text-white hover:bg-[#1863a6]"
+            className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-[var(--kb-brand-blue)] text-sm font-semibold text-white hover:bg-[#1863a6]"
           >
             {cta}
           </Link>

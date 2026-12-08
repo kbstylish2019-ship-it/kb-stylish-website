@@ -413,7 +413,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                   className={cn(
                     "flex shrink-0 items-center gap-2 px-3 sm:px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap",
                     activeTab === tab.id
-                      ? "bg-gray-100 text-gray-900 border-b-2 border-[#1976D2]"
+                      ? "bg-gray-100 text-gray-900 border-b-2 border-[var(--kb-brand-blue)]"
                       : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
                   )}
                 >
@@ -437,7 +437,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1976D2]"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]"
                   />
                 </div>
                 
@@ -449,7 +449,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={4}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1976D2]"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]"
                   />
                 </div>
                 
@@ -466,7 +466,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                     <select
                       value={categoryId}
                       onChange={(e) => setCategoryId(e.target.value)}
-                      className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1976D2]"
+                      className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]"
                     >
                       <option value="">Select category</option>
                       {categories.map(cat => (
@@ -480,7 +480,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                   <button
                     onClick={handleSaveBasicInfo}
                     disabled={isSubmitting}
-                    className="flex items-center gap-2 px-4 py-2 bg-[#1976D2] text-white rounded-lg text-sm font-medium hover:bg-[#1565C0] disabled:opacity-50"
+                    className="flex items-center gap-2 px-4 py-2 bg-[var(--kb-brand-blue)] text-white rounded-lg text-sm font-medium hover:bg-[var(--kb-brand-blue-dark)] disabled:opacity-50"
                   >
                     {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                     Save Changes
@@ -498,7 +498,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                   </h3>
                   <button
                     onClick={() => setShowAddVariant(v => !v)}
-                    className="flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#1976D2] px-3 text-sm font-medium text-[#1976D2] hover:bg-blue-50"
+                    className="flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--kb-brand-blue)] px-3 text-sm font-medium text-[var(--kb-brand-blue)] hover:bg-blue-50"
                   >
                     <Plus className="h-4 w-4" /> Add variant
                   </button>
@@ -511,23 +511,23 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                       <div>
                         <label className="block text-xs font-medium text-gray-600 mb-1">SKU (code)</label>
                         <input type="text" value={newVariant.sku} onChange={(e) => setNewVariant(v => ({ ...v, sku: e.target.value }))}
-                          className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#1976D2]" placeholder="e.g. SHAMPOO-500" />
+                          className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)]" placeholder="e.g. SHAMPOO-500" />
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-600 mb-1">Price (NPR)</label>
                         <input type="number" inputMode="decimal" min="0" value={newVariant.price} onChange={(e) => setNewVariant(v => ({ ...v, price: e.target.value }))}
-                          className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#1976D2]" />
+                          className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)]" />
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-600 mb-1">Starting stock</label>
                         <input type="number" inputMode="numeric" min="0" value={newVariant.quantity} onChange={(e) => setNewVariant(v => ({ ...v, quantity: e.target.value }))}
-                          className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#1976D2]" />
+                          className="w-full rounded-lg border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)]" />
                       </div>
                     </div>
                     <div className="flex gap-2 justify-end">
                       <button onClick={() => setShowAddVariant(false)} className="min-h-[40px] rounded-lg px-3 text-sm text-gray-700 hover:bg-white">Cancel</button>
                       <button onClick={handleAddVariant} disabled={isSubmitting}
-                        className="flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#1976D2] px-4 text-sm font-medium text-white hover:bg-[#1565C0] disabled:opacity-50">
+                        className="flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--kb-brand-blue)] px-4 text-sm font-medium text-white hover:bg-[var(--kb-brand-blue-dark)] disabled:opacity-50">
                         {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add
                       </button>
                     </div>
@@ -561,7 +561,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                               type="text"
                               value={variant.sku}
                               onChange={(e) => updateLocalVariant(variant.id, 'sku', e.target.value)}
-                              className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#1976D2]"
+                              className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)]"
                             />
                           </div>
                           <div>
@@ -570,7 +570,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                               type="number"
                               value={variant.price || ''}
                               onChange={(e) => updateLocalVariant(variant.id, 'price', parseFloat(e.target.value) || 0)}
-                              className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#1976D2]"
+                              className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)]"
                               min="0"
                               step="0.01"
                             />
@@ -581,7 +581,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                               type="number"
                               value={variant.compare_at_price || ''}
                               onChange={(e) => updateLocalVariant(variant.id, 'compare_at_price', parseFloat(e.target.value) || undefined)}
-                              className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#1976D2]"
+                              className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)]"
                               min="0"
                               step="0.01"
                             />
@@ -591,7 +591,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                             <select
                               value={variant.is_active ? 'active' : 'inactive'}
                               onChange={(e) => updateLocalVariant(variant.id, 'is_active', e.target.value === 'active')}
-                              className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#1976D2]"
+                              className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)]"
                             >
                               <option value="active">Active</option>
                               <option value="inactive">Inactive</option>
@@ -612,7 +612,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                             <button
                               onClick={() => handleUpdateVariant(variant.id, variant)}
                               disabled={isSubmitting}
-                              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1976D2] text-white rounded-lg text-xs font-medium hover:bg-[#1565C0] disabled:opacity-50"
+                              className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--kb-brand-blue)] text-white rounded-lg text-xs font-medium hover:bg-[var(--kb-brand-blue-dark)] disabled:opacity-50"
                             >
                               {isSubmitting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
                               Save Variant
@@ -694,7 +694,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                                   type="number"
                                   value={adjustment.change}
                                   onChange={(e) => updateAdjustment(variant.id, 'change', parseInt(e.target.value) || 0)}
-                                  className="w-20 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#1976D2]"
+                                  className="w-20 text-center rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)]"
                                 />
                                 <button
                                   onClick={() => updateAdjustment(variant.id, 'change', adjustment.change + 1)}
@@ -713,7 +713,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                               <select
                                 value={adjustment.type}
                                 onChange={(e) => updateAdjustment(variant.id, 'type', e.target.value)}
-                                className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#1976D2]"
+                                className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)]"
                               >
                                 <option value="adjustment">Adjustment</option>
                                 <option value="purchase">New Purchase</option>
@@ -731,7 +731,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                                 value={adjustment.notes}
                                 onChange={(e) => updateAdjustment(variant.id, 'notes', e.target.value)}
                                 placeholder="e.g., Supplier delivery"
-                                className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[#1976D2]"
+                                className="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-[var(--kb-brand-blue)]"
                               />
                             </div>
                             
@@ -739,7 +739,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                               <button
                                 onClick={() => handleInventoryAdjustment(variant.id)}
                                 disabled={isSubmitting || adjustment.change === 0 || newQuantity < 0 || ((adjustment.type === 'adjustment' || adjustment.type === 'damage') && !adjustment.notes.trim())}
-                                className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#1976D2] text-white rounded-lg text-sm font-medium hover:bg-[#1565C0] disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[var(--kb-brand-blue)] text-white rounded-lg text-sm font-medium hover:bg-[var(--kb-brand-blue-dark)] disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                                 Apply
@@ -752,7 +752,7 @@ export default function EditProductModal({ product, onClose, onSuccess }: EditPr
                           )}
                           <button
                             onClick={() => toggleHistory(variant.id)}
-                            className="mt-3 text-xs font-medium text-[#1976D2] hover:underline"
+                            className="mt-3 text-xs font-medium text-[var(--kb-brand-blue)] hover:underline"
                           >
                             {historyOpen === variant.id ? 'Hide stock history' : 'Show stock history'}
                           </button>

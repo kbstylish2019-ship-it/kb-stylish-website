@@ -312,7 +312,7 @@ export default function BookingsListClient({ userId }: { userId: string }) {
             value={searchInput}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchInput(e.target.value)}
             onKeyDown={handleKeyPress}
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1976D2]"
+            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]"
           />
           <Button onClick={handleSearch} size="sm" variant="outline">
             <Search className="h-4 w-4" />

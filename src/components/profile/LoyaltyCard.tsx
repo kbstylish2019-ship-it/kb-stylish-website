@@ -32,7 +32,7 @@ export default function LoyaltyCard({
           Loyalty &amp; QR
         </h2>
         {loyalty && (
-          <span className="rounded-full bg-[#F2C200]/20 px-3 py-1 text-sm font-bold text-[#8a6700]">
+          <span className="rounded-full bg-[var(--kb-gold)]/20 px-3 py-1 text-sm font-bold text-[#8a6700]">
             {loyalty.currentStamps}/{loyalty.stampsRequired} ★
           </span>
         )}
@@ -42,7 +42,7 @@ export default function LoyaltyCard({
         <div className="mt-3">
           <div className="flex flex-wrap gap-1.5" aria-hidden>
             {dots.map((filled, i) => (
-              <span key={i} className={`flex h-8 w-8 items-center justify-center rounded-full border text-sm ${filled ? 'border-[#C49400] bg-[#F2C200] text-[#5c4300]' : 'border-gray-300 text-gray-300'}`}>
+              <span key={i} className={`flex h-8 w-8 items-center justify-center rounded-full border text-sm ${filled ? 'border-[#C49400] bg-[var(--kb-gold)] text-[#5c4300]' : 'border-gray-300 text-gray-300'}`}>
                 ★
               </span>
             ))}
@@ -56,7 +56,7 @@ export default function LoyaltyCard({
           </p>
           {!loyalty.isActive && <p className="mt-1 text-xs text-[#6B7280]">The rewards programme is paused right now; your stamps are safe.</p>}
           {!hideMoreLink && (
-            <Link href="/profile/rewards" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#0B2A5B] hover:underline" data-testid="rewards-link">
+            <Link href="/profile/rewards" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--kb-brand)] hover:underline" data-testid="rewards-link">
               See my history and how to earn →
             </Link>
           )}
@@ -70,7 +70,7 @@ export default function LoyaltyCard({
           </div>
           <div className="text-center sm:text-left">
             <p className="text-xs uppercase tracking-wider text-[#6B7280]">Your friend code</p>
-            <p className="font-mono text-2xl font-black tracking-widest text-[#0B2A5B]" data-testid="friend-code">
+            <p className="font-mono text-2xl font-black tracking-widest text-[var(--kb-brand)]" data-testid="friend-code">
               {code}
             </p>
             <p className="mt-1 text-xs text-[#6B7280]">Share it with a friend. When they finish their first paid booking, you both get a stamp.</p>

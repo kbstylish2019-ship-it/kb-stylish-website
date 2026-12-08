@@ -45,7 +45,7 @@ export default function HeroBanner() {
   return (
     <Carousel autoplayMs={5000} label="KB Stylish highlights" className="overflow-hidden rounded-2xl">
       {banners.map((b, i) => (
-        <Link key={b.id} href={b.href} aria-label={b.label} className="block bg-[#0d2440]">
+        <Link key={b.id} href={b.href} aria-label={b.label} className="block bg-[var(--kb-brand-deep)]">
           <div className="relative aspect-[9/5] sm:hidden">
             <Image src={b.mobile} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />
           </div>

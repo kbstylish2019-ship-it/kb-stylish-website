@@ -42,7 +42,7 @@ export default async function FeaturedStylists() {
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
               ) : (
-                <div className="size-full bg-gradient-to-br from-[#1976D2]/20 to-[#FFD400]/20 flex items-center justify-center">
+                <div className="size-full bg-gradient-to-br from-[var(--kb-brand-blue)]/20 to-[var(--kb-gold-bright)]/20 flex items-center justify-center">
                   <span className="text-6xl font-bold text-gray-300">
                     {stylist.display_name.charAt(0).toUpperCase()}
                   </span>
@@ -64,7 +64,7 @@ export default async function FeaturedStylists() {
                 </div>
                 {stylist.rating_average && stylist.rating_average > 0 && (
                   <div className="flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs ring-1 ring-gray-200">
-                    <Star className="h-3.5 w-3.5 fill-[#FFD400] text-[#FFD400]" />
+                    <Star className="h-3.5 w-3.5 fill-[var(--kb-gold-bright)] text-[var(--kb-gold-bright)]" />
                     <span className="font-medium text-gray-900">{stylist.rating_average.toFixed(1)}</span>
                   </div>
                 )}

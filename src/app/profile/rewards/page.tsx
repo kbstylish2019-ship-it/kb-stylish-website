@@ -37,7 +37,7 @@ export default async function RewardsPage() {
     <div className="min-h-screen bg-[#F5F6F8]">
       <div className="border-b border-gray-200 bg-white">
         <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
-          <Link href="/profile" className="text-sm font-medium text-[#0B2A5B] hover:underline">
+          <Link href="/profile" className="text-sm font-medium text-[var(--kb-brand)] hover:underline">
             ← My account
           </Link>
           <h1 className="mt-2 text-2xl font-bold text-[#111827] sm:text-3xl">My rewards</h1>
@@ -73,7 +73,7 @@ export default async function RewardsPage() {
             </ul>
             <Link
               href="/book-a-stylist"
-              className="mt-4 flex min-h-12 items-center justify-center rounded-[10px] bg-[#0B2A5B] px-6 font-semibold text-white hover:bg-[#12468f]"
+              className="mt-4 flex min-h-12 items-center justify-center rounded-[10px] bg-[var(--kb-brand)] px-6 font-semibold text-white hover:bg-[var(--kb-brand-mid)]"
             >
               Book a stylist
             </Link>
@@ -89,7 +89,7 @@ export default async function RewardsPage() {
           <ol className="mt-3 space-y-3">
             {howToEarn(detail?.stampsRequired ?? 5).map((s, i) => (
               <li key={s.title} className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F2C200] text-sm font-bold text-[#5c4300]">{i + 1}</span>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--kb-gold)] text-sm font-bold text-[#5c4300]">{i + 1}</span>
                 <span className="min-w-0 text-sm text-[#111827]">
                   <span className="block font-semibold">{s.title}</span>
                   <span className="text-[#6B7280]">{s.body}</span>

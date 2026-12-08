@@ -23,7 +23,7 @@ export interface PastAddress {
 }
 
 const field =
-  'min-h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-[#111827] placeholder:text-gray-400 focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/30';
+  'min-h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-[#111827] placeholder:text-gray-400 focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]/30';
 
 /**
  * Saved delivery addresses (QA S-06). Reads/writes user_addresses under the user's own RLS policy
@@ -90,7 +90,7 @@ export default function AddressesCard({ userId, saved, past }: { userId: string;
             <li key={a.id} className="flex items-start justify-between gap-3 py-3">
               <p className="text-sm text-[#111827]">
                 {[a.street_address, a.city, a.state_province, a.postal_code].filter(Boolean).join(', ')}
-                {a.is_default && <span className="ml-2 rounded-full bg-[#0B2A5B]/5 px-2 py-0.5 text-xs font-medium text-[#0B2A5B]">Default</span>}
+                {a.is_default && <span className="ml-2 rounded-full bg-[var(--kb-brand)]/5 px-2 py-0.5 text-xs font-medium text-[var(--kb-brand)]">Default</span>}
               </p>
               <button type="button" onClick={() => remove(a)} className="min-h-11 shrink-0 px-2 text-sm font-medium text-[#E53935] hover:underline">
                 Remove
@@ -126,7 +126,7 @@ export default function AddressesCard({ userId, saved, past }: { userId: string;
             <input value={postal} onChange={(e) => setPostal(e.target.value)} maxLength={12} inputMode="numeric" className={field} autoComplete="postal-code" />
           </label>
           <div className="flex gap-2 sm:col-span-2">
-            <button type="submit" disabled={busy || !street.trim() || !city.trim()} className="min-h-11 rounded-[10px] bg-[#0B2A5B] px-4 text-sm font-semibold text-white hover:bg-[#0a2350] disabled:opacity-50">
+            <button type="submit" disabled={busy || !street.trim() || !city.trim()} className="min-h-11 rounded-[10px] bg-[var(--kb-brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--kb-brand-deep)] disabled:opacity-50">
               {busy ? 'Saving…' : 'Save address'}
             </button>
             <button type="button" onClick={() => setAdding(false)} className="min-h-11 rounded-[10px] border border-gray-300 px-4 text-sm font-semibold text-[#111827] hover:bg-gray-50">
@@ -145,7 +145,7 @@ export default function AddressesCard({ userId, saved, past }: { userId: string;
               .map((p) => (
                 <li key={p.key} className="flex items-center justify-between gap-3 py-2">
                   <p className="text-sm text-[#111827]">{[p.line1, p.city, p.state].filter(Boolean).join(', ')}</p>
-                  <button type="button" disabled={busy} onClick={() => save({ street: p.line1, city: p.city, province: p.state, postal: '' })} className="min-h-11 shrink-0 px-2 text-sm font-semibold text-[#1E73BE] hover:underline">
+                  <button type="button" disabled={busy} onClick={() => save({ street: p.line1, city: p.city, province: p.state, postal: '' })} className="min-h-11 shrink-0 px-2 text-sm font-semibold text-[var(--kb-brand-blue)] hover:underline">
                     Save
                   </button>
                 </li>

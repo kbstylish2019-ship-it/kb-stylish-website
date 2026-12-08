@@ -8,7 +8,7 @@ import { formatKtmTime, formatNpr, mapOverview, todayKathmandu, formatYmdLong } 
 export const metadata = { title: 'CRM Overview | KB Stylish Admin' };
 export const dynamic = 'force-dynamic';
 
-const iconCls = 'h-5 w-5 text-[#0B2A5B]';
+const iconCls = 'h-5 w-5 text-[var(--kb-brand)]';
 
 export default async function CrmOverviewPage() {
   const res = await crmRpc('crm_overview_v1');
@@ -65,7 +65,7 @@ export default async function CrmOverviewPage() {
           <h2 id="today-list" className={crm.h2}>
             Today&apos;s appointments
           </h2>
-          <Link href="/admin/crm/bookings" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#1E73BE] hover:underline">
+          <Link href="/admin/crm/bookings" className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--kb-brand-blue)] hover:underline">
             Open bookings →
           </Link>
         </div>
@@ -77,7 +77,7 @@ export default async function CrmOverviewPage() {
           <ul className="mt-2 divide-y divide-gray-100">
             {o.todayBookings.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <span className="w-14 shrink-0 text-sm font-semibold tabular-nums text-[#0B2A5B]">{formatKtmTime(b.startTime)}</span>
+                <span className="w-14 shrink-0 text-sm font-semibold tabular-nums text-[var(--kb-brand)]">{formatKtmTime(b.startTime)}</span>
                 <div className="min-w-0 flex-1">
                   {b.customerUserId ? (
                     <Link href={`/admin/crm/customers/${b.customerUserId}`} className="text-sm font-medium text-[#111827] hover:underline">

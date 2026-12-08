@@ -47,21 +47,21 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
 
   return (
     <>
-      <Link href="/admin/crm/customers" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-[#1E73BE] hover:underline">
+      <Link href="/admin/crm/customers" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-[var(--kb-brand-blue)] hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> All customers
       </Link>
 
       {/* Profile header */}
       <section className={crm.card} aria-label="Customer profile">
         <div className="flex flex-wrap items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0B2A5B] text-xl font-semibold text-white" aria-hidden>
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--kb-brand)] text-xl font-semibold text-white" aria-hidden>
             {initial}
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="break-words text-xl font-semibold text-[#111827]">{p.name}</h2>
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
               {p.phone ? (
-                <a href={`tel:${p.phone}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[#1E73BE]">
+                <a href={`tel:${p.phone}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--kb-brand-blue)]">
                   <Phone className="h-4 w-4" aria-hidden /> {p.phone}
                 </a>
               ) : (
@@ -70,7 +70,7 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
                 </span>
               )}
               {p.email && (
-                <a href={`mailto:${p.email}`} className="inline-flex min-h-11 items-center gap-1.5 break-all text-sm font-medium text-[#1E73BE]">
+                <a href={`mailto:${p.email}`} className="inline-flex min-h-11 items-center gap-1.5 break-all text-sm font-medium text-[var(--kb-brand-blue)]">
                   <Mail className="h-4 w-4" aria-hidden /> {p.email}
                 </a>
               )}
@@ -143,7 +143,7 @@ export default async function Customer360Page({ params }: { params: Promise<{ id
             {c.orders.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
                 <div>
-                  <Link href={`/track-order?order_number=${encodeURIComponent(o.orderNumber)}`} className="text-sm font-medium text-[#0B2A5B] hover:underline">
+                  <Link href={`/track-order?order_number=${encodeURIComponent(o.orderNumber)}`} className="text-sm font-medium text-[var(--kb-brand)] hover:underline">
                     #{o.orderNumber}
                   </Link>
                   <p className="text-xs text-[#6B7280]">

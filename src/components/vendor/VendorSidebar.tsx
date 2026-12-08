@@ -48,7 +48,7 @@ export default function VendorSidebar({ userId }: { userId?: string }) {
             aria-current={active ? 'page' : undefined}
             className={cn(
               'flex min-h-11 items-center rounded-lg border px-3 py-2',
-              active ? 'border-[#0B2A5B] bg-[#0B2A5B] font-medium text-white' : 'border-transparent text-gray-700 hover:border-gray-200 hover:bg-gray-50'
+              active ? 'border-[var(--kb-brand)] bg-[var(--kb-brand)] font-medium text-white' : 'border-transparent text-gray-700 hover:border-gray-200 hover:bg-gray-50'
             )}
           >
             {i.label}

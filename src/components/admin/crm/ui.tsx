@@ -9,9 +9,9 @@ export const crm = {
   h2: 'text-base font-semibold text-[#111827]',
   muted: 'text-sm text-[#6B7280]',
   input:
-    'min-h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-[#111827] placeholder:text-gray-400 focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/30',
+    'min-h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-sm text-[#111827] placeholder:text-gray-400 focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]/30',
   btnPrimary:
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[#0B2A5B] px-4 text-sm font-semibold text-white hover:bg-[#0a2350] disabled:opacity-50',
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[var(--kb-brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--kb-brand-deep)] disabled:opacity-50',
   btnGhost:
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-gray-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-gray-50 disabled:opacity-50',
   btnDanger:
@@ -20,7 +20,7 @@ export const crm = {
 
 const STATUS_STYLE: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-800 ring-amber-200',
-  confirmed: 'bg-blue-50 text-[#1E73BE] ring-blue-200',
+  confirmed: 'bg-blue-50 text-[var(--kb-brand-blue)] ring-blue-200',
   in_progress: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
   completed: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   cancelled: 'bg-gray-100 text-gray-600 ring-gray-200',
@@ -37,13 +37,13 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export function TagChip({ children }: { children: React.ReactNode }) {
-  return <span className="inline-flex items-center rounded-full bg-[#0B2A5B]/5 px-2.5 py-0.5 text-xs font-medium text-[#0B2A5B]">{children}</span>;
+  return <span className="inline-flex items-center rounded-full bg-[var(--kb-brand)]/5 px-2.5 py-0.5 text-xs font-medium text-[var(--kb-brand)]">{children}</span>;
 }
 
 /** The "Loyalty points" gold chip: #C49400 on light surfaces per the design system. */
 export function PointsChip({ points, of }: { points: number; of?: number }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-[#F2C200]/20 px-2.5 py-0.5 text-xs font-semibold text-[#8a6700]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kb-gold)]/20 px-2.5 py-0.5 text-xs font-semibold text-[#8a6700]">
       {points}
       {of ? `/${of}` : ''} ★
     </span>

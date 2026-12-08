@@ -38,8 +38,8 @@ export default function HomeContentAdmin({
 
 type Client = ReturnType<typeof createClient>;
 
-const field = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#1E73BE] focus:outline-none";
-const primaryBtn = "rounded-lg bg-[#1E73BE] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1863a6] disabled:opacity-50";
+const field = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[var(--kb-brand-blue)] focus:outline-none";
+const primaryBtn = "rounded-lg bg-[var(--kb-brand-blue)] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1863a6] disabled:opacity-50";
 
 function DestinationSelect({ id, value, onChange }: { id: string; value: HomeDestination; onChange: (v: HomeDestination) => void }) {
   return (

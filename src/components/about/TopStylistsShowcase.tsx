@@ -24,7 +24,7 @@ export default async function TopStylistsShowcase() {
             className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:border-gray-300 hover:shadow-lg">
             <div className="relative aspect-[4/3] overflow-hidden">
               {s.avatar_url ? <Image src={s.avatar_url} alt={s.display_name} fill className="object-cover transition-transform duration-300 group-hover:scale-105" sizes="33vw" />
-              : <div className="size-full bg-gradient-to-br from-[#1976D2]/20 to-[#FFD400]/20 flex items-center justify-center">
+              : <div className="size-full bg-gradient-to-br from-[var(--kb-brand-blue)]/20 to-[var(--kb-gold-bright)]/20 flex items-center justify-center">
                   <span className="text-6xl font-bold text-gray-300">{s.display_name.charAt(0).toUpperCase()}</span>
                 </div>}
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
@@ -37,7 +37,7 @@ export default async function TopStylistsShowcase() {
                 </div>
                 {s.rating_average && s.rating_average > 0 && (
                   <div className="flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs ring-1 ring-gray-200">
-                    <Star className="h-3.5 w-3.5 fill-[#FFD400] text-[#FFD400]" />
+                    <Star className="h-3.5 w-3.5 fill-[var(--kb-gold-bright)] text-[var(--kb-gold-bright)]" />
                     <span className="font-medium text-gray-900">{s.rating_average.toFixed(1)}</span>
                   </div>
                 )}

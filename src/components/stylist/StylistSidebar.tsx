@@ -85,7 +85,7 @@ export default function StylistSidebar() {
             className={cn(
               "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ring-1",
               isActive
-                ? "bg-[#1976D2]/10 text-[#1976D2] ring-[#1976D2]/30"
+                ? "bg-[var(--kb-brand-blue)]/10 text-[var(--kb-brand-blue)] ring-[var(--kb-brand-blue)]/30"
                 : "text-gray-700 hover:bg-gray-100 ring-transparent hover:ring-gray-200"
             )}
           >

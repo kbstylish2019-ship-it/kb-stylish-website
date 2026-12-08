@@ -74,7 +74,7 @@ export function ConfirmDialogView({
                 onChange={(e) => setText(e.target.value)}
                 rows={3}
                 placeholder={pending.reason.placeholder}
-                className="mt-1 w-full rounded-[10px] border border-gray-300 px-3 py-2 text-sm focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/30"
+                className="mt-1 w-full rounded-[10px] border border-gray-300 px-3 py-2 text-sm focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]/30"
                 data-testid="confirm-reason"
               />
             </label>
@@ -99,7 +99,7 @@ export function ConfirmDialogView({
                 setText('');
               }}
               className={`min-h-11 rounded-[10px] px-4 text-sm font-semibold text-white disabled:opacity-50 ${
-                danger ? 'bg-[#E53935] hover:bg-[#c62f2c]' : 'bg-[#0B2A5B] hover:bg-[#0a2350]'
+                danger ? 'bg-[#E53935] hover:bg-[#c62f2c]' : 'bg-[var(--kb-brand)] hover:bg-[var(--kb-brand-deep)]'
               }`}
               data-testid="confirm-ok"
             >

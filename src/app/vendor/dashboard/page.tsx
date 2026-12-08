@@ -240,7 +240,7 @@ export default async function VendorDashboardPage() {
           <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm lg:col-span-2">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-gray-900">Payouts Snapshot (30 Days)</h2>
-              <Link className="text-sm text-[#1976D2] hover:underline" href="/vendor/payouts">View all</Link>
+              <Link className="text-sm text-[var(--kb-brand-blue)] hover:underline" href="/vendor/payouts">View all</Link>
             </div>
             <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
               <StatCard 
@@ -291,7 +291,7 @@ export default async function VendorDashboardPage() {
         <div className="mt-8">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-900">Recent Orders</h2>
-            <Link className="text-sm text-[#1976D2] hover:underline" href="/vendor/orders">View all</Link>
+            <Link className="text-sm text-[var(--kb-brand-blue)] hover:underline" href="/vendor/orders">View all</Link>
           </div>
           
           <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-sm">

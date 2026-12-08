@@ -75,7 +75,7 @@ export default function VendorAccessNotice({
           <div className="mt-5 flex justify-center">
             <Link
               href={cta.href}
-              className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[#0B2A5B] px-4 text-sm font-semibold text-white hover:bg-[#0a2350]"
+              className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[var(--kb-brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--kb-brand-deep)]"
             >
               {cta.label}
             </Link>

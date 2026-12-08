@@ -8,10 +8,6 @@ import {
 } from "@/lib/apiClient";
 import {
   ChevronRight,
-  Truck,
-  ShieldCheck,
-  Clock,
-  Headset,
   Scissors,
   Crown,
   Smartphone,
@@ -23,7 +19,6 @@ import {
 import { getLoyaltyProgramConfig } from "@/lib/loyalty/config";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoyaltyCard } from "@/components/loyalty/LoyaltyCard";
-import { DELIVERY_TILE_DESC, DELIVERY_TILE_TITLE } from "@/lib/constants/delivery";
 
 import type { Metadata } from "next";
 
@@ -46,14 +41,6 @@ const ProductSection = dynamic(() => import("@/components/homepage/ProductSectio
   loading: () => <Skeleton className="h-96 rounded-2xl" />,
 });
 
-// Trust tiles. The delivery line comes from the ONE delivery constant (QA W-23 / S-05); the old
-// "Free delivery on orders above Rs. 2000" claim is gone.
-const valueProps = [
-  { icon: Truck, title: DELIVERY_TILE_TITLE, desc: DELIVERY_TILE_DESC },
-  { icon: ShieldCheck, title: "Genuine products", desc: "100% authentic brands" },
-  { icon: Clock, title: "Cash on delivery", desc: "Pay when it arrives" },
-  { icon: Headset, title: "We're here to help", desc: "Call or WhatsApp 9801227448" },
-];
 
 // The stamp count on this page comes from loyalty_config (item 7, 2 Dec 2026). The page has no cookies/auth, so Next
 // would freeze it at build time; revalidate keeps it within 5 minutes of an admin change.
@@ -113,22 +100,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Trust strip (delivery rule from the single constant) */}
-      <section aria-label="Why KB Stylish" className="mx-auto mt-4 max-w-7xl px-3 sm:px-4">
-        <ul className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
-          {valueProps.map((prop) => (
-            <li key={prop.title} className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-brand-blue md:h-11 md:w-11">
-                <prop.icon className="h-5 w-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-semibold leading-tight text-foreground md:text-sm">{prop.title}</span>
-                <span className="mt-0.5 block text-[11px] leading-tight text-muted-foreground md:text-xs">{prop.desc}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       {/* Trending */}
       <section aria-label="Trending products" className="mx-auto mt-5 max-w-7xl px-3 sm:px-4">
@@ -144,7 +115,7 @@ export default async function HomePage() {
 
       {/* Book a stylist promo block */}
       <section aria-label="Book a stylist" className="mx-auto mt-5 max-w-7xl px-3 sm:px-4">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-[#12468f] p-5 text-white md:p-8">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-[var(--kb-brand-mid)] p-5 text-white md:p-8">
           <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-44 w-44 rounded-full bg-gold/20 blur-2xl" />
           <div className="relative grid items-center gap-5 md:grid-cols-[1fr_auto]">
             <div>
@@ -244,7 +215,7 @@ const WHATSAPP_REQUEST_URL =
 /** "Didn't find what you were looking for?" — dark navy + gold like the booking promo. Buttons are 48px tall for thumbs. */
 function NotFoundBlock() {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-[#12468f] p-5 text-white md:p-8">
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-[var(--kb-brand-mid)] p-5 text-white md:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-gold/15 blur-2xl" />
       <div className="relative grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
         <div className="min-w-0">
@@ -290,7 +261,7 @@ function NotFoundBlock() {
 function AppCard({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`flex flex-col justify-between rounded-2xl bg-gradient-to-br from-primary to-[#12468f] p-5 text-white shadow-sm ${className}`}
+      className={`flex flex-col justify-between rounded-2xl bg-gradient-to-br from-primary to-[var(--kb-brand-mid)] p-5 text-white shadow-sm ${className}`}
     >
       <div>
         <div className="flex items-center gap-2">

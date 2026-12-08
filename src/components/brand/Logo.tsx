@@ -14,6 +14,7 @@ export const LOGO_SRC = {
   light: "/brand/kb-logo-on-light.png",
   dark: "/brand/kb-logo-on-dark.png",
   mark: "/brand/kb-mark.png",
+  badge: "/brand/kb-badge.png",
 } as const;
 
 interface LogoProps {
@@ -40,18 +41,25 @@ export default function Logo({ tone = "light", variant = "wordmark", height = 36
     );
   }
 
-  // Both wordmark files are ~4.14:1 (2400x580 and 13588x3287).
-  const width = Math.round(height * 4.14);
+  // Lockup (8 Dec 2026, client pick): the scissors on a logo-blue circle + the name set as live text. Text stays
+  // sharp at any size; the old wordmark PNGs had a hairline "stylish" that vanished below ~40px tall.
   return (
-    <Image
-      src={tone === "dark" ? LOGO_SRC.dark : LOGO_SRC.light}
-      alt="KB Stylish"
-      width={width}
-      height={height}
-      priority={priority}
-      sizes={`${width}px`}
-      className={cn("shrink-0 object-contain", className)}
-      style={{ height, width }}
-    />
+    <span className={cn("inline-flex shrink-0 items-center", className)} style={{ gap: Math.round(height * 0.28) }}>
+      <Image
+        src={LOGO_SRC.badge}
+        alt=""
+        width={height}
+        height={height}
+        priority={priority}
+        className={cn("shrink-0 rounded-full", tone === "dark" && "ring-2 ring-white/70")}
+        style={{ height, width: height }}
+      />
+      <span
+        className={cn("whitespace-nowrap font-bold leading-none tracking-tight", tone === "dark" ? "text-white" : "text-brand")}
+        style={{ fontSize: Math.round(height * 0.6) }}
+      >
+        KB Stylish
+      </span>
+    </span>
   );
 }
