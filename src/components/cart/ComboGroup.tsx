@@ -43,7 +43,7 @@ export default function ComboGroup({
             <Package className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">{comboName}</h3>
+            <h3 className="text-sm font-semibold text-ink">{comboName}</h3>
             <p className="text-xs text-purple-600 font-medium">
               Save {formatNPR(savings)} ({savingsPercent}%)
             </p>
@@ -70,7 +70,7 @@ export default function ComboGroup({
                 value={comboQuantity}
                 onChange={(e) => onQuantityChange(comboGroupId, Math.max(1, Number(e.target.value)))}
                 disabled={isUpdating}
-                className="h-8 w-14 bg-transparent text-center text-sm text-gray-900 border-x border-purple-300 disabled:opacity-50"
+                className="h-8 w-14 bg-transparent text-center text-sm text-ink border-x border-purple-300 disabled:opacity-50"
               />
               <button
                 type="button"
@@ -128,7 +128,7 @@ export default function ComboGroup({
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium text-gray-900 truncate">
+                  <div className="text-sm font-medium text-ink truncate">
                     {item.name}
                   </div>
                   {item.variantData && Object.keys(item.variantData).filter(k => k !== 'colorHex' && item.variantData![k]).length > 0 && (
@@ -157,10 +157,10 @@ export default function ComboGroup({
                   )}
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-sm font-medium text-gray-900">
+                  <div className="text-sm font-medium text-ink">
                     {formatNPR(item.price)}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-ink-muted">
                     × {item.quantity}
                   </div>
                 </div>
@@ -173,12 +173,12 @@ export default function ComboGroup({
       {/* Combo Summary */}
       <div className="mt-3 pt-3 border-t border-purple-200">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-gray-600">Combo Total:</span>
+          <span className="text-ink-muted">Combo Total:</span>
           <div className="text-right">
             <div className="font-semibold text-purple-600">
               {formatNPR(discountedTotal)}
             </div>
-            <div className="text-xs text-gray-500 line-through">
+            <div className="text-xs text-ink-muted line-through">
               {formatNPR(originalTotal)}
             </div>
           </div>

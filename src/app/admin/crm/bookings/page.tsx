@@ -72,7 +72,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#111827]">Bookings</h2>
+          <h2 className="text-lg font-semibold text-ink">Bookings</h2>
           <p className={crm.muted}>
             {heading} · {list.total} {list.total === 1 ? 'booking' : 'bookings'}
           </p>
@@ -84,7 +84,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
               href={link({ view: v.id })}
               role="tab"
               aria-selected={view === v.id}
-              className={`inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium ${view === v.id ? 'bg-[var(--kb-brand)] text-white' : 'text-[#111827] hover:bg-gray-50'}`}
+              className={`inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium ${view === v.id ? 'bg-[var(--kb-brand)] text-white' : 'text-ink hover:bg-gray-50'}`}
             >
               {v.label}
             </Link>
@@ -158,7 +158,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
 
       {list.rows.length === 0 ? (
         <div className={crm.card} data-testid="bookings-empty">
-          <p className="text-sm text-[#111827]">No bookings {view === 'day' ? 'on this day' : 'in this period'}{status || branch || stylist || q ? ' for these filters' : ''}.</p>
+          <p className="text-sm text-ink">No bookings {view === 'day' ? 'on this day' : 'in this period'}{status || branch || stylist || q ? ' for these filters' : ''}.</p>
           <p className={`${crm.muted} mt-1`}>Use the arrows to look at another {view === 'day' ? 'day' : view === 'week' ? 'week' : 'period'}.</p>
         </div>
       ) : view === 'week' ? (
@@ -183,7 +183,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         </div>
       )}
       {list.total > list.rows.length && (
-        <p className="text-xs text-[#6B7280]">
+        <p className="text-xs text-ink-muted">
           Showing the first {list.rows.length} of {list.total}. Narrow the dates or filters to see the rest.
         </p>
       )}
@@ -198,19 +198,19 @@ function BookingItem({ b, compact = false }: { b: BookingRow; compact?: boolean 
         <div className="min-w-0">
           <p className="text-sm font-semibold tabular-nums text-[var(--kb-brand)]">
             {formatKtmTime(b.startTime)}
-            {!compact && b.endTime ? <span className="font-normal text-[#6B7280]"> – {formatKtmTime(b.endTime)}</span> : null}
+            {!compact && b.endTime ? <span className="font-normal text-ink-muted"> – {formatKtmTime(b.endTime)}</span> : null}
           </p>
           {b.customerUserId ? (
-            <Link href={`/admin/crm/customers/${b.customerUserId}`} className="block truncate text-sm font-medium text-[#111827] hover:underline">
+            <Link href={`/admin/crm/customers/${b.customerUserId}`} className="block truncate text-sm font-medium text-ink hover:underline">
               {b.customerName}
             </Link>
           ) : (
-            <p className="truncate text-sm font-medium text-[#111827]">{b.customerName}</p>
+            <p className="truncate text-sm font-medium text-ink">{b.customerName}</p>
           )}
         </div>
         <StatusBadge status={b.status} />
       </div>
-      <p className="mt-1 text-xs text-[#6B7280]">
+      <p className="mt-1 text-xs text-ink-muted">
         {[b.serviceName, b.stylistName && `with ${b.stylistName}`, b.branchName && b.branchName.replace('KB Stylish_', '')].filter(Boolean).join(' · ')}
       </p>
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0">
@@ -219,11 +219,11 @@ function BookingItem({ b, compact = false }: { b: BookingRow; compact?: boolean 
             {b.customerPhone}
           </a>
         )}
-        <span className="text-sm font-semibold tabular-nums text-[#111827]">{formatNpr(b.priceCents)}</span>
+        <span className="text-sm font-semibold tabular-nums text-ink">{formatNpr(b.priceCents)}</span>
         {!b.paid && b.status !== 'cancelled' && <span className="text-xs text-amber-700">not paid online</span>}
       </div>
-      {b.customerNotes && <p className="text-xs italic text-[#6B7280]">&ldquo;{b.customerNotes}&rdquo;</p>}
-      {b.status === 'cancelled' && b.cancellationReason && <p className="text-xs text-[#6B7280]">Cancelled: {b.cancellationReason}</p>}
+      {b.customerNotes && <p className="text-xs italic text-ink-muted">&ldquo;{b.customerNotes}&rdquo;</p>}
+      {b.status === 'cancelled' && b.cancellationReason && <p className="text-xs text-ink-muted">Cancelled: {b.cancellationReason}</p>}
       <div className="mt-2">
         <BookingActions bookingId={b.id} status={b.status} startTime={b.startTime} customerName={b.customerName} />
       </div>
@@ -241,12 +241,12 @@ function WeekGrid({ start, grouped, today }: { start: string; grouped: Array<{ d
         const rows = byDay.get(d) ?? [];
         return (
           <section key={d} aria-label={formatYmdLong(d)} className="min-w-0">
-            <h3 className={`mb-1.5 text-sm font-semibold ${d === today ? 'text-[#E53935]' : 'text-[var(--kb-brand)]'}`}>
+            <h3 className={`mb-1.5 text-sm font-semibold ${d === today ? 'text-sale' : 'text-[var(--kb-brand)]'}`}>
               {formatYmdLong(d)}
               {d === today ? ' · Today' : ''}
             </h3>
             {rows.length === 0 ? (
-              <p className="rounded-[10px] border border-dashed border-gray-300 px-2 py-3 text-center text-xs text-[#6B7280]">Free</p>
+              <p className="rounded-[10px] border border-dashed border-gray-300 px-2 py-3 text-center text-xs text-ink-muted">Free</p>
             ) : (
               <ul className="space-y-2">
                 {rows.map((b) => (

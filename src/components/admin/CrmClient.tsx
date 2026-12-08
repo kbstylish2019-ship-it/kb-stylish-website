@@ -332,7 +332,7 @@ export default function CrmClient({ initialStats }: CrmClientProps) {
                     </Link>
                     <p className="truncate text-xs text-neutral-500">{c.email || c.user_id}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[var(--kb-gold)]/20 px-2.5 py-0.5 text-xs font-semibold text-[#8a6700]">
+                  <span className="shrink-0 rounded-full bg-[var(--kb-gold)]/20 px-2.5 py-0.5 text-xs font-semibold text-gold-deep">
                     {c.current_stamps}/{config.stamps_required} ★
                   </span>
                 </div>

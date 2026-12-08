@@ -29,7 +29,7 @@ export default function MyTicketsClient({ initialTickets, totalCount }: MyTicket
       case 'medium': return 'text-yellow-500';
       case 'high': return 'text-orange-500';
       case 'urgent': return 'text-red-500';
-      default: return 'text-gray-500';
+      default: return 'text-ink-muted';
     }
   };
 
@@ -49,8 +49,8 @@ export default function MyTicketsClient({ initialTickets, totalCount }: MyTicket
       case 'in_progress': return <Clock className="h-4 w-4 text-yellow-500" />;
       case 'waiting_customer': return <MessageCircle className="h-4 w-4 text-blue-500" />;
       case 'resolved': return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'closed': return <CheckCircle className="h-4 w-4 text-gray-500" />;
-      default: return <AlertTriangle className="h-4 w-4 text-gray-500" />;
+      case 'closed': return <CheckCircle className="h-4 w-4 text-ink-muted" />;
+      default: return <AlertTriangle className="h-4 w-4 text-ink-muted" />;
     }
   };
 

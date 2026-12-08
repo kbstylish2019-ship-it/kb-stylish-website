@@ -83,13 +83,13 @@ export default function CustomSelect({
           "w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-left flex items-center justify-between",
           "focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-brand-blue",
           "disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50",
-          !selectedOption ? "text-gray-400" : "text-gray-900"
+          !selectedOption ? "text-gray-400" : "text-ink"
         )}
       >
         <span>{selectedOption ? selectedOption.label : placeholder}</span>
         <ChevronDown
           className={cn(
-            "h-4 w-4 transition-transform text-gray-500",
+            "h-4 w-4 transition-transform text-ink-muted",
             isOpen && "rotate-180"
           )}
         />
@@ -107,7 +107,7 @@ export default function CustomSelect({
                 "w-full px-3 py-2 text-sm text-left flex items-center justify-between",
                 "hover:bg-gray-50 transition-colors",
                 option.value === value
-                  ? "bg-blue-50 text-gray-900"
+                  ? "bg-blue-50 text-ink"
                   : "text-gray-700"
               )}
             >

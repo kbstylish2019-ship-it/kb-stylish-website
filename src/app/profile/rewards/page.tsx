@@ -34,14 +34,14 @@ export default async function RewardsPage() {
   const vouchers = detail ? usableVouchers(detail.vouchers) : [];
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8]">
+    <div className="min-h-screen bg-page">
       <div className="border-b border-gray-200 bg-white">
         <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
           <Link href="/profile" className="text-sm font-medium text-[var(--kb-brand)] hover:underline">
             ← My account
           </Link>
-          <h1 className="mt-2 text-2xl font-bold text-[#111827] sm:text-3xl">My rewards</h1>
-          <p className="mt-1 text-sm text-[#6B7280]">Collect a stamp for every completed stylist booking. Your next one is free.</p>
+          <h1 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">My rewards</h1>
+          <p className="mt-1 text-sm text-ink-muted">Collect a stamp for every completed stylist booking. Your next one is free.</p>
         </div>
       </div>
 
@@ -55,19 +55,19 @@ export default async function RewardsPage() {
         <LoyaltyCard loyalty={card} code={code} hideMoreLink />
 
         {vouchers.length > 0 && (
-          <section className="rounded-xl border border-[#C49400]/40 bg-[#FFF8DB] p-4 shadow-sm sm:p-6" aria-labelledby="vouchers-h">
-            <h2 id="vouchers-h" className="text-lg font-semibold text-[#111827]">
+          <section className="rounded-xl border border-gold-dark/40 bg-gold-soft p-4 shadow-sm sm:p-6" aria-labelledby="vouchers-h">
+            <h2 id="vouchers-h" className="text-lg font-semibold text-ink">
               Free booking{vouchers.length === 1 ? '' : 's'} waiting
             </h2>
-            <p className="mt-1 text-sm text-[#5c4300]">
+            <p className="mt-1 text-sm text-gold-deep">
               Choose a stylist and time as usual. In your cart, tap <strong>Use my free booking</strong> instead of paying.
               {detail?.rewardMaxValueCents != null && ` It covers a booking up to Rs ${Math.floor(detail.rewardMaxValueCents / 100).toLocaleString('en-IN')}.`}
             </p>
-            <ul className="mt-3 space-y-1.5 text-sm text-[#111827]">
+            <ul className="mt-3 space-y-1.5 text-sm text-ink">
               {vouchers.map((v) => (
                 <li key={v.id} className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2">
                   <span>Free stylist booking</span>
-                  <span className="text-xs text-[#6B7280]">{v.expiresAt ? `Use before ${formatKtmDate(v.expiresAt)}` : 'No expiry date'}</span>
+                  <span className="text-xs text-ink-muted">{v.expiresAt ? `Use before ${formatKtmDate(v.expiresAt)}` : 'No expiry date'}</span>
                 </li>
               ))}
             </ul>
@@ -83,42 +83,42 @@ export default async function RewardsPage() {
         <RewardsClaim />
 
         <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="earn-h">
-          <h2 id="earn-h" className="text-lg font-semibold text-[#111827]">
+          <h2 id="earn-h" className="text-lg font-semibold text-ink">
             How to earn
           </h2>
           <ol className="mt-3 space-y-3">
             {howToEarn(detail?.stampsRequired ?? 5).map((s, i) => (
               <li key={s.title} className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--kb-gold)] text-sm font-bold text-[#5c4300]">{i + 1}</span>
-                <span className="min-w-0 text-sm text-[#111827]">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--kb-gold)] text-sm font-bold text-gold-deep">{i + 1}</span>
+                <span className="min-w-0 text-sm text-ink">
                   <span className="block font-semibold">{s.title}</span>
-                  <span className="text-[#6B7280]">{s.body}</span>
+                  <span className="text-ink-muted">{s.body}</span>
                 </span>
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-xs text-[#6B7280]">Product orders from the shop do not earn stamps.</p>
+          <p className="mt-3 text-xs text-ink-muted">Product orders from the shop do not earn stamps.</p>
         </section>
 
         <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="history-h">
-          <h2 id="history-h" className="text-lg font-semibold text-[#111827]">
+          <h2 id="history-h" className="text-lg font-semibold text-ink">
             Recent activity
           </h2>
           {!detail ? (
-            <p className="mt-2 text-sm text-[#6B7280]">Your activity could not be loaded.</p>
+            <p className="mt-2 text-sm text-ink-muted">Your activity could not be loaded.</p>
           ) : detail.history.length === 0 ? (
-            <p className="mt-2 text-sm text-[#6B7280]">Nothing yet. Your first stamp will show up here.</p>
+            <p className="mt-2 text-sm text-ink-muted">Nothing yet. Your first stamp will show up here.</p>
           ) : (
             <ul className="mt-2 divide-y divide-gray-100">
               {detail.history.map((h) => (
                 <li key={h.key} className="flex items-start justify-between gap-3 py-3">
-                  <span className="min-w-0 text-sm text-[#111827]">
+                  <span className="min-w-0 text-sm text-ink">
                     <span className="block">{h.title}</span>
-                    {h.when && <span className="text-xs text-[#6B7280]">{formatKtmDate(h.when)}</span>}
+                    {h.when && <span className="text-xs text-ink-muted">{formatKtmDate(h.when)}</span>}
                   </span>
                   <span
                     className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      h.tone === 'gain' ? 'bg-emerald-50 text-emerald-800' : h.tone === 'spend' ? 'bg-amber-50 text-amber-900' : 'bg-gray-100 text-gray-600'
+                      h.tone === 'gain' ? 'bg-emerald-50 text-emerald-800' : h.tone === 'spend' ? 'bg-amber-50 text-amber-900' : 'bg-gray-100 text-ink-muted'
                     }`}
                   >
                     {h.stampsDelta !== 0
@@ -131,7 +131,7 @@ export default async function RewardsPage() {
               ))}
             </ul>
           )}
-          {detail && detail.history.length >= 10 && <p className="mt-2 text-xs text-[#6B7280]">Showing your 10 most recent updates.</p>}
+          {detail && detail.history.length >= 10 && <p className="mt-2 text-xs text-ink-muted">Showing your 10 most recent updates.</p>}
         </section>
       </div>
     </div>

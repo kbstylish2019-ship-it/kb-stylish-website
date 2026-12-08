@@ -42,7 +42,7 @@ const categoryConfig: Record<string, { icon: LucideIcon; color: string }> = {
 };
 
 // Default config for unknown categories
-const defaultConfig = { icon: Star, color: "bg-gray-100 text-gray-600" };
+const defaultConfig = { icon: Star, color: "bg-gray-100 text-ink-muted" };
 
 interface Category {
   id: string;

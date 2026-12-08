@@ -17,8 +17,8 @@ export default function NotFound() {
           <Logo tone="light" height={36} />
         </div>
         <p className="text-sm font-semibold text-brand-blue">404</p>
-        <h1 className="mt-1 text-2xl font-semibold text-gray-900">We can&apos;t find that page</h1>
-        <p className="mt-2 text-sm text-gray-600">
+        <h1 className="mt-1 text-2xl font-semibold text-ink">We can&apos;t find that page</h1>
+        <p className="mt-2 text-sm text-ink-muted">
           The link may be old or mistyped. Here are some places to go instead.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

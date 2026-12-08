@@ -13,12 +13,12 @@ export default async function FeaturedStylists() {
     <section className="mx-auto max-w-7xl px-4 py-16">
       <div className="flex items-end justify-between mb-8">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight text-gray-900">Featured Stylists</h2>
-          <p className="mt-2 text-sm text-gray-600">Book with our top-rated professionals</p>
+          <h2 className="text-3xl font-bold tracking-tight text-ink">Featured Stylists</h2>
+          <p className="mt-2 text-sm text-ink-muted">Book with our top-rated professionals</p>
         </div>
         <Link 
           href="/book-a-stylist" 
-          className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+          className="text-sm text-ink-muted hover:text-ink transition-colors"
         >
           View all →
         </Link>
@@ -55,22 +55,22 @@ export default async function FeaturedStylists() {
             <div className="p-6">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h3 className="text-xl font-bold tracking-tight text-gray-900 transition-colors group-hover:text-gray-700">
+                  <h3 className="text-xl font-bold tracking-tight text-ink transition-colors group-hover:text-gray-700">
                     {stylist.display_name}
                   </h3>
                   {stylist.title && (
-                    <p className="mt-1 text-sm text-gray-600">{stylist.title}</p>
+                    <p className="mt-1 text-sm text-ink-muted">{stylist.title}</p>
                   )}
                 </div>
                 {stylist.rating_average && stylist.rating_average > 0 && (
                   <div className="flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs ring-1 ring-gray-200">
                     <Star className="h-3.5 w-3.5 fill-[var(--kb-gold-bright)] text-[var(--kb-gold-bright)]" />
-                    <span className="font-medium text-gray-900">{stylist.rating_average.toFixed(1)}</span>
+                    <span className="font-medium text-ink">{stylist.rating_average.toFixed(1)}</span>
                   </div>
                 )}
               </div>
               
-              <div className="mt-4 flex items-center gap-4 text-sm text-gray-500">
+              <div className="mt-4 flex items-center gap-4 text-sm text-ink-muted">
                 {stylist.years_experience && stylist.years_experience > 0 && (
                   <>
                     <span>{stylist.years_experience} years exp</span>
@@ -85,7 +85,7 @@ export default async function FeaturedStylists() {
                   {stylist.specialties.slice(0, 3).map((specialty, idx) => (
                     <span 
                       key={idx}
-                      className="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600 ring-1 ring-gray-200"
+                      className="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-ink-muted ring-1 ring-gray-200"
                     >
                       {specialty}
                     </span>

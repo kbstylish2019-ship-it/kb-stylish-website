@@ -22,7 +22,7 @@ export default async function CrmOverviewPage() {
   return (
     <>
       <div>
-        <h2 className="text-lg font-semibold text-[#111827]">Today — {formatYmdLong(today)}</h2>
+        <h2 className="text-lg font-semibold text-ink">Today — {formatYmdLong(today)}</h2>
         <p className={crm.muted}>The numbers that matter day to day. All dates are Nepal time.</p>
       </div>
 
@@ -80,13 +80,13 @@ export default async function CrmOverviewPage() {
                 <span className="w-14 shrink-0 text-sm font-semibold tabular-nums text-[var(--kb-brand)]">{formatKtmTime(b.startTime)}</span>
                 <div className="min-w-0 flex-1">
                   {b.customerUserId ? (
-                    <Link href={`/admin/crm/customers/${b.customerUserId}`} className="text-sm font-medium text-[#111827] hover:underline">
+                    <Link href={`/admin/crm/customers/${b.customerUserId}`} className="text-sm font-medium text-ink hover:underline">
                       {b.customerName}
                     </Link>
                   ) : (
-                    <span className="text-sm font-medium text-[#111827]">{b.customerName}</span>
+                    <span className="text-sm font-medium text-ink">{b.customerName}</span>
                   )}
-                  <p className="truncate text-xs text-[#6B7280]">
+                  <p className="truncate text-xs text-ink-muted">
                     {[b.serviceName, b.stylistName && `with ${b.stylistName}`].filter(Boolean).join(' · ')}
                   </p>
                 </div>
@@ -97,7 +97,7 @@ export default async function CrmOverviewPage() {
         )}
       </section>
 
-      <p className="text-xs text-[#6B7280]">
+      <p className="text-xs text-ink-muted">
         Revenue counts completed salon bookings plus confirmed, shipped or delivered shop orders. Cancelled, refunded
         and not-yet-confirmed orders are left out.
       </p>

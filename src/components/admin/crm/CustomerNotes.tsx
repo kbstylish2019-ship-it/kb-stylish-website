@@ -69,13 +69,13 @@ export function NotesPanel({
       ) : (
         <ul className="mt-3 space-y-2">
           {notes.map((n) => (
-            <li key={n.id} className="rounded-[10px] bg-[#F5F6F8] p-3">
-              <p className="whitespace-pre-wrap break-words text-sm text-[#111827]">{n.body}</p>
-              <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[#6B7280]">
+            <li key={n.id} className="rounded-[10px] bg-page p-3">
+              <p className="whitespace-pre-wrap break-words text-sm text-ink">{n.body}</p>
+              <div className="mt-1 flex items-center justify-between gap-2 text-xs text-ink-muted">
                 <span>
                   {n.authorName} · {formatKtmDateTime(n.createdAt)}
                 </span>
-                <button type="button" onClick={() => remove(n.id)} className="min-h-11 px-2 font-medium text-[#E53935] hover:underline">
+                <button type="button" onClick={() => remove(n.id)} className="min-h-11 px-2 font-medium text-sale hover:underline">
                   Delete
                 </button>
               </div>
@@ -152,7 +152,7 @@ export function TagsEditor({ userId, tags, suggestions }: { userId: string; tags
       {quick.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Suggested tags">
           {quick.map((s) => (
-            <button key={s} type="button" disabled={busy} onClick={() => add(s)} className="min-h-8 rounded-full border border-dashed border-gray-300 px-2.5 text-xs text-[#6B7280] hover:border-[var(--kb-brand-blue)] hover:text-[var(--kb-brand-blue)]">
+            <button key={s} type="button" disabled={busy} onClick={() => add(s)} className="min-h-8 rounded-full border border-dashed border-gray-300 px-2.5 text-xs text-ink-muted hover:border-[var(--kb-brand-blue)] hover:text-[var(--kb-brand-blue)]">
               + {s}
             </button>
           ))}
@@ -190,11 +190,11 @@ export function FollowUpEditor({ userId, followUp }: { userId: string; followUp:
       <p className={crm.muted}>A reminder to call or message this customer. It shows on the Overview when it&apos;s due.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-[170px_1fr]">
         <label>
-          <span className="text-xs font-medium text-[#6B7280]">Date</span>
+          <span className="text-xs font-medium text-ink-muted">Date</span>
           <input type="date" value={on} onChange={(e) => setOn(e.target.value)} className={crm.input} data-testid="followup-date" />
         </label>
         <label>
-          <span className="text-xs font-medium text-[#6B7280]">What for? (optional)</span>
+          <span className="text-xs font-medium text-ink-muted">What for? (optional)</span>
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="e.g. Ask about bridal package" className={crm.input} />
         </label>
       </div>

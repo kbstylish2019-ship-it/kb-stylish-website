@@ -22,7 +22,7 @@ const buttonVariants = cva(
         outline: "border border-border bg-white text-foreground hover:bg-muted",
         "outline-brand": "border-2 border-primary bg-white text-primary hover:bg-primary hover:text-primary-foreground",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        gold: "bg-gold text-[#2b2200] shadow-sm hover:bg-[#e0b400]",
+        gold: "bg-gold text-gold-ink shadow-sm hover:bg-gold-bright",
         ghost: "text-foreground hover:bg-muted",
         link: "text-brand-blue underline-offset-4 hover:underline",
       },

@@ -55,7 +55,7 @@ function ProductCard({ product, onClick }: ProductCardProps) {
 
       {/* Info */}
       <div className="p-3">
-        <h3 className="text-sm text-gray-800 font-medium line-clamp-2 min-h-[40px] group-hover:text-brand-blue transition-colors">
+        <h3 className="text-sm text-ink font-medium line-clamp-2 min-h-[40px] group-hover:text-brand-blue transition-colors">
           {product.name}
         </h3>
         <p className="text-lg font-bold text-sale mt-2">
@@ -67,7 +67,7 @@ function ProductCard({ product, onClick }: ProductCardProps) {
           </p>
         )}
         {product.category && (
-          <p className="text-xs text-gray-500 mt-1">{product.category}</p>
+          <p className="text-xs text-ink-muted mt-1">{product.category}</p>
         )}
       </div>
     </Link>

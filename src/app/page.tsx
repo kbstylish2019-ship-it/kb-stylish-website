@@ -119,7 +119,7 @@ export default async function HomePage() {
           <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-44 w-44 rounded-full bg-gold/20 blur-2xl" />
           <div className="relative grid items-center gap-5 md:grid-cols-[1fr_auto]">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-bold text-[#2b2200]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-bold text-gold-ink">
                 <Scissors className="h-3.5 w-3.5" /> Salon services
               </span>
               <h2 className="mt-3 text-2xl font-bold md:text-3xl">Book a professional stylist</h2>
@@ -130,7 +130,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/book-a-stylist"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-7 text-base font-semibold text-[#2b2200] shadow transition hover:bg-[#ffd633]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-7 text-base font-semibold text-gold-ink shadow transition hover:bg-gold-bright"
             >
               <CalendarCheck className="h-5 w-5" />
               Book now
@@ -186,7 +186,7 @@ export default async function HomePage() {
           <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm md:p-5">
             <div className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-gold-dark" />
-              <h2 className="text-lg font-bold text-foreground">KB Rewards</h2>
+              <h2 className="text-lg font-bold text-ink md:text-xl">KB Rewards</h2>
             </div>
             <p className="text-sm text-muted-foreground">
               Scan the QR at any KB Stylish salon to get your first loyalty stamp free. Collect {stampsRequired} stamps
@@ -219,7 +219,7 @@ function NotFoundBlock() {
       <div aria-hidden="true" className="pointer-events-none absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-gold/15 blur-2xl" />
       <div className="relative grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
         <div className="min-w-0">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold text-[#2b2200]">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold text-gold-ink">
             <SearchX className="h-5 w-5" />
           </span>
           <h2 id="not-found-h" className="mt-3 text-xl font-bold md:text-2xl">
@@ -232,7 +232,7 @@ function NotFoundBlock() {
         <div className="flex flex-col gap-2 sm:flex-row md:flex-col lg:flex-row">
           <Link
             href="/support?topic=product"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-6 text-base font-semibold text-[#2b2200] shadow transition hover:bg-[#ffd633]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-6 text-base font-semibold text-gold-ink shadow transition hover:bg-gold-bright"
           >
             Request a product
             <ChevronRight className="h-5 w-5" />
@@ -268,7 +268,7 @@ function AppCard({ className = "" }: { className?: string }) {
           <Smartphone className="h-6 w-6 text-gold" />
           <span className="text-sm font-semibold text-gold">KB Stylish app</span>
         </div>
-        <h2 className="mt-2 text-xl font-bold">Get the KB Stylish app</h2>
+        <h2 className="mt-2 text-lg font-bold md:text-xl">Get the KB Stylish app</h2>
         <p className="mt-2 text-sm text-white/85">
           Book stylists, collect rewards and track your orders from your phone.
         </p>

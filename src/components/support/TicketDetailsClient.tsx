@@ -76,7 +76,7 @@ export default function TicketDetailsClient({ ticket: initialTicket, messages: i
       case 'medium': return 'text-yellow-500 bg-yellow-500/10 border-yellow-500/20';
       case 'high': return 'text-orange-500 bg-orange-500/10 border-orange-500/20';
       case 'urgent': return 'text-red-500 bg-red-500/10 border-red-500/20';
-      default: return 'text-gray-500 bg-gray-500/10 border-gray-500/20';
+      default: return 'text-ink-muted bg-gray-500/10 border-gray-500/20';
     }
   };
 
@@ -86,8 +86,8 @@ export default function TicketDetailsClient({ ticket: initialTicket, messages: i
       case 'in_progress': return <Clock className="h-4 w-4 text-yellow-500" />;
       case 'waiting_customer': return <MessageCircle className="h-4 w-4 text-blue-500" />;
       case 'resolved': return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'closed': return <CheckCircle className="h-4 w-4 text-gray-500" />;
-      default: return <AlertTriangle className="h-4 w-4 text-gray-500" />;
+      case 'closed': return <CheckCircle className="h-4 w-4 text-ink-muted" />;
+      default: return <AlertTriangle className="h-4 w-4 text-ink-muted" />;
     }
   };
 

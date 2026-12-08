@@ -483,7 +483,7 @@ export default function BookingModal({
                     onClose();
                     router.push("/checkout");
                   }}
-                  className="inline-flex min-h-12 items-center justify-center rounded-[10px] bg-gold px-5 text-sm font-semibold text-[#2b2200] hover:bg-[#e0b400] sm:order-2"
+                  className="inline-flex min-h-12 items-center justify-center rounded-[10px] bg-gold px-5 text-sm font-semibold text-gold-ink hover:bg-gold-bright sm:order-2"
                   data-testid="booking-go-to-checkout"
                 >
                   Go to checkout ({bookingItems.length})

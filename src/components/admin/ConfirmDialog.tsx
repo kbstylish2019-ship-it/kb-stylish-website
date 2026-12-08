@@ -61,14 +61,14 @@ export function ConfirmDialogView({
           className="fixed left-1/2 top-1/2 z-[101] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-5 shadow-xl focus:outline-none"
           data-testid="confirm-dialog"
         >
-          <Dialog.Title className="text-lg font-semibold text-[#111827]">{pending?.title}</Dialog.Title>
+          <Dialog.Title className="text-lg font-semibold text-ink">{pending?.title}</Dialog.Title>
           <Dialog.Description asChild>
-            <div className="mt-2 whitespace-pre-line text-sm text-[#6B7280]">{pending?.description ?? " "}</div>
+            <div className="mt-2 whitespace-pre-line text-sm text-ink-muted">{pending?.description ?? " "}</div>
           </Dialog.Description>
 
           {pending?.reason && (
             <label className="mt-4 block">
-              <span className="text-sm font-medium text-[#111827]">{pending.reason.label}</span>
+              <span className="text-sm font-medium text-ink">{pending.reason.label}</span>
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -87,7 +87,7 @@ export function ConfirmDialogView({
                 onClose(false, '');
                 setText('');
               }}
-              className="min-h-11 rounded-[10px] border border-gray-300 bg-white px-4 text-sm font-semibold text-[#111827] hover:bg-gray-50"
+              className="min-h-11 rounded-[10px] border border-gray-300 bg-white px-4 text-sm font-semibold text-ink hover:bg-gray-50"
             >
               {pending?.cancelLabel ?? 'Go back'}
             </button>
@@ -99,7 +99,7 @@ export function ConfirmDialogView({
                 setText('');
               }}
               className={`min-h-11 rounded-[10px] px-4 text-sm font-semibold text-white disabled:opacity-50 ${
-                danger ? 'bg-[#E53935] hover:bg-[#c62f2c]' : 'bg-[var(--kb-brand)] hover:bg-[var(--kb-brand-deep)]'
+                danger ? 'bg-sale hover:bg-sale-dark' : 'bg-[var(--kb-brand)] hover:bg-[var(--kb-brand-deep)]'
               }`}
               data-testid="confirm-ok"
             >

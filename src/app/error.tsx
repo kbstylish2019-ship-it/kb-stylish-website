@@ -28,8 +28,8 @@ export default function Error({
             <path d="M12 9v4m0 4h.01M12 3a9 9 0 100 18 9 9 0 000-18z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
-        <h1 className="text-xl font-semibold text-gray-900">Something went wrong</h1>
-        <p className="mt-2 text-sm text-gray-600">
+        <h1 className="text-xl font-semibold text-ink">Something went wrong</h1>
+        <p className="mt-2 text-sm text-ink-muted">
           We couldn&apos;t load this page. This is usually temporary &mdash; please try again.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

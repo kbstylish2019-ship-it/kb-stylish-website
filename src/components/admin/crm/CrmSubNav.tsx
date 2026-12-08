@@ -32,7 +32,7 @@ export default function CrmSubNav() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex min-h-11 items-center gap-2 rounded-[10px] px-3 text-sm font-medium transition-colors',
-                  active ? 'bg-[var(--kb-brand)] text-white' : 'bg-white text-[#111827] ring-1 ring-gray-200 hover:bg-gray-50 lg:bg-transparent lg:ring-0'
+                  active ? 'bg-[var(--kb-brand)] text-white' : 'bg-white text-ink ring-1 ring-gray-200 hover:bg-gray-50 lg:bg-transparent lg:ring-0'
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden />
