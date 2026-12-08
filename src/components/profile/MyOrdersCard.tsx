@@ -11,7 +11,7 @@ export default function MyOrdersCard({ orders, failed }: { orders: ProfileOrder[
         <h2 id="orders-h" className="text-lg font-semibold text-[#111827]">
           My orders
         </h2>
-        <Link href="/bookings" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#1E73BE] hover:underline">
+        <Link href="/bookings" className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--kb-brand-blue)] hover:underline">
           My bookings →
         </Link>
       </div>
@@ -23,7 +23,7 @@ export default function MyOrdersCard({ orders, failed }: { orders: ProfileOrder[
       ) : orders.length === 0 ? (
         <p className="mt-2 text-sm text-[#6B7280]">
           You haven&apos;t ordered anything yet.{' '}
-          <Link href="/shop" className="font-semibold text-[#1E73BE] hover:underline">
+          <Link href="/shop" className="font-semibold text-[var(--kb-brand-blue)] hover:underline">
             Start shopping
           </Link>
         </p>
@@ -36,7 +36,7 @@ export default function MyOrdersCard({ orders, failed }: { orders: ProfileOrder[
                 className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 hover:bg-gray-50"
               >
                 <span>
-                  <span className="block text-sm font-semibold text-[#0B2A5B]">Order #{o.orderNumber}</span>
+                  <span className="block text-sm font-semibold text-[var(--kb-brand)]">Order #{o.orderNumber}</span>
                   <span className="block text-xs text-[#6B7280]">{formatKtmDate(o.createdAt)}</span>
                 </span>
                 <span className="flex items-center gap-3">

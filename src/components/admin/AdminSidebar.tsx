@@ -157,7 +157,7 @@ export default function AdminSidebar() {
                       className={cn(
                         "flex min-h-11 items-center rounded-lg px-3 py-2 ring-1 ring-transparent",
                         active
-                          ? "bg-[#0B2A5B] font-medium text-white"
+                          ? "bg-[var(--kb-brand)] font-medium text-white"
                           : "text-gray-700 hover:bg-gray-100 hover:ring-gray-200"
                       )}
                     >

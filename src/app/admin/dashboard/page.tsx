@@ -219,7 +219,7 @@ export default async function AdminDashboardPage() {
         <div className="mb-3">
           <h2 className="text-lg font-semibold text-gray-900">User Management</h2>
           <p className="text-sm text-gray-500 mt-1">
-            Navigate to <Link href="/admin/users" className="text-[#1976D2] hover:underline">Users</Link> page for full management
+            Navigate to <Link href="/admin/users" className="text-[var(--kb-brand-blue)] hover:underline">Users</Link> page for full management
           </p>
         </div>
       </div>

@@ -296,7 +296,7 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
                   className={cn(
                     "flex h-10 w-10 items-center justify-center rounded-full ring-2 transition-colors",
                     idx <= currentStepIndex
-                      ? "bg-[#1976D2] ring-[#1976D2] text-white"
+                      ? "bg-[var(--kb-brand-blue)] ring-[var(--kb-brand-blue)] text-white"
                       : "bg-gray-100 ring-gray-200 text-gray-400"
                   )}
                 >
@@ -308,7 +308,7 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
                   </p>
                 </div>
                 {idx < steps.length - 1 && (
-                  <div className={cn("mx-4 h-px w-12 transition-colors", idx < currentStepIndex ? "bg-[#1976D2]" : "bg-gray-200")} />
+                  <div className={cn("mx-4 h-px w-12 transition-colors", idx < currentStepIndex ? "bg-[var(--kb-brand-blue)]" : "bg-gray-200")} />
                 )}
               </div>
             ))}
@@ -326,7 +326,7 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
                   value={formData.name}
                   onChange={(e) => updateField("name", e.target.value)}
                   placeholder="e.g., Premium Cotton Kurta"
-                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#1976D2] focus:border-[#1976D2]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)] focus:border-[var(--kb-brand-blue)]"
                 />
               </div>
               <div>
@@ -336,7 +336,7 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
                   onChange={(e) => updateField("description", e.target.value)}
                   placeholder="Describe your product..."
                   rows={4}
-                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#1976D2] focus:border-[#1976D2]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)] focus:border-[var(--kb-brand-blue)]"
                 />
               </div>
               <div>
@@ -502,7 +502,7 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
                 disabled={isSubmitting || !createReady}
                 title={incomplete ? incomplete.message : undefined}
                 data-testid="create-product"
-                className="min-h-11 rounded-full bg-[#1976D2] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1565C0] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="min-h-11 rounded-full bg-[var(--kb-brand-blue)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--kb-brand-blue-dark)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isSubmitting ? 'Creating...' : 'Create Product'}
@@ -512,7 +512,7 @@ export default function AddProductModal({ open, onClose, userId, onSuccess }: Ad
                 onClick={handleNext}
                 disabled={!stepCheck.ok}
                 data-testid="wizard-next"
-                className="min-h-11 rounded-full bg-[#1976D2] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1565C0] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="min-h-11 rounded-full bg-[var(--kb-brand-blue)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--kb-brand-blue-dark)] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
               </button>

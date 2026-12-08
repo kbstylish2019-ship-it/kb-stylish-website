@@ -1,7 +1,15 @@
 import Link from "next/link";
-import { Phone, Mail, MapPin, Facebook, Youtube } from "lucide-react";
+import { Phone, Mail, MapPin, Facebook, Youtube, Truck, ShieldCheck, Clock, Headset } from "lucide-react";
 import Logo from "@/components/brand/Logo";
-import { DELIVERY_POLICY } from "@/lib/constants/delivery";
+import { DELIVERY_POLICY, DELIVERY_TILE_DESC, DELIVERY_TILE_TITLE } from "@/lib/constants/delivery";
+
+// Trust points, moved here from the home page (8 Dec 2026, client request). Delivery line from the ONE constant.
+const TRUST_POINTS = [
+  { icon: Truck, title: DELIVERY_TILE_TITLE, desc: DELIVERY_TILE_DESC },
+  { icon: ShieldCheck, title: "Genuine products", desc: "100% authentic brands" },
+  { icon: Clock, title: "Cash on delivery", desc: "Pay when it arrives" },
+  { icon: Headset, title: "We're here to help", desc: "Call or WhatsApp 9801227448" },
+];
 
 const POLICY_LINKS: [string, string][] = [
   ["/legal/privacy", "Privacy Policy"],
@@ -48,8 +56,8 @@ export default function Footer() {
   return (
     <footer className="mt-10 bg-primary text-white">
       <div className="mx-auto max-w-7xl px-4 py-10 md:py-12">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5">
+          <div className="col-span-2 lg:col-span-1">
             <Logo tone="dark" height={32} />
             <p className="mt-4 text-sm leading-relaxed text-white/70">
               KB Stylish is Nepal’s first integrated hair and beauty platform, offering salon services, at-home beauty
@@ -102,7 +110,22 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label="Customer service links">
+          <section aria-label="Why KB Stylish">
+            <h2 className="mb-3 text-base font-semibold text-gold">Why KB Stylish</h2>
+            <ul className="space-y-3">
+              {TRUST_POINTS.map((p) => (
+                <li key={p.title} className="flex items-start gap-2.5">
+                  <p.icon className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold leading-tight text-white">{p.title}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-white/60">{p.desc}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <nav aria-label="Customer service links" className="col-span-2 sm:col-span-1">
             <h2 className="mb-3 text-base font-semibold text-gold">Customer service</h2>
             <ul>
               {HELP_LINKS.map(([href, label]) => (
@@ -115,7 +138,7 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h2 className="mb-3 text-base font-semibold text-gold">Contact us</h2>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-3">

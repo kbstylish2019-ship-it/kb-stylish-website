@@ -44,7 +44,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           If you should be able to open it, ask the account owner to add the admin role to your account.
         </p>
         <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
-          <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[#0B2A5B] px-4 text-sm font-semibold text-white hover:bg-[#0a2350]">
+          <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[var(--kb-brand)] px-4 text-sm font-semibold text-white hover:bg-[var(--kb-brand-deep)]">
             Go to the home page
           </Link>
           <Link href="/support" className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-gray-300 px-4 text-sm font-semibold text-[#111827] hover:bg-gray-50">

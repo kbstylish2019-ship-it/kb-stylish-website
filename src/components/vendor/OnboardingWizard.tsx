@@ -214,7 +214,7 @@ export default function OnboardingWizard() {
               <span>{Math.round((completedTotal / total) * 100)}%</span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={completedTotal}>
-              <div className="h-full rounded-full bg-[#1976D2] transition-all" style={{ width: `${(completedTotal / total) * 100}%` }} />
+              <div className="h-full rounded-full bg-[var(--kb-brand-blue)] transition-all" style={{ width: `${(completedTotal / total) * 100}%` }} />
             </div>
           </div>
 
@@ -240,7 +240,7 @@ export default function OnboardingWizard() {
                   key={s.key}
                   className={`rounded-xl border p-3 ${
                     s.completed ? 'border-emerald-200 bg-emerald-50'
-                    : isNext ? 'border-[#1976D2] bg-blue-50'
+                    : isNext ? 'border-[var(--kb-brand-blue)] bg-blue-50'
                     : 'border-gray-200 bg-white'
                   }`}
                 >
@@ -258,7 +258,7 @@ export default function OnboardingWizard() {
                         <Link
                           href={s.href}
                           className={`mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-medium ${
-                            isNext ? 'bg-[#1976D2] text-white hover:bg-[#1565C0]' : 'border border-gray-300 text-gray-800 hover:bg-gray-50'
+                            isNext ? 'bg-[var(--kb-brand-blue)] text-white hover:bg-[var(--kb-brand-blue-dark)]' : 'border border-gray-300 text-gray-800 hover:bg-gray-50'
                           }`}
                         >
                           {s.cta}

@@ -126,9 +126,9 @@ export function TagsEditor({ userId, tags, suggestions }: { userId: string; tags
       <div className="mt-2 flex flex-wrap gap-2" data-testid="tag-list">
         {current.length === 0 && <span className={crm.muted}>No tags yet.</span>}
         {current.map((t) => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-[#0B2A5B]/5 py-0.5 pl-3 pr-1 text-sm font-medium text-[#0B2A5B]">
+          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-[var(--kb-brand)]/5 py-0.5 pl-3 pr-1 text-sm font-medium text-[var(--kb-brand)]">
             {t}
-            <button type="button" aria-label={`Remove tag ${t}`} disabled={busy} onClick={() => save(current.filter((x) => x !== t))} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#0B2A5B]/10">
+            <button type="button" aria-label={`Remove tag ${t}`} disabled={busy} onClick={() => save(current.filter((x) => x !== t))} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[var(--kb-brand)]/10">
               ×
             </button>
           </span>
@@ -152,7 +152,7 @@ export function TagsEditor({ userId, tags, suggestions }: { userId: string; tags
       {quick.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Suggested tags">
           {quick.map((s) => (
-            <button key={s} type="button" disabled={busy} onClick={() => add(s)} className="min-h-8 rounded-full border border-dashed border-gray-300 px-2.5 text-xs text-[#6B7280] hover:border-[#1E73BE] hover:text-[#1E73BE]">
+            <button key={s} type="button" disabled={busy} onClick={() => add(s)} className="min-h-8 rounded-full border border-dashed border-gray-300 px-2.5 text-xs text-[#6B7280] hover:border-[var(--kb-brand-blue)] hover:text-[var(--kb-brand-blue)]">
               + {s}
             </button>
           ))}

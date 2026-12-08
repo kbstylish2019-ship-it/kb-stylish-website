@@ -35,7 +35,7 @@ export function LoyaltyCard({ value, goal, unit = "stamps", tierName = "KB Rewar
     <section
       aria-label="Loyalty card"
       className={cn(
-        "relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-[#123a7a] to-[#0B2A5B] p-5 text-white shadow-lg",
+        "relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-[#123a7a] to-[var(--kb-brand)] p-5 text-white shadow-lg",
         className
       )}
     >

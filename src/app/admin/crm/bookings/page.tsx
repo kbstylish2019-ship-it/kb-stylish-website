@@ -84,7 +84,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
               href={link({ view: v.id })}
               role="tab"
               aria-selected={view === v.id}
-              className={`inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium ${view === v.id ? 'bg-[#0B2A5B] text-white' : 'text-[#111827] hover:bg-gray-50'}`}
+              className={`inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium ${view === v.id ? 'bg-[var(--kb-brand)] text-white' : 'text-[#111827] hover:bg-gray-50'}`}
             >
               {v.label}
             </Link>
@@ -168,7 +168,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
           {grouped.map((g) => (
             <section key={g.day} aria-label={formatYmdLong(g.day)}>
               {(view !== 'day' || grouped.length > 1) && (
-                <h3 className="mb-1.5 text-sm font-semibold text-[#0B2A5B]">
+                <h3 className="mb-1.5 text-sm font-semibold text-[var(--kb-brand)]">
                   {formatYmdLong(g.day)}
                   {g.day === today ? ' · Today' : ''}
                 </h3>
@@ -196,7 +196,7 @@ function BookingItem({ b, compact = false }: { b: BookingRow; compact?: boolean 
     <li className={`${crm.card} ${compact ? '!p-2.5' : ''}`} data-testid="booking-item">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-semibold tabular-nums text-[#0B2A5B]">
+          <p className="text-sm font-semibold tabular-nums text-[var(--kb-brand)]">
             {formatKtmTime(b.startTime)}
             {!compact && b.endTime ? <span className="font-normal text-[#6B7280]"> – {formatKtmTime(b.endTime)}</span> : null}
           </p>
@@ -215,7 +215,7 @@ function BookingItem({ b, compact = false }: { b: BookingRow; compact?: boolean 
       </p>
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0">
         {b.customerPhone && (
-          <a href={`tel:${b.customerPhone}`} className="inline-flex min-h-11 items-center text-sm font-medium text-[#1E73BE]">
+          <a href={`tel:${b.customerPhone}`} className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--kb-brand-blue)]">
             {b.customerPhone}
           </a>
         )}
@@ -241,7 +241,7 @@ function WeekGrid({ start, grouped, today }: { start: string; grouped: Array<{ d
         const rows = byDay.get(d) ?? [];
         return (
           <section key={d} aria-label={formatYmdLong(d)} className="min-w-0">
-            <h3 className={`mb-1.5 text-sm font-semibold ${d === today ? 'text-[#E53935]' : 'text-[#0B2A5B]'}`}>
+            <h3 className={`mb-1.5 text-sm font-semibold ${d === today ? 'text-[#E53935]' : 'text-[var(--kb-brand)]'}`}>
               {formatYmdLong(d)}
               {d === today ? ' · Today' : ''}
             </h3>

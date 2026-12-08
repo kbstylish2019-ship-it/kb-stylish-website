@@ -342,7 +342,7 @@ export default function RecommendationsClient() {
       role={toast.tone === 'error' ? 'alert' : 'status'}
       className={cn(
         'fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-start gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg',
-        toast.tone === 'ok' ? 'bg-[#0B2A5B] text-white' : 'bg-[#E53935] text-white'
+        toast.tone === 'ok' ? 'bg-[var(--kb-brand)] text-white' : 'bg-[#E53935] text-white'
       )}
     >
       <span className="flex-1">{toast.text}</span>
@@ -383,7 +383,7 @@ export default function RecommendationsClient() {
                   <button type="button" onClick={() => choose(p)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-gray-50">
                     <Thumb src={p.image} alt="" />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#111827]">{p.name}</span>
-                    <span className="shrink-0 text-xs font-semibold text-[#1E73BE]">Open</span>
+                    <span className="shrink-0 text-xs font-semibold text-[var(--kb-brand-blue)]">Open</span>
                   </button>
                 </li>
               ))}
@@ -422,7 +422,7 @@ export default function RecommendationsClient() {
                   <button type="button" onClick={() => choose(s.product)} className="flex min-h-14 w-full items-center gap-3 py-2 text-left hover:bg-gray-50">
                     <Thumb src={s.product.image} alt="" />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#111827]">{s.product.name}</span>
-                    <span className="shrink-0 rounded-full bg-[#0B2A5B]/5 px-2.5 py-0.5 text-xs font-semibold text-[#0B2A5B]">
+                    <span className="shrink-0 rounded-full bg-[var(--kb-brand)]/5 px-2.5 py-0.5 text-xs font-semibold text-[var(--kb-brand)]">
                       {s.count} {s.count === 1 ? 'suggestion' : 'suggestions'}
                     </span>
                   </button>
@@ -438,7 +438,7 @@ export default function RecommendationsClient() {
 
   return (
     <div className="space-y-4">
-      <button type="button" onClick={back} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#1E73BE]">
+      <button type="button" onClick={back} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[var(--kb-brand-blue)]">
         <ChevronLeft className="h-4 w-4" /> All products
       </button>
 
@@ -452,7 +452,7 @@ export default function RecommendationsClient() {
           href={`/product/${selected.slug}`}
           target="_blank"
           rel="noreferrer"
-          className="hidden shrink-0 text-sm font-semibold text-[#1E73BE] underline sm:inline"
+          className="hidden shrink-0 text-sm font-semibold text-[var(--kb-brand-blue)] underline sm:inline"
         >
           View page
         </a>
@@ -542,7 +542,7 @@ export default function RecommendationsClient() {
             <Plus className="h-4 w-4" /> Add a product
           </button>
         ) : (
-          <div className="mt-4 rounded-lg border border-[#1E73BE]/30 bg-blue-50/40 p-3">
+          <div className="mt-4 rounded-lg border border-[var(--kb-brand-blue)]/30 bg-blue-50/40 p-3">
             <div className="flex items-center justify-between gap-2">
               <label htmlFor="rec-add" className="text-sm font-semibold text-[#111827]">
                 Add a product
@@ -592,7 +592,7 @@ export default function RecommendationsClient() {
                           type="button"
                           onClick={() => void add(p)}
                           disabled={!!busy}
-                          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[10px] border border-[#0B2A5B] px-3 text-sm font-semibold text-[#0B2A5B] hover:bg-[#0B2A5B]/5 disabled:opacity-50"
+                          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[10px] border border-[var(--kb-brand)] px-3 text-sm font-semibold text-[var(--kb-brand)] hover:bg-[var(--kb-brand)]/5 disabled:opacity-50"
                         >
                           {busy === p.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                           Add

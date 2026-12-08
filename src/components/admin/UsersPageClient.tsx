@@ -221,7 +221,7 @@ export default function UsersPageClient({ initialData, currentUserId }: UsersPag
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search users..."
-                className="w-full rounded-xl border border-gray-300 bg-white pl-10 pr-3 py-2 text-sm ring-1 ring-gray-100 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1976D2]"
+                className="w-full rounded-xl border border-gray-300 bg-white pl-10 pr-3 py-2 text-sm ring-1 ring-gray-100 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]"
               />
             </div>
           </div>
@@ -229,7 +229,7 @@ export default function UsersPageClient({ initialData, currentUserId }: UsersPag
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm ring-1 ring-gray-100 focus:outline-none focus:ring-2 focus:ring-[#1976D2]"
+            className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm ring-1 ring-gray-100 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]"
           >
             <option value="all">All Roles</option>
             <option value="admin">Admin</option>
@@ -241,7 +241,7 @@ export default function UsersPageClient({ initialData, currentUserId }: UsersPag
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm ring-1 ring-gray-100 focus:outline-none focus:ring-2 focus:ring-[#1976D2]"
+            className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm ring-1 ring-gray-100 focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -341,7 +341,7 @@ export default function UsersPageClient({ initialData, currentUserId }: UsersPag
                             {user.display_name || 'No Name'}
                             {user.is_verified && (
                               <span title="Email Verified" className="inline-flex">
-                                <CheckCircle className="h-4 w-4 text-[#1976D2]" />
+                                <CheckCircle className="h-4 w-4 text-[var(--kb-brand-blue)]" />
                               </span>
                             )}
                           </div>
@@ -476,7 +476,7 @@ export default function UsersPageClient({ initialData, currentUserId }: UsersPag
                       className={cn(
                         "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                         currentPage === pageNum
-                          ? "bg-[#1976D2] text-white"
+                          ? "bg-[var(--kb-brand-blue)] text-white"
                           : "bg-white text-gray-700 hover:bg-gray-100 ring-1 ring-gray-200"
                       )}
                     >

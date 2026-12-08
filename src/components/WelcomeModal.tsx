@@ -122,19 +122,19 @@ export default function WelcomeModal() {
         </div>
 
         {/* Bottom Action Bar - Compact and clean */}
-        <div className="bg-gradient-to-r from-[#1976D2] to-[#0d47a1] px-4 py-3">
+        <div className="bg-gradient-to-r from-[var(--kb-brand-blue)] to-[#0d47a1] px-4 py-3">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="text-center sm:text-left">
               <p className="text-white font-medium text-xs sm:text-sm">
                 Interested in becoming a franchise partner?
               </p>
               <p className="text-white/90 text-[10px] sm:text-xs">
-                Call <a href="tel:9801227448" className="font-semibold hover:text-[#FFD400] transition-colors">980-1227448</a> or visit <a href="https://www.kbstylish.com.np" target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-[#FFD400] transition-colors">kbstylish.com.np</a>
+                Call <a href="tel:9801227448" className="font-semibold hover:text-[var(--kb-gold-bright)] transition-colors">980-1227448</a> or visit <a href="https://www.kbstylish.com.np" target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-[var(--kb-gold-bright)] transition-colors">kbstylish.com.np</a>
               </p>
             </div>
             <button
               onClick={handleClose}
-              className="bg-[#FFD400] text-gray-900 font-semibold px-4 py-1.5 rounded-full hover:bg-yellow-300 transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-offset-2 text-xs sm:text-sm whitespace-nowrap shadow-md"
+              className="bg-[var(--kb-gold-bright)] text-gray-900 font-semibold px-4 py-1.5 rounded-full hover:bg-yellow-300 transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-yellow-300 focus:ring-offset-2 text-xs sm:text-sm whitespace-nowrap shadow-md"
             >
               Explore Products
             </button>

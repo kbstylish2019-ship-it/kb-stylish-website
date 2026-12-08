@@ -46,7 +46,7 @@ const AdminStatCard = React.memo(function AdminStatCard({ title, value, subtitle
           )}
         </div>
         {icon ? (
-          <div className="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#1976D2]/10 ring-1 ring-[#1976D2]/20">
+          <div className="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--kb-brand-blue)]/10 ring-1 ring-[var(--kb-brand-blue)]/20">
             {icon}
           </div>
         ) : null}

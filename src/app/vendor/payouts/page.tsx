@@ -179,7 +179,7 @@ export default async function VendorPayoutsPage() {
           title="Paid this month"
           value={npr(summary.this_month_cents)}
           subtitle={new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Kathmandu' })}
-          icon={<CheckCircle className="h-5 w-5 text-[#1976D2]" />}
+          icon={<CheckCircle className="h-5 w-5 text-[var(--kb-brand-blue)]" />}
         />
       </div>
 

@@ -79,10 +79,10 @@ export default async function VendorAnalyticsPage() {
       <p className="mb-4 text-sm text-gray-600">How your shop did in the last {DAYS} days. Cancelled and returned items are not counted as sales.</p>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard title="Today's orders" value={stats.today.orders} subtitle={formatNpr(stats.today.gmv_cents)} icon={<ShoppingBag className="h-5 w-5 text-[#0B2A5B]" />} />
-        <StatCard title={`Sales, ${DAYS} days`} value={formatNpr(stats.last_30_days.gmv_cents)} subtitle={`${stats.last_30_days.orders} orders`} icon={<Wallet className="h-5 w-5 text-[#0B2A5B]" />} />
-        <StatCard title="Average order" value={formatNpr(sales.averageOrderCents)} subtitle={`${sales.unitsSold} items sold`} icon={<BarChart3 className="h-5 w-5 text-[#0B2A5B]" />} />
-        <StatCard title="Refunds & cancellations" value={formatNpr(stats.last_30_days.refunds_cents)} subtitle={`${sales.lostItems} items`} icon={<Package className="h-5 w-5 text-[#0B2A5B]" />} />
+        <StatCard title="Today's orders" value={stats.today.orders} subtitle={formatNpr(stats.today.gmv_cents)} icon={<ShoppingBag className="h-5 w-5 text-[var(--kb-brand)]" />} />
+        <StatCard title={`Sales, ${DAYS} days`} value={formatNpr(stats.last_30_days.gmv_cents)} subtitle={`${stats.last_30_days.orders} orders`} icon={<Wallet className="h-5 w-5 text-[var(--kb-brand)]" />} />
+        <StatCard title="Average order" value={formatNpr(sales.averageOrderCents)} subtitle={`${sales.unitsSold} items sold`} icon={<BarChart3 className="h-5 w-5 text-[var(--kb-brand)]" />} />
+        <StatCard title="Refunds & cancellations" value={formatNpr(stats.last_30_days.refunds_cents)} subtitle={`${sales.lostItems} items`} icon={<Package className="h-5 w-5 text-[var(--kb-brand)]" />} />
       </div>
 
       <section className="mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm" aria-labelledby="daily-h">
@@ -90,7 +90,7 @@ export default async function VendorAnalyticsPage() {
         {sales.ordersCount === 0 ? (
           <p className="mt-2 text-sm text-gray-600">
             No sales in the last {DAYS} days yet. When an order comes in, it will appear here.{' '}
-            <Link href="/vendor/products" className="font-medium text-[#1E73BE] hover:underline">
+            <Link href="/vendor/products" className="font-medium text-[var(--kb-brand-blue)] hover:underline">
               Check your products are active →
             </Link>
           </p>
@@ -98,7 +98,7 @@ export default async function VendorAnalyticsPage() {
           <div className="mt-3 flex h-36 items-end gap-0.5 sm:gap-1" role="img" aria-label={`Daily sales for the last ${DAYS} days`}>
             {sales.daily.map((d) => (
               <div key={d.day} className="group relative flex h-full flex-1 items-end" title={`${d.day}: ${formatNpr(d.revenueCents)} (${d.orders} orders)`}>
-                <div className="w-full rounded-t bg-[#1E73BE]" style={{ height: `${d.revenueCents === 0 ? 2 : Math.max(4, (d.revenueCents / maxDay) * 100)}%`, opacity: d.revenueCents === 0 ? 0.25 : 1 }} />
+                <div className="w-full rounded-t bg-[var(--kb-brand-blue)]" style={{ height: `${d.revenueCents === 0 ? 2 : Math.max(4, (d.revenueCents / maxDay) * 100)}%`, opacity: d.revenueCents === 0 ? 0.25 : 1 }} />
               </div>
             ))}
           </div>
@@ -145,7 +145,7 @@ export default async function VendorAnalyticsPage() {
               ))}
             </ul>
           )}
-          <Link href="/vendor/orders" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#1E73BE] hover:underline">
+          <Link href="/vendor/orders" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--kb-brand-blue)] hover:underline">
             Go to orders →
           </Link>
         </section>

@@ -77,7 +77,7 @@ export default function AccountDeletionPage() {
                 If you no longer have the app installed, email{" "}
                 <a
                   href="mailto:kbstylish2019@gmail.com?subject=Account%20deletion%20request"
-                  className="text-[#1976D2] hover:underline"
+                  className="text-[var(--kb-brand-blue)] hover:underline"
                 >
                   kbstylish2019@gmail.com
                 </a>{" "}
@@ -97,7 +97,7 @@ export default function AccountDeletionPage() {
                 Email{" "}
                 <a
                   href="mailto:kbstylish2019@gmail.com?subject=Vendor%20account%20closure"
-                  className="text-[#1976D2] hover:underline"
+                  className="text-[var(--kb-brand-blue)] hover:underline"
                 >
                   kbstylish2019@gmail.com
                 </a>{" "}
@@ -143,18 +143,18 @@ export default function AccountDeletionPage() {
                 <strong>Email:</strong>{" "}
                 <a
                   href="mailto:kbstylish2019@gmail.com"
-                  className="text-[#1976D2] hover:underline"
+                  className="text-[var(--kb-brand-blue)] hover:underline"
                 >
                   kbstylish2019@gmail.com
                 </a>
                 <br />
                 <strong>Phone:</strong>{" "}
-                <a href="tel:+9779801227448" className="text-[#1976D2] hover:underline">
+                <a href="tel:+9779801227448" className="text-[var(--kb-brand-blue)] hover:underline">
                   +977 9801227448
                 </a>
                 <br />
                 <strong>Privacy Policy:</strong>{" "}
-                <Link href="/legal/privacy" className="text-[#1976D2] hover:underline">
+                <Link href="/legal/privacy" className="text-[var(--kb-brand-blue)] hover:underline">
                   How we protect your data
                 </Link>
               </p>

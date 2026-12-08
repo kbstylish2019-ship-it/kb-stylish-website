@@ -121,7 +121,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
       href="/cart"
       data-testid="cart-button"
       aria-label={cartLabel}
-      className="relative flex h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] px-2 text-primary transition-colors hover:bg-secondary"
+      className="relative flex h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] bg-gold px-2.5 text-brand transition-colors hover:bg-[var(--kb-gold-bright)] lg:px-4"
     >
       <span className="relative">
         <ShoppingCart className="h-6 w-6" />
@@ -182,7 +182,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
 
           <Link href="/" aria-label="KB Stylish home" className="flex shrink-0 items-center">
             <Logo tone="light" height={32} className="md:hidden" priority />
-            <Logo tone="light" height={46} className="hidden md:block" priority />
+            <Logo tone="light" height={42} className="hidden md:inline-flex" priority />
           </Link>
 
           {/* Desktop search (big, centre) */}

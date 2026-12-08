@@ -18,7 +18,7 @@ export interface StylistProfileData {
 }
 
 const field =
-  'min-h-12 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-base text-[#111827] placeholder:text-gray-400 focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/30';
+  'min-h-12 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-base text-[#111827] placeholder:text-gray-400 focus:border-[var(--kb-brand-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--kb-brand-blue)]/30';
 
 /**
  * Stylist "My profile" form (QA S-07). Writes the stylist's own row in stylist_profiles under the existing RLS
@@ -104,7 +104,7 @@ export default function StylistProfileForm({ data }: { data: StylistProfileData 
         </label>
       </section>
 
-      <button type="submit" disabled={busy} className="min-h-14 w-full rounded-[10px] bg-[#0B2A5B] px-6 text-lg font-semibold text-white hover:bg-[#0a2350] disabled:opacity-60 sm:w-auto" data-testid="profile-save">
+      <button type="submit" disabled={busy} className="min-h-14 w-full rounded-[10px] bg-[var(--kb-brand)] px-6 text-lg font-semibold text-white hover:bg-[var(--kb-brand-deep)] disabled:opacity-60 sm:w-auto" data-testid="profile-save">
         {busy ? 'Saving…' : 'Save my profile'}
       </button>
     </form>

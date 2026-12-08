@@ -30,7 +30,7 @@ export default function ProfileView({ profile, email }: ProfileViewProps) {
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="break-words text-2xl font-bold text-[#111827]">{profile.display_name}</h2>
             {profile.is_verified && (
-              <span className="inline-flex items-center rounded-full bg-[#F2C200]/20 px-2 py-0.5 text-xs font-semibold text-[#8a6700]">Verified</span>
+              <span className="inline-flex items-center rounded-full bg-[var(--kb-gold)]/20 px-2 py-0.5 text-xs font-semibold text-[#8a6700]">Verified</span>
             )}
           </div>
           {email && <p className="break-all text-sm text-[#6B7280]">{email}</p>}
