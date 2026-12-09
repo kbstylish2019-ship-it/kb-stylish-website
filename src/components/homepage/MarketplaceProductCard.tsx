@@ -190,11 +190,11 @@ export default function MarketplaceProductCard({
           disabled={isAdding || isOut}
           aria-label={isOut ? `${name} is out of stock` : `Add ${name} to cart`}
           className={cn(
-            "mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] border-2 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50",
+            "mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-2 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50",
             "mt-3",
             justAdded
               ? "border-emerald-600 bg-emerald-600 text-white"
-              : "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+              : "border-brand-blue bg-brand-blue text-white hover:border-brand-blue-dark hover:bg-brand-blue-dark"
           )}
         >
           {isAdding ? (

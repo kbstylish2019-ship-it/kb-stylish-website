@@ -42,7 +42,7 @@ export default function BottomNav({ isAuthed = false }: { isAuthed?: boolean }) 
   const items = [
     { href: "/", label: "Home", icon: Home, match: (p: string) => p === "/" },
     { href: "/shop", label: "Shop", icon: ShoppingBag, match: (p: string) => p.startsWith("/shop") },
-    { href: "/book-a-stylist", label: "Book", icon: CalendarCheck, match: (p: string) => p.startsWith("/book-a-stylist") },
+    { href: "/book-a-stylist", label: "Book Salon", icon: CalendarCheck, match: (p: string) => p.startsWith("/book-a-stylist") },
     { href: "/cart", label: "Cart", icon: ShoppingCart, match: (p: string) => p.startsWith("/cart"), badge: totalItems },
     {
       href: isAuthed ? "/profile" : "/auth/login",
@@ -79,7 +79,7 @@ export default function BottomNav({ isAuthed = false }: { isAuthed?: boolean }) 
                   )}
                 </span>
                 {item.label}
-                {active && <span className="absolute inset-x-6 top-0 h-0.5 rounded-b bg-gold" />}
+                {active && <span className="absolute inset-x-5 bottom-1 h-0.5 rounded-full bg-primary" />}
               </Link>
             </li>
           );

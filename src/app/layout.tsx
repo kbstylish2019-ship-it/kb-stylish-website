@@ -174,12 +174,12 @@ export default async function RootLayout({
   ];
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="logo" suppressHydrationWarning>
       <body className={`${inter.variable} antialiased bg-background text-foreground`}>
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=new URLSearchParams(location.search).get('theme');if(t)localStorage.setItem('kb_theme',t);if(localStorage.getItem('kb_theme')==='logo')document.documentElement.dataset.theme='logo'}catch(e){}",
+              "try{var t=new URLSearchParams(location.search).get('theme');if(t)localStorage.setItem('kb_theme',t);if(localStorage.getItem('kb_theme')==='default')delete document.documentElement.dataset.theme}catch(e){}",
           }}
         />
         {/* Initialize client-side cart store with server data */}
