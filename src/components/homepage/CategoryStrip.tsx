@@ -128,8 +128,8 @@ export default function CategoryStrip() {
             <li key={cat.id}>
               <Link href={`/shop?category=${cat.slug}`} className={tile}>
                 {hasImage ? (
-                  <span className={`${circle} border-2 border-brand-blue/70 p-0.5 group-hover:border-brand-blue`}>
-                    <Image src={cat.image_url!} alt="" width={80} height={80} className="h-full w-full object-cover" />
+                  <span className={`${circle} border-2 border-brand-blue/70 group-hover:border-brand-blue`}>
+                    <Image src={cat.image_url!} alt="" width={80} height={80} className="h-full w-full scale-[1.18] object-cover" />
                   </span>
                 ) : (
                   <span className={`${circle} ${config.color}`}>
