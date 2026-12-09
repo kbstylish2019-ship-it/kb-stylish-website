@@ -16,7 +16,7 @@ import type { UserCapability } from "@/lib/types";
 const Header = dynamic(() => import("@/components/layout/Header"), {
   loading: () => (
     // White skeleton the same height as the real header (phone: bar + search row; desktop: strip + bar) so nothing jumps.
-    <div className="sticky top-0 z-50 h-[104px] bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.06)] md:h-[104px]" aria-label="Loading header" />
+    <div className="h-[104px] bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.06)] md:h-[104px]" aria-label="Loading header" />
   ),
 });
 

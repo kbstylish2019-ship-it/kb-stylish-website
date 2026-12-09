@@ -62,6 +62,8 @@ export default function Header({ isAuthed = false }: HeaderProps) {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const [compact, setCompact] = useState(false);
 
   const totalItems = useDecoupledCartStore((state) => state.totalItems);
 
@@ -101,6 +103,29 @@ export default function Header({ isAuthed = false }: HeaderProps) {
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  // One-strip bar (logo + search + cart) slides in once the full header has scrolled away.
+  // The full header stays in normal flow, so showing the strip never shifts the page.
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const h = headerRef.current?.offsetHeight ?? 160;
+      const showAt = Math.max(h - 56, 40);
+      setCompact((on) => (on ? window.scrollY > showAt - 24 : window.scrollY > showAt));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 
@@ -149,7 +174,36 @@ export default function Header({ isAuthed = false }: HeaderProps) {
   );
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white shadow-sm">
+    <>
+      <header ref={headerRef} className="relative z-40 w-full bg-white shadow-sm">
+        {fullHeader()}
+      </header>
+
+      {/* Compact one-strip bar shown while scrolled (Daraz / Amazon pattern): logo, search, cart. */}
+      <div
+        inert={!compact}
+        aria-hidden={!compact}
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 bg-primary text-white shadow-[0_6px_20px_-8px_rgba(0,40,90,0.45)] transition-transform duration-300 ease-out motion-reduce:transition-none",
+          compact ? "translate-y-0" : "-translate-y-full"
+        )}
+      >
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2.5 px-3 sm:px-4 lg:h-16 lg:gap-6">
+          <Link href="/" aria-label="KB Stylish home" className="flex shrink-0 items-center">
+            <Logo tone="dark" layout="stacked" height={30} className="lg:hidden" />
+            <Logo tone="dark" layout="stacked" height={38} className="hidden lg:inline-flex" />
+          </Link>
+          <HeaderSearch id="site-search-compact" variant="onBrand" placeholder="Search products" className="min-w-0 flex-1 lg:mx-auto lg:max-w-2xl" />
+          {cartLink}
+        </div>
+      </div>
+    </>
+  );
+
+  function fullHeader() {
+
+  return (
+    <>
       {/* Utility strip - desktop only (phones get the same links in the menu sheet) */}
       <div className="hidden border-b border-white/15 bg-[var(--kb-brand-blue-dark)] text-[13px] text-white md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5">
@@ -177,8 +231,8 @@ export default function Header({ isAuthed = false }: HeaderProps) {
 
       {/* Main bar (client mockup, 9 Dec 2026): logo-blue bar, logo centred, menu left, account + cart right. */}
       <div className="bg-primary text-white">
-        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4 md:h-[76px]">
-          <div className="flex items-center gap-1">
+        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4 md:h-[76px] lg:flex lg:gap-8">
+          <div className="flex items-center gap-1 lg:hidden">
             {/* Phone/tablet: hamburger -> sheet with every link */}
             <button
               type="button"
@@ -190,27 +244,19 @@ export default function Header({ isAuthed = false }: HeaderProps) {
             >
               <Menu className="h-6 w-6" />
             </button>
-            {/* Desktop primary links */}
-            <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-              {PRIMARY_LINKS.slice(0, 2).map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className="flex h-11 items-center gap-2 rounded-[10px] px-3 text-sm font-semibold text-white hover:bg-white/10"
-                >
-                  <l.icon className="h-4 w-4" />
-                  {l.label}
-                </Link>
-              ))}
-            </nav>
           </div>
 
-          <Link href="/" aria-label="KB Stylish home" className="flex items-center justify-center">
+          <Link href="/" aria-label="KB Stylish home" className="flex shrink-0 items-center justify-center">
             <Logo tone="dark" layout="stacked" height={40} className="md:hidden" priority />
             <Logo tone="dark" layout="stacked" height={50} className="hidden md:inline-flex" priority />
           </Link>
 
-          <div className="flex items-center justify-end gap-1">
+          {/* Desktop: search lives in the blue bar, between logo and account/cart */}
+          <div className="hidden min-w-0 flex-1 lg:block">
+            <HeaderSearch id="site-search-desktop" variant="onBrand" className="mx-auto max-w-2xl" />
+          </div>
+
+          <div className="flex items-center justify-end gap-1 lg:shrink-0 lg:gap-2">
             {/* Account (desktop dropdown; on phones the bottom nav + sheet cover it) */}
             {isAuthed ? (
               <div className="relative hidden md:block" ref={userMenuRef}>
@@ -301,7 +347,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
       </div>
 
       {/* Search (all sizes) + quick chips (phones), on white under the blue bar */}
-      <div className="border-b border-border/60 bg-white">
+      <div className="border-b border-border/60 bg-white lg:hidden">
         <div className="mx-auto max-w-3xl px-3 pt-2.5 sm:px-4 md:py-3">
           <HeaderSearch id="site-search" />
         </div>
@@ -313,6 +359,25 @@ export default function Header({ isAuthed = false }: HeaderProps) {
               className={cn(
                 "flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold",
                 i === 0 ? "border-primary bg-primary text-white" : "border-brand-blue/25 bg-white text-brand-blue"
+              )}
+            >
+              {c.icon && <c.icon className="h-4 w-4" />}
+              {c.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
+      {/* Desktop category bar under the blue bar */}
+      <div className="hidden border-b border-border/70 bg-white lg:block">
+        <nav aria-label="Categories" className="mx-auto flex h-12 max-w-7xl items-center gap-1 px-4">
+          {QUICK_CHIPS.map((c, i) => (
+            <Link
+              key={c.href}
+              href={c.href}
+              className={cn(
+                "flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
+                i === 0 ? "bg-primary text-white hover:bg-brand-blue-dark" : "text-brand-blue hover:bg-secondary"
               )}
             >
               {c.icon && <c.icon className="h-4 w-4" />}
@@ -413,6 +478,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
           </div>
         </SheetContent>
       </Sheet>
-    </header>
+    </>
   );
+  }
 }

@@ -10,13 +10,16 @@ interface HeaderSearchProps {
   /** Called after submit (used to close the phone menu sheet). */
   onSubmitted?: () => void;
   id?: string;
+  /** "onBrand": sits on the blue bar - no grey border, gold button. */
+  variant?: "default" | "onBrand";
+  placeholder?: string;
 }
 
 /**
  * Daraz-style search: big input + navy button. Submits to /shop?q=<query> (the shop page reads `q`; the older
  * `search` param still works for existing links). Uses router.push, not a full page reload.
  */
-export default function HeaderSearch({ className, onSubmitted, id = "site-search" }: HeaderSearchProps) {
+export default function HeaderSearch({ className, onSubmitted, id = "site-search", variant = "default", placeholder = "Search facial kits, hair care, nail..." }: HeaderSearchProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
 
@@ -38,14 +41,23 @@ export default function HeaderSearch({ className, onSubmitted, id = "site-search
         enterKeyHint="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search facial kits, hair care, nail..."
+        placeholder={placeholder}
         autoComplete="off"
-        className="h-11 min-w-0 flex-1 rounded-l-full border border-r-0 border-input bg-white px-4 text-base text-foreground placeholder:text-muted-foreground/80 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25 md:text-sm"
+        className={cn(
+          "h-11 min-w-0 flex-1 rounded-l-full border border-r-0 bg-white px-4",
+          variant === "onBrand" ? "border-transparent" : "border-input",
+          "text-base text-foreground placeholder:text-muted-foreground/80 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25 md:text-sm"
+        )}
       />
       <button
         type="submit"
         aria-label="Search"
-        className="flex h-11 w-12 shrink-0 items-center justify-center rounded-r-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 md:w-14"
+        className={cn(
+          "flex h-11 w-12 shrink-0 items-center justify-center rounded-r-full transition-colors md:w-14",
+          variant === "onBrand"
+            ? "bg-gold text-brand hover:bg-[var(--kb-gold-bright)]"
+            : "bg-primary text-primary-foreground hover:bg-primary/90"
+        )}
       >
         <Search className="h-5 w-5" />
       </button>
