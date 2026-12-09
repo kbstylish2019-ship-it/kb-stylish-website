@@ -62,8 +62,9 @@ export default function Header({ isAuthed = false }: HeaderProps) {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLElement>(null);
-  const [compact, setCompact] = useState(false);
+  const mobileDockRef = useRef<HTMLDivElement>(null);
+  const desktopBarRef = useRef<HTMLDivElement>(null);
+  const [docked, setDocked] = useState(false);
 
   const totalItems = useDecoupledCartStore((state) => state.totalItems);
 
@@ -106,15 +107,14 @@ export default function Header({ isAuthed = false }: HeaderProps) {
     };
   }, []);
 
-  // One-strip bar (logo + search + cart) slides in once the full header has scrolled away.
-  // The full header stays in normal flow, so showing the strip never shifts the page.
+  // Docked state: the search row (phones) / blue bar (desktop) is position:sticky and native-scrolls into place;
+  // once it touches the top we slide the badge + cart in. No fixed overlay, no layout shift.
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const h = headerRef.current?.offsetHeight ?? 160;
-      const showAt = Math.max(h - 56, 40);
-      setCompact((on) => (on ? window.scrollY > showAt - 24 : window.scrollY > showAt));
+      const el = [mobileDockRef.current, desktopBarRef.current].find((n) => n && n.offsetParent !== null);
+      setDocked(!!el && window.scrollY > 0 && el.getBoundingClientRect().top <= 0.5);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -173,37 +173,10 @@ export default function Header({ isAuthed = false }: HeaderProps) {
     </Link>
   );
 
-  return (
-    <>
-      <header ref={headerRef} className="relative z-40 w-full bg-white shadow-sm">
-        {fullHeader()}
-      </header>
-
-      {/* Compact one-strip bar shown while scrolled (Daraz / Amazon pattern): logo, search, cart. */}
-      <div
-        inert={!compact}
-        aria-hidden={!compact}
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 bg-primary text-white shadow-[0_6px_20px_-8px_rgba(0,40,90,0.45)] transition-transform duration-300 ease-out motion-reduce:transition-none",
-          compact ? "translate-y-0" : "-translate-y-full"
-        )}
-      >
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2.5 px-3 sm:px-4 lg:h-16 lg:gap-6">
-          <Link href="/" aria-label="KB Stylish home" className="flex shrink-0 items-center">
-            <Logo tone="dark" layout="stacked" height={30} className="lg:hidden" />
-            <Logo tone="dark" layout="stacked" height={38} className="hidden lg:inline-flex" />
-          </Link>
-          <HeaderSearch id="site-search-compact" variant="onBrand" placeholder="Search products" className="min-w-0 flex-1 lg:mx-auto lg:max-w-2xl" />
-          {cartLink}
-        </div>
-      </div>
-    </>
-  );
-
-  function fullHeader() {
 
   return (
-    <>
+    // display:contents keeps the landmark while letting the bars stick against <body>.
+    <header className="contents">
       {/* Utility strip - desktop only (phones get the same links in the menu sheet) */}
       <div className="hidden border-b border-white/15 bg-[var(--kb-brand-blue-dark)] text-[13px] text-white md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5">
@@ -230,8 +203,14 @@ export default function Header({ isAuthed = false }: HeaderProps) {
       </div>
 
       {/* Main bar (client mockup, 9 Dec 2026): logo-blue bar, logo centred, menu left, account + cart right. */}
-      <div className="bg-primary text-white">
-        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4 md:h-[76px] lg:flex lg:gap-8">
+      <div
+        ref={desktopBarRef}
+        className={cn(
+          "bg-primary text-white transition-shadow duration-300 lg:sticky lg:top-0 lg:z-50",
+          docked && "lg:shadow-[0_10px_28px_-14px_rgba(0,40,90,0.6)]"
+        )}
+      >
+        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4 md:h-[76px] lg:flex lg:h-[72px] lg:gap-8">
           <div className="flex items-center gap-1 lg:hidden">
             {/* Phone/tablet: hamburger -> sheet with every link */}
             <button
@@ -253,7 +232,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
 
           {/* Desktop: search lives in the blue bar, between logo and account/cart */}
           <div className="hidden min-w-0 flex-1 lg:block">
-            <HeaderSearch id="site-search-desktop" variant="onBrand" className="mx-auto max-w-2xl" />
+            <HeaderSearch id="site-search-desktop" variant="onBrand" className="mx-auto max-w-[680px]" />
           </div>
 
           <div className="flex items-center justify-end gap-1 lg:shrink-0 lg:gap-2">
@@ -337,7 +316,10 @@ export default function Header({ isAuthed = false }: HeaderProps) {
                 className="hidden h-11 items-center gap-2 rounded-[10px] px-3 text-sm font-semibold text-white hover:bg-white/10 md:flex"
               >
                 <User className="h-5 w-5" />
-                <span className="hidden lg:inline">Login / Register</span>
+                <span className="hidden text-left leading-tight lg:block">
+                  <span className="block text-[11px] font-normal text-white/75">Hello, sign in</span>
+                  Login / Register
+                </span>
               </Link>
             )}
 
@@ -346,26 +328,57 @@ export default function Header({ isAuthed = false }: HeaderProps) {
         </div>
       </div>
 
-      {/* Search (all sizes) + quick chips (phones), on white under the blue bar */}
-      <div className="border-b border-border/60 bg-white lg:hidden">
-        <div className="mx-auto max-w-3xl px-3 pt-2.5 sm:px-4 md:py-3">
-          <HeaderSearch id="site-search" />
+      {/* Phones/tablets: the search row sticks to the top; once docked it turns blue and the badge + cart slide in. */}
+      <div
+        ref={mobileDockRef}
+        className={cn(
+          "sticky top-0 z-50 transition-[background-color,box-shadow] duration-300 lg:hidden",
+          docked ? "bg-primary shadow-[0_10px_28px_-14px_rgba(0,40,90,0.6)]" : "bg-white"
+        )}
+      >
+        <div className="mx-auto flex h-[60px] max-w-3xl items-center px-3 sm:px-4">
+          <Link
+            href="/"
+            aria-label="KB Stylish home"
+            tabIndex={docked ? 0 : -1}
+            aria-hidden={!docked}
+            className={cn(
+              "flex shrink-0 items-center overflow-hidden transition-[max-width,opacity,margin] duration-300 ease-out motion-reduce:transition-none",
+              docked ? "mr-2.5 max-w-12 opacity-100" : "mr-0 max-w-0 opacity-0"
+            )}
+          >
+            <Logo tone="dark" variant="badge" height={36} />
+          </Link>
+          <HeaderSearch id="site-search" variant={docked ? "onBrand" : "default"} className="min-w-0 flex-1" />
+          <div
+            aria-hidden={!docked}
+            inert={!docked}
+            className={cn(
+              "flex shrink-0 items-center transition-[max-width,opacity,margin] duration-300 ease-out motion-reduce:transition-none",
+              docked ? "ml-2.5 max-w-16 opacity-100" : "ml-0 max-w-0 overflow-hidden opacity-0"
+            )}
+          >
+            {cartLink}
+          </div>
         </div>
-        <nav aria-label="Quick links" className="snap-rail gap-2 px-3 py-2.5 md:justify-center md:pt-0">
-          {QUICK_CHIPS.map((c, i) => (
-            <Link
-              key={c.href}
-              href={c.href}
-              className={cn(
-                "flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold",
-                i === 0 ? "border-primary bg-primary text-white" : "border-brand-blue/25 bg-white text-brand-blue"
-              )}
-            >
-              {c.icon && <c.icon className="h-4 w-4" />}
-              {c.label}
-            </Link>
-          ))}
-        </nav>
+      </div>
+      {/* wrapper carries lg:hidden: .snap-rail's own display:flex would beat a utility class on the nav itself */}
+      <div className="border-b border-border/60 bg-white lg:hidden">
+      <nav aria-label="Quick links" className="snap-rail scroll-px-3 gap-2 px-3 pb-2.5 md:justify-center">
+        {QUICK_CHIPS.map((c, i) => (
+          <Link
+            key={c.href}
+            href={c.href}
+            className={cn(
+              "flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold",
+              i === 0 ? "border-primary bg-primary text-white" : "border-brand-blue/25 bg-white text-brand-blue"
+            )}
+          >
+            {c.icon && <c.icon className="h-4 w-4" />}
+            {c.label}
+          </Link>
+        ))}
+      </nav>
       </div>
 
       {/* Desktop category bar under the blue bar */}
@@ -377,7 +390,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
               href={c.href}
               className={cn(
                 "flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
-                i === 0 ? "bg-primary text-white hover:bg-brand-blue-dark" : "text-brand-blue hover:bg-secondary"
+                i === 0 ? "bg-secondary text-brand-blue" : "text-foreground/80 hover:bg-secondary hover:text-brand-blue"
               )}
             >
               {c.icon && <c.icon className="h-4 w-4" />}
@@ -478,7 +491,6 @@ export default function Header({ isAuthed = false }: HeaderProps) {
           </div>
         </SheetContent>
       </Sheet>
-    </>
+    </header>
   );
-  }
 }
