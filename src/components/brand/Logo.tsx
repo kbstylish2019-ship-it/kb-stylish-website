@@ -20,13 +20,22 @@ export const LOGO_SRC = {
 interface LogoProps {
   tone?: "light" | "dark";
   variant?: "wordmark" | "mark";
+  /** "stacked": serif "KB" over spaced "STYLISH" between hairlines (client mockup, 9 Dec 2026, centred header). */
+  layout?: "inline" | "stacked";
   /** Rendered height in px (width follows the file's aspect ratio). */
   height?: number;
   className?: string;
   priority?: boolean;
 }
 
-export default function Logo({ tone = "light", variant = "wordmark", height = 36, className, priority }: LogoProps) {
+export default function Logo({
+  tone = "light",
+  variant = "wordmark",
+  layout = "inline",
+  height = 36,
+  className,
+  priority,
+}: LogoProps) {
   if (variant === "mark") {
     return (
       <Image
@@ -38,6 +47,34 @@ export default function Logo({ tone = "light", variant = "wordmark", height = 36
         className={cn("shrink-0 object-contain", className)}
         style={{ height, width: height }}
       />
+    );
+  }
+
+  if (layout === "stacked") {
+    const ink = tone === "dark" ? "text-white" : "text-brand";
+    const line = tone === "dark" ? "bg-white/60" : "bg-brand/50";
+    return (
+      <span className={cn("inline-flex shrink-0 items-center", className)} style={{ gap: Math.round(height * 0.22) }}>
+        <Image
+          src={LOGO_SRC.badge}
+          alt=""
+          width={height}
+          height={height}
+          priority={priority}
+          className={cn("shrink-0 rounded-full", tone === "dark" && "ring-2 ring-white")}
+          style={{ height, width: height }}
+        />
+        <span className={cn("flex flex-col items-center leading-none", ink)}>
+          <span className="font-serif font-bold tracking-wide" style={{ fontSize: Math.round(height * 0.6) }}>
+            KB
+          </span>
+          <span className="mt-0.5 flex items-center gap-1" style={{ fontSize: Math.max(8, Math.round(height * 0.22)) }}>
+            <span className={cn("h-px w-2.5", line)} />
+            <span className="font-medium uppercase tracking-[0.28em]">Stylish</span>
+            <span className={cn("h-px w-2.5", line)} />
+          </span>
+        </span>
+      </span>
     );
   }
 

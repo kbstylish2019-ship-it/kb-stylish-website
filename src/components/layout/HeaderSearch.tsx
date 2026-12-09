@@ -40,12 +40,12 @@ export default function HeaderSearch({ className, onSubmitted, id = "site-search
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search facial kits, hair care, nail..."
         autoComplete="off"
-        className="h-11 min-w-0 flex-1 rounded-l-[10px] border border-r-0 border-input bg-white px-4 text-base text-foreground placeholder:text-muted-foreground/80 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25 md:text-sm"
+        className="h-11 min-w-0 flex-1 rounded-l-full border border-r-0 border-input bg-white px-4 text-base text-foreground placeholder:text-muted-foreground/80 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25 md:text-sm"
       />
       <button
         type="submit"
         aria-label="Search"
-        className="flex h-11 w-12 shrink-0 items-center justify-center rounded-r-[10px] bg-primary text-primary-foreground transition-colors hover:bg-primary/90 md:w-14"
+        className="flex h-11 w-12 shrink-0 items-center justify-center rounded-r-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 md:w-14"
       >
         <Search className="h-5 w-5" />
       </button>

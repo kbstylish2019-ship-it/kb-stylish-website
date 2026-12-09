@@ -37,6 +37,16 @@ interface UserInfo {
 }
 
 /** Links that must always be reachable (brief item 3): Shop / Book a Stylist / Become a Seller / Help. */
+/** Phone chip row under the search (client mockup, 9 Dec 2026). Only real categories and pages - no invented offers. */
+const QUICK_CHIPS = [
+  { href: "/book-a-stylist", label: "Salon Booking", icon: Scissors },
+  { href: "/shop?category=skincare", label: "Skincare" },
+  { href: "/shop?category=hair-care", label: "Hair Care" },
+  { href: "/shop?category=nail-manicure", label: "Nails" },
+  { href: "/shop?category=salon-tools-equipments", label: "Salon Tools" },
+  { href: "/shop", label: "Shop All", icon: ShoppingBag },
+];
+
 const PRIMARY_LINKS = [
   { href: "/shop", label: "Shop", icon: ShoppingBag },
   { href: "/book-a-stylist", label: "Book a Stylist", icon: Scissors },
@@ -139,9 +149,9 @@ export default function Header({ isAuthed = false }: HeaderProps) {
   );
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
+    <header className="sticky top-0 z-50 w-full bg-white shadow-sm">
       {/* Utility strip - desktop only (phones get the same links in the menu sheet) */}
-      <div className="hidden bg-primary text-[13px] text-white md:block">
+      <div className="hidden border-b border-white/15 bg-[var(--kb-brand-blue-dark)] text-[13px] text-white md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5">
           <div className="flex items-center gap-4">
             <a href="tel:+9779801227448" className="flex items-center gap-1.5 font-medium hover:text-gold">
@@ -165,48 +175,42 @@ export default function Header({ isAuthed = false }: HeaderProps) {
         </div>
       </div>
 
-      {/* Main bar */}
-      <div className="mx-auto max-w-7xl px-3 sm:px-4">
-        <div className="flex h-14 items-center gap-2 md:h-[68px] md:gap-6">
-          {/* Phone: hamburger -> sheet with every link */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            className="-ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-primary hover:bg-secondary lg:hidden"
-            aria-label="Toggle menu"
-            aria-expanded={menuOpen}
-            aria-haspopup="dialog"
-          >
-            <Menu className="h-6 w-6" />
-          </button>
-
-          <Link href="/" aria-label="KB Stylish home" className="flex shrink-0 items-center">
-            <Logo tone="light" height={32} className="md:hidden" priority />
-            <Logo tone="light" height={42} className="hidden md:inline-flex" priority />
-          </Link>
-
-          {/* Desktop search (big, centre) */}
-          <div className="hidden max-w-3xl flex-1 md:block">
-            <HeaderSearch id="site-search-desktop" />
+      {/* Main bar (client mockup, 9 Dec 2026): logo-blue bar, logo centred, menu left, account + cart right. */}
+      <div className="bg-primary text-white">
+        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4 md:h-[76px]">
+          <div className="flex items-center gap-1">
+            {/* Phone/tablet: hamburger -> sheet with every link */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="-ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-white hover:bg-white/10 lg:hidden"
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+              aria-haspopup="dialog"
+            >
+              <Menu className="h-6 w-6" />
+            </button>
+            {/* Desktop primary links */}
+            <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+              {PRIMARY_LINKS.slice(0, 2).map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="flex h-11 items-center gap-2 rounded-[10px] px-3 text-sm font-semibold text-white hover:bg-white/10"
+                >
+                  <l.icon className="h-4 w-4" />
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
-            {/* Desktop primary links */}
-            <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
-              <Link
-                href="/shop"
-                className="flex h-11 items-center rounded-[10px] px-3 text-sm font-semibold text-foreground hover:bg-secondary"
-              >
-                Shop
-              </Link>
-              <Link
-                href="/book-a-stylist"
-                className="flex h-11 items-center rounded-[10px] px-3 text-sm font-semibold text-foreground hover:bg-secondary"
-              >
-                Book a Stylist
-              </Link>
-            </nav>
+          <Link href="/" aria-label="KB Stylish home" className="flex items-center justify-center">
+            <Logo tone="dark" layout="stacked" height={40} className="md:hidden" priority />
+            <Logo tone="dark" layout="stacked" height={50} className="hidden md:inline-flex" priority />
+          </Link>
 
+          <div className="flex items-center justify-end gap-1">
             {/* Account (desktop dropdown; on phones the bottom nav + sheet cover it) */}
             {isAuthed ? (
               <div className="relative hidden md:block" ref={userMenuRef}>
@@ -217,9 +221,9 @@ export default function Header({ isAuthed = false }: HeaderProps) {
                   aria-label={`Account menu${userInfo?.displayName ? ` for ${userInfo.displayName}` : ''}`}
                   aria-haspopup="menu"
                   aria-expanded={userMenuOpen}
-                  className="flex h-11 items-center gap-2 rounded-[10px] px-2 text-primary hover:bg-secondary"
+                  className="flex h-11 items-center gap-2 rounded-[10px] px-2 text-white hover:bg-white/10"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-secondary">
+                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white text-primary">
                     {userInfo?.avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={userInfo.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
@@ -228,7 +232,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
                     )}
                   </span>
                   <span className="hidden text-left lg:block">
-                    <span className="block max-w-[120px] truncate text-[11px] leading-tight text-muted-foreground">
+                    <span className="block max-w-[120px] truncate text-[11px] leading-tight text-white/75">
                       Hello, {displayName}
                     </span>
                     <span className="flex items-center gap-1 text-sm font-semibold leading-tight">
@@ -241,7 +245,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
                 {userMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 z-50 mt-2 max-h-[80vh] w-72 overflow-y-auto rounded-xl border border-border bg-white py-2 shadow-xl"
+                    className="absolute right-0 z-50 mt-2 max-h-[80vh] w-72 overflow-y-auto rounded-xl border border-border bg-white py-2 text-foreground shadow-xl"
                   >
                     <div className="border-b border-border px-4 pb-3 pt-1">
                       <p className="truncate font-semibold text-foreground">{displayName}</p>
@@ -284,21 +288,38 @@ export default function Header({ isAuthed = false }: HeaderProps) {
             ) : (
               <Link
                 href="/auth/login"
-                className="hidden h-11 items-center gap-2 rounded-[10px] px-3 text-sm font-semibold text-primary hover:bg-secondary md:flex"
+                className="hidden h-11 items-center gap-2 rounded-[10px] px-3 text-sm font-semibold text-white hover:bg-white/10 md:flex"
               >
                 <User className="h-5 w-5" />
-                <span>Login / Register</span>
+                <span className="hidden lg:inline">Login / Register</span>
               </Link>
             )}
 
             {cartLink}
           </div>
         </div>
+      </div>
 
-        {/* Phone: search row under the bar */}
-        <div className="pb-2.5 md:hidden">
-          <HeaderSearch id="site-search-mobile" />
+      {/* Search (all sizes) + quick chips (phones), on white under the blue bar */}
+      <div className="border-b border-border/60 bg-white">
+        <div className="mx-auto max-w-3xl px-3 pt-2.5 sm:px-4 md:py-3">
+          <HeaderSearch id="site-search" />
         </div>
+        <nav aria-label="Quick links" className="snap-rail gap-2 px-3 py-2.5 md:justify-center md:pt-0">
+          {QUICK_CHIPS.map((c, i) => (
+            <Link
+              key={c.href}
+              href={c.href}
+              className={cn(
+                "flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold",
+                i === 0 ? "border-primary bg-primary text-white" : "border-brand-blue/25 bg-white text-brand-blue"
+              )}
+            >
+              {c.icon && <c.icon className="h-4 w-4" />}
+              {c.label}
+            </Link>
+          ))}
+        </nav>
       </div>
 
       {/* Phone / tablet menu sheet */}

@@ -94,6 +94,15 @@ export default async function HomePage() {
       {/* Category rail */}
       <section aria-label="Categories" className="mx-auto mt-4 max-w-7xl px-3 sm:px-4 md:mt-5">
         <div className="rounded-2xl bg-white p-3 shadow-sm md:p-4">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold text-brand-blue md:text-xl">Explore Categories</h2>
+            <Link
+              href="/shop"
+              className="-mr-2 flex min-h-11 items-center gap-0.5 rounded-lg px-2 text-sm font-semibold text-brand-blue hover:underline"
+            >
+              View all <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
           <Suspense fallback={<Skeleton className="h-24" />}>
             <CategoryStrip />
           </Suspense>
@@ -186,7 +195,7 @@ export default async function HomePage() {
           <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm md:p-5">
             <div className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-gold-dark" />
-              <h2 className="text-lg font-bold text-ink md:text-xl">KB Rewards</h2>
+              <h2 className="text-lg font-bold text-brand-blue md:text-xl">KB Rewards</h2>
             </div>
             <p className="text-sm text-muted-foreground">
               Scan the QR at any KB Stylish salon to get your first loyalty stamp free. Collect {stampsRequired} stamps

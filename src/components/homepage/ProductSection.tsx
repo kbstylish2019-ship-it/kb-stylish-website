@@ -34,7 +34,7 @@ export default function ProductSection({
     <div className={`${bgColor} rounded-2xl border border-border/60 p-3 shadow-sm md:p-5`}>
       <div className="mb-3 flex items-end justify-between gap-3 md:mb-4">
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-ink md:text-xl">{title}</h2>
+          <h2 className="text-lg font-bold text-brand-blue md:text-xl">{title}</h2>
           {subtitle && <p className="truncate text-xs text-muted-foreground md:text-sm">{subtitle}</p>}
         </div>
         <Link
