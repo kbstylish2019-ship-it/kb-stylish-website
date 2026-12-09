@@ -202,12 +202,12 @@ export default function Header({ isAuthed = false }: HeaderProps) {
         </div>
       </div>
 
-      {/* Main bar (client mockup, 9 Dec 2026): logo-blue bar, logo centred, menu left, account + cart right. */}
+      {/* Main bar: white so the logo sits on its own white ground (client, 9 Dec 2026), logo centred, menu left, account + cart right. */}
       <div
         ref={desktopBarRef}
         className={cn(
-          "bg-primary text-white transition-shadow duration-300 lg:sticky lg:top-0 lg:z-50",
-          docked && "lg:shadow-[0_10px_28px_-14px_rgba(0,40,90,0.6)]"
+          "bg-white text-brand transition-shadow duration-300 lg:sticky lg:top-0 lg:z-50 lg:border-b lg:border-border/60",
+          docked && "lg:shadow-[0_10px_24px_-14px_rgba(0,40,90,0.35)]"
         )}
       >
         <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4 md:h-[76px] lg:flex lg:h-[72px] lg:gap-8">
@@ -216,7 +216,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className="-ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-white hover:bg-white/10 lg:hidden"
+              className="-ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-brand hover:bg-secondary lg:hidden"
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
               aria-haspopup="dialog"
@@ -226,13 +226,13 @@ export default function Header({ isAuthed = false }: HeaderProps) {
           </div>
 
           <Link href="/" aria-label="KB Stylish home" className="flex shrink-0 items-center justify-center">
-            <Logo tone="dark" layout="stacked" height={40} className="md:hidden" priority />
-            <Logo tone="dark" layout="stacked" height={50} className="hidden md:inline-flex" priority />
+            <Logo tone="light" layout="stacked" height={40} className="md:hidden" priority />
+            <Logo tone="light" layout="stacked" height={50} className="hidden md:inline-flex" priority />
           </Link>
 
           {/* Desktop: search lives in the blue bar, between logo and account/cart */}
           <div className="hidden min-w-0 flex-1 lg:block">
-            <HeaderSearch id="site-search-desktop" variant="onBrand" className="mx-auto max-w-[680px]" />
+            <HeaderSearch id="site-search-desktop" className="mx-auto max-w-[680px]" />
           </div>
 
           <div className="flex items-center justify-end gap-1 lg:shrink-0 lg:gap-2">
@@ -246,9 +246,9 @@ export default function Header({ isAuthed = false }: HeaderProps) {
                   aria-label={`Account menu${userInfo?.displayName ? ` for ${userInfo.displayName}` : ''}`}
                   aria-haspopup="menu"
                   aria-expanded={userMenuOpen}
-                  className="flex h-11 items-center gap-2 rounded-[10px] px-2 text-white hover:bg-white/10"
+                  className="flex h-11 items-center gap-2 rounded-[10px] px-2 text-brand hover:bg-secondary"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white text-primary">
+                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-secondary text-primary">
                     {userInfo?.avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={userInfo.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
@@ -257,7 +257,7 @@ export default function Header({ isAuthed = false }: HeaderProps) {
                     )}
                   </span>
                   <span className="hidden text-left lg:block">
-                    <span className="block max-w-[120px] truncate text-[11px] leading-tight text-white/75">
+                    <span className="block max-w-[120px] truncate text-[11px] leading-tight text-muted-foreground">
                       Hello, {displayName}
                     </span>
                     <span className="flex items-center gap-1 text-sm font-semibold leading-tight">
@@ -313,11 +313,11 @@ export default function Header({ isAuthed = false }: HeaderProps) {
             ) : (
               <Link
                 href="/auth/login"
-                className="hidden h-11 items-center gap-2 rounded-[10px] px-3 text-sm font-semibold text-white hover:bg-white/10 md:flex"
+                className="hidden h-11 items-center gap-2 rounded-[10px] px-3 text-sm font-semibold text-brand hover:bg-secondary md:flex"
               >
                 <User className="h-5 w-5" />
                 <span className="hidden text-left leading-tight lg:block">
-                  <span className="block text-[11px] font-normal text-white/75">Hello, sign in</span>
+                  <span className="block text-[11px] font-normal text-muted-foreground">Hello, sign in</span>
                   Login / Register
                 </span>
               </Link>
@@ -328,12 +328,12 @@ export default function Header({ isAuthed = false }: HeaderProps) {
         </div>
       </div>
 
-      {/* Phones/tablets: the search row sticks to the top; once docked it turns blue and the badge + cart slide in. */}
+      {/* Phones/tablets: the search row sticks to the top; once docked it gains a shadow and the badge + cart slide in. */}
       <div
         ref={mobileDockRef}
         className={cn(
           "sticky top-0 z-50 transition-[background-color,box-shadow] duration-300 lg:hidden",
-          docked ? "bg-primary shadow-[0_10px_28px_-14px_rgba(0,40,90,0.6)]" : "bg-white"
+          "bg-white", docked && "shadow-[0_10px_24px_-14px_rgba(0,40,90,0.35)]"
         )}
       >
         <div className="mx-auto flex h-[60px] max-w-3xl items-center px-3 sm:px-4">
@@ -347,9 +347,9 @@ export default function Header({ isAuthed = false }: HeaderProps) {
               docked ? "mr-2.5 max-w-12 opacity-100" : "mr-0 max-w-0 opacity-0"
             )}
           >
-            <Logo tone="dark" variant="badge" height={36} />
+            <Logo tone="light" variant="badge" height={36} />
           </Link>
-          <HeaderSearch id="site-search" variant={docked ? "onBrand" : "default"} className="min-w-0 flex-1" />
+          <HeaderSearch id="site-search" className="min-w-0 flex-1" />
           <div
             aria-hidden={!docked}
             inert={!docked}
