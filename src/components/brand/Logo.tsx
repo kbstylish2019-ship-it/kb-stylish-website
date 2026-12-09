@@ -19,7 +19,7 @@ export const LOGO_SRC = {
 
 interface LogoProps {
   tone?: "light" | "dark";
-  variant?: "wordmark" | "mark";
+  variant?: "wordmark" | "mark" | "badge";
   /** "stacked": serif "KB" over spaced "STYLISH" between hairlines (client mockup, 9 Dec 2026, centred header). */
   layout?: "inline" | "stacked";
   /** Rendered height in px (width follows the file's aspect ratio). */
@@ -45,6 +45,20 @@ export default function Logo({
         height={height}
         priority={priority}
         className={cn("shrink-0 object-contain", className)}
+        style={{ height, width: height }}
+      />
+    );
+  }
+
+  if (variant === "badge") {
+    return (
+      <Image
+        src={LOGO_SRC.badge}
+        alt="KB Stylish"
+        width={height}
+        height={height}
+        priority={priority}
+        className={cn("shrink-0 rounded-full", tone === "dark" && "ring-2 ring-white", className)}
         style={{ height, width: height }}
       />
     );
